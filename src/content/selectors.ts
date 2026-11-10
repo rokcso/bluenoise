@@ -144,13 +144,41 @@ export function tweetIdOf(article: Element): string | null {
  * This exemption only exists on status pages; on the home timeline every tweet
  * is a filtering candidate.
  */
+/**
+ * Cached first-article lookup.
+ *
+ * `document.querySelector` walks the document, and this runs for every article
+ * that is not the opened post — which on a long conversation means one full
+ * document walk per reply. Caching it per route keeps the check O(1).
+ */
+let firstArticleCache: { root: Element | null; article: Element } | null = null;
+
+function firstArticle(): Element | null {
+	const root = document.body;
+	if (firstArticleCache && firstArticleCache.root === root) {
+		return firstArticleCache.article;
+	}
+	const article = document.querySelector(ARTICLE_SEL);
+	if (!article) return null;
+	firstArticleCache = { root, article };
+	return article;
+}
+
+/** Drop the cached lookup; call on navigation and when filtering restarts. */
+export function resetMainTweetCache(): void {
+	firstArticleCache = null;
+}
+
 export function isMainTweetArticle(
 	article: Element,
 	statusId: string | null,
 ): boolean {
 	if (!statusId) return false;
 	if (tweetIdOf(article) === statusId) return true;
-	return article === document.querySelector(ARTICLE_SEL);
+	// The opened post is the first article on a status page; a cheap identity
+	// check answers the rest without re-walking the document.
+	const first = firstArticle();
+	return first !== null && article === first;
 }
 
 /** X's localized account label, read from its official authenticity link. */

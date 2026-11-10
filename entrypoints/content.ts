@@ -46,6 +46,7 @@ import {
 	REGION_SEL,
 	readAuthorIdentity,
 	readTextContent,
+	resetMainTweetCache,
 	rowOf,
 	statusIdFromPath,
 	TWEET_TEXT_SEL,
@@ -371,8 +372,17 @@ const behaviorSource = createBehaviorSource({
 		chrome.storage.local
 			.get(BEHAVIOR_HISTORY_KEY)
 			.then((stored) => stored[BEHAVIOR_HISTORY_KEY]),
-	save: (history) =>
-		chrome.storage.local.set({ [BEHAVIOR_HISTORY_KEY]: history }),
+	// Merge instead of replacing: only the accounts touched since the last flush
+	// are written, so a read-modify-write keeps earlier accounts intact without
+	// re-serialising the whole map on every scroll.
+	save: async (changed) => {
+		const stored = await chrome.storage.local.get(BEHAVIOR_HISTORY_KEY);
+		const current = {
+			...(stored[BEHAVIOR_HISTORY_KEY] as Record<string, unknown> | undefined),
+		};
+		Object.assign(current, changed);
+		await chrome.storage.local.set({ [BEHAVIOR_HISTORY_KEY]: current });
+	},
 	log: (event, details) => debugLog(event, details),
 });
 
@@ -1014,6 +1024,7 @@ function stop(): void {
 	aiSecondPass.clear();
 	marker.clearAll();
 	debugAnnotator.clearAll();
+	resetMainTweetCache();
 	replyCounts.clearRendered();
 	applyStyleVars();
 	scheduleBadge();
@@ -1099,6 +1110,8 @@ function onUrlChange(): void {
 function refreshForUrlChange(): boolean {
 	if (location.href === lastUrl) return false;
 	lastUrl = location.href;
+	// A new route is a new first article.
+	resetMainTweetCache();
 	refresh({ trigger: "navigation" });
 	return true;
 }

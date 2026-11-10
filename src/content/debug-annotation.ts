@@ -99,8 +99,13 @@ export function createDebugAnnotator(): DebugAnnotator {
 			row.setAttribute(DEBUG_ROW_ATTR, "");
 			row.appendChild(chip);
 		}
-		chip.textContent = describeVerdict(verdict);
-		chip.className = `${DEBUG_BADGE_CLASS} ${toneOf(verdict)}`;
+		const text = describeVerdict(verdict);
+		const className = `${DEBUG_BADGE_CLASS} ${toneOf(verdict)}`;
+		// Only write what changed: textContent assignment emits a characterData
+		// mutation, and the observer re-scans on mutations — writing identical text
+		// on every pass is how a diagnostic turns into a feedback loop.
+		if (chip.textContent !== text) chip.textContent = text;
+		if (chip.className !== className) chip.className = className;
 	}
 
 	function clearAll(): void {

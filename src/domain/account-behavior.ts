@@ -23,6 +23,21 @@ import {
 /** Score at or above which the account's reply is treated as farm output. */
 export const BEHAVIOR_THRESHOLD = 0.7;
 
+/**
+ * Longest text any rule looks at.
+ *
+ * The signals live in the first sentence or two anyway, and an unbounded text
+ * turns the phrase check into thousands of substrings per reply — which on a
+ * long conversation is enough work to stall the page.
+ */
+export const BEHAVIOR_TEXT_LIMIT = 240;
+
+function clip(text: string): string {
+	return text.length <= BEHAVIOR_TEXT_LIMIT
+		? text
+		: text.slice(0, BEHAVIOR_TEXT_LIMIT);
+}
+
 /** B1: a burst of replies spread across different strangers. */
 export const BURST_WINDOW_MS = 60_000;
 export const BURST_MIN_REPLIES = 4;
@@ -162,11 +177,11 @@ function grams(text: string, size: number): Set<string> {
 function phraseReuseCount(records: ReplyRecord[]): number {
 	const latest = records.at(-1);
 	if (!latest) return 0;
-	const latestGrams = grams(latest.text, PHRASE_GRAM);
+	const latestGrams = grams(clip(latest.text), PHRASE_GRAM);
 	if (!latestGrams.size) return 0;
 	let others = 0;
 	for (const record of records.slice(0, -1)) {
-		const shared = grams(record.text, PHRASE_GRAM);
+		const shared = grams(clip(record.text), PHRASE_GRAM);
 		for (const gram of latestGrams) {
 			if (shared.has(gram)) {
 				others++;
@@ -183,9 +198,11 @@ function openingReuse(records: ReplyRecord[]): {
 	parents: number;
 } | null {
 	const latest = records.at(-1);
-	const key = latest ? openingKey(latest.text) : null;
+	const key = latest ? openingKey(clip(latest.text)) : null;
 	if (!key) return null;
-	const matching = records.filter((record) => openingKey(record.text) === key);
+	const matching = records.filter(
+		(record) => openingKey(clip(record.text)) === key,
+	);
 	return {
 		uses: matching.length,
 		parents: new Set(matching.map((record) => record.parent)).size,
@@ -308,9 +325,18 @@ export function recordReply(
 	const existing = history[key] ?? [];
 	// A re-rendered reply reuses its post time; drop the stale copy first.
 	const without = existing.filter((entry) => entry.at !== record.at);
-	const entries = [...without, record]
+	// Newest first is already the common case (posts arrive in order), so the
+	// sort only runs when it can matter.
+	const appended = [...without, record];
+	const ordered =
+		appended.length > 1 && (appended.at(-2)?.at ?? 0) > record.at
+			? appended.sort((a, b) => a.at - b.at)
+			: appended;
+	const entries = ordered
 		.filter((entry) => record.at - entry.at <= BEHAVIOR_TTL_MS)
-		.sort((a, b) => a.at - b.at)
 		.slice(-BEHAVIOR_MAX_REPLIES);
-	return { ...history, [key]: entries };
+	// Mutate in place: rebuilding the whole map on every reply is a full copy of
+	// up to 500 accounts per tweet, which is what made scrolling stall.
+	history[key] = entries;
+	return history;
 }

@@ -31,8 +31,8 @@ export const BEHAVIOR_WRITE_DELAY_MS = 2000;
 export interface BehaviorSourceOptions {
 	/** Read the persisted history once, at startup. */
 	load(): Promise<unknown>;
-	/** Persist the whole map; called at most once per write delay. */
-	save(history: BehaviorHistory): Promise<void>;
+	/** Persist only the accounts touched since the last flush. */
+	save(changed: BehaviorHistory): Promise<void>;
 	/** Local diagnostic log. */
 	log(event: string, details: Record<string, unknown>): void;
 	/** Optional timer override, for tests. */
@@ -63,16 +63,29 @@ export function createBehaviorSource(
 	options: BehaviorSourceOptions,
 ): BehaviorSource {
 	let history: BehaviorHistory = {};
+	/** Accounts seen since the last flush; only these are written back. */
+	let dirty = new Set<string>();
 	let hydrated: Promise<void> | null = null;
 	let timer: ReturnType<typeof setTimeout> | null = null;
 	const setTimer = options.setTimer ?? ((cb, ms) => setTimeout(cb, ms));
 	const clearTimer = options.clearTimer ?? ((id) => clearTimeout(id));
 
+	function flushDirty(): BehaviorHistory {
+		const changed: BehaviorHistory = {};
+		for (const handle of dirty) {
+			const entries = history[handle];
+			if (entries) changed[handle] = entries;
+		}
+		dirty = new Set();
+		return changed;
+	}
+
 	function scheduleSave(): void {
 		if (timer) return;
 		timer = setTimer(() => {
 			timer = null;
-			void options.save(capBehaviorHistory(history)).catch((error) => {
+			if (!dirty.size) return;
+			void options.save(flushDirty()).catch((error) => {
 				options.log("behavior.persist-failed", {
 					error: error instanceof Error ? error.message : String(error),
 				});
@@ -84,7 +97,7 @@ export function createBehaviorSource(
 		hydrated ??= options
 			.load()
 			.then((stored) => {
-				history = parseBehaviorHistory(stored);
+				history = capBehaviorHistory(parseBehaviorHistory(stored));
 			})
 			.catch((error) => {
 				options.log("behavior.load-failed", {
@@ -103,6 +116,7 @@ export function createBehaviorSource(
 			parent: input.parent ?? TIMELINE_PARENT,
 			text: input.text,
 		});
+		dirty.add(handle);
 		scheduleSave();
 
 		const verdict = evaluateBehavior(history[handle] ?? []);
@@ -116,10 +130,12 @@ export function createBehaviorSource(
 	}
 
 	async function flush(): Promise<void> {
-		if (!timer) return;
-		clearTimer(timer);
-		timer = null;
-		await options.save(capBehaviorHistory(history));
+		if (timer) {
+			clearTimer(timer);
+			timer = null;
+		}
+		if (!dirty.size) return;
+		await options.save(flushDirty());
 	}
 
 	return { ready, judge, flush };
