@@ -7,13 +7,8 @@
  * which already holds the key while the form is open.
  */
 
-import {
-	type AiProviderConfig,
-	dialectOf,
-	resolveEndpoint,
-} from "@/src/contracts/ai-providers";
-import { AI_QUESTION_SUFFIX, noiseQuestionParts } from "@/src/domain/ai-filter";
-import { buildJevChatRequest } from "@/src/domain/ai-llm";
+import type { AiProviderConfig } from "@/src/contracts/ai-providers";
+import { AI_QUESTION_SUFFIX } from "@/src/domain/ai-filter";
 
 /** The question key used by a judgment probe. */
 export const AI_PROBE_QUESTION = `probe${AI_QUESTION_SUFFIX}`;
@@ -29,11 +24,10 @@ export interface ProviderProbe {
  * Returns null while the form is still incomplete.
  */
 export function buildProviderProbe(
-	provider: Pick<AiProviderConfig, "kind" | "dialect" | "endpoint" | "model">,
+	provider: Pick<AiProviderConfig, "kind" | "endpoint" | "model">,
 	apiKey: string,
 ): ProviderProbe | null {
-	const dialect = dialectOf(provider);
-	const url = resolveEndpoint(dialect, provider.endpoint);
+	const url = provider.endpoint.trim();
 	const model = provider.model.trim();
 	if (!url || !model) return null;
 
@@ -41,29 +35,6 @@ export function buildProviderProbe(
 		Authorization: `Bearer ${apiKey}`,
 		"Content-Type": "application/json",
 	};
-
-	if (provider.kind === "jev" && dialect === "openai-chat") {
-		const parts = noiseQuestionParts();
-		const items = [
-			{ id: "probe", author: "BlueNoise", text: "Connection test" },
-		];
-		return {
-			url,
-			init: {
-				method: "POST",
-				headers,
-				body: JSON.stringify(
-					buildJevChatRequest(
-						model,
-						"",
-						items,
-						parts.instructions,
-						parts.criteria,
-					),
-				),
-			},
-		};
-	}
 
 	if (provider.kind === "jev") {
 		return {
@@ -121,21 +92,12 @@ export function judgeProbeResponse(
 	kind: AiProviderConfig["kind"],
 	status: number,
 	payload: unknown,
-	/** Set when the provider answers over an OpenAI-compatible route. */
-	dialect: AiProviderConfig["dialect"] = undefined,
 ): ProbeVerdict {
 	if (status < 200 || status >= 300)
 		return { ok: false, detail: `http-${status}` };
 	const body = payload as Record<string, unknown> | null;
 	if (!body || typeof body !== "object") {
 		return { ok: false, detail: "unexpected-response" };
-	}
-
-	if (kind === "jev" && dialect === "openai-chat") {
-		const choices = body.choices;
-		return Array.isArray(choices) && choices.length > 0
-			? { ok: true }
-			: { ok: false, detail: "unexpected-response" };
 	}
 
 	if (kind === "jev") {

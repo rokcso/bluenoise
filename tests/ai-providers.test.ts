@@ -3,11 +3,9 @@ import { AI_DEFAULT_PROVIDER_ID } from "@/src/contracts/ai";
 import {
 	AI_BUILTIN_PROVIDER,
 	dialectFor,
-	dialectOf,
 	originPatternFor,
 	parseAiProviders,
 	providersOfKind,
-	resolveEndpoint,
 	resolveJevProvider,
 } from "@/src/contracts/ai-providers";
 
@@ -106,69 +104,5 @@ describe("ai provider registry", () => {
 		expect(originPatternFor("https:/")).toBeNull();
 		expect(originPatternFor("")).toBeNull();
 		expect(originPatternFor("ftp://example.com/x")).toBeNull();
-	});
-});
-
-describe("endpoint resolution", () => {
-	it("appends the chat path to a pasted base URL", () => {
-		// What every provider dashboard shows, and what the field asks for.
-		expect(resolveEndpoint("openai-chat", "https://router.example/v1")).toBe(
-			"https://router.example/v1/chat/completions",
-		);
-	});
-
-	it("appends the judgment path to a pasted base URL", () => {
-		expect(resolveEndpoint("systemone", "https://api.typesafe.ai/v1")).toBe(
-			"https://api.typesafe.ai/v1/systemone",
-		);
-	});
-
-	it("leaves an address that already names the path alone", () => {
-		expect(
-			resolveEndpoint(
-				"openai-chat",
-				"https://api.openai.com/v1/chat/completions",
-			),
-		).toBe("https://api.openai.com/v1/chat/completions");
-		expect(
-			resolveEndpoint("systemone", "https://api.typesafe.ai/v1/systemone"),
-		).toBe("https://api.typesafe.ai/v1/systemone");
-	});
-
-	it("tolerates trailing slashes and empty input", () => {
-		expect(resolveEndpoint("openai-chat", "https://x.test/v1/")).toBe(
-			"https://x.test/v1/chat/completions",
-		);
-		expect(resolveEndpoint("openai-chat", "   ")).toBe("");
-	});
-
-	it("uses the provider's explicit dialect over its kind", () => {
-		// A judgment model served behind an OpenAI-compatible gateway.
-		const jev = {
-			id: "j",
-			kind: "jev" as const,
-			dialect: "openai-chat" as const,
-			label: "",
-			endpoint: "https://router.example/v1",
-			model: "provider/jev-latest",
-		};
-		expect(dialectOf(jev)).toBe("openai-chat");
-		expect(resolveEndpoint(dialectOf(jev), jev.endpoint)).toBe(
-			"https://router.example/v1/chat/completions",
-		);
-		// Defaults still follow the kind when nothing is chosen.
-		expect(dialectOf({ kind: "jev" })).toBe("systemone");
-		expect(dialectOf({ kind: "llm" })).toBe("openai-chat");
-	});
-
-	it("round-trips the dialect through storage", () => {
-		// The built-in provider is always prepended, so pick by id.
-		const providers = parseAiProviders([
-			{ id: "a", kind: "jev", dialect: "openai-chat", endpoint: "e" },
-			{ id: "b", kind: "llm", dialect: "nonsense", endpoint: "e" },
-		]);
-		expect(providers.find((p) => p.id === "a")?.dialect).toBe("openai-chat");
-		// An unknown dialect is dropped rather than guessed into one.
-		expect(providers.find((p) => p.id === "b")?.dialect).toBeUndefined();
 	});
 });

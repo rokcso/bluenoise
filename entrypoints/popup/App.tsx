@@ -14,7 +14,6 @@ import {
 	type AiProviderConfig,
 	type AiProviderKind,
 	createProviderId,
-	dialectOf,
 	originPatternFor,
 	providersOfKind,
 	resolveJevProvider,
@@ -2328,12 +2327,7 @@ function AiProviderDialog({
 		try {
 			const response = await fetch(probe.url, probe.init);
 			const payload = await response.json().catch(() => null);
-			const verdict = judgeProbeResponse(
-				form.kind,
-				response.status,
-				payload,
-				dialectOf(form),
-			);
+			const verdict = judgeProbeResponse(form.kind, response.status, payload);
 			onTested({
 				ok: verdict.ok,
 				at: Date.now(),
@@ -2393,29 +2387,6 @@ function AiProviderDialog({
 					className={PROVIDER_FIELD_CLASS}
 				/>
 			</label>
-			<div className="flex flex-col gap-1.5">
-				<span className="text-xs text-x-muted">{t("ai_model_dialect")}</span>
-				<SelectMenu
-					value={dialectOf(form)}
-					ariaLabel={t("ai_model_dialect")}
-					options={[
-						{
-							value: "openai-chat",
-							label: t("ai_model_dialect_openai"),
-						},
-						{
-							value: "systemone",
-							label: t("ai_model_dialect_systemone"),
-						},
-					]}
-					onChange={(next) =>
-						patch({ dialect: next as AiProviderConfig["dialect"] })
-					}
-				/>
-				<span className="text-xs text-x-muted">
-					{t("ai_model_dialect_hint")}
-				</span>
-			</div>
 			<label className="flex flex-col gap-1.5" htmlFor={`${fieldId}-endpoint`}>
 				<span className="text-xs text-x-muted">{t("ai_model_endpoint")}</span>
 				<input
@@ -2423,9 +2394,9 @@ function AiProviderDialog({
 					value={form.endpoint}
 					onChange={(event) => patch({ endpoint: event.target.value })}
 					placeholder={
-						dialectOf(draft) === "systemone"
-							? "https://api.typesafe.ai/v1"
-							: "https://api.openai.com/v1"
+						draft.kind === "jev"
+							? "https://api.typesafe.ai/v1/systemone"
+							: "https://api.openai.com/v1/chat/completions"
 					}
 					autoComplete="off"
 					autoCapitalize="none"

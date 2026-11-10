@@ -1,100 +1,218 @@
 {
-	"extName": { "message": "BlueNoise - Make X readable again" },
+	"extName": {
+		"message": "BlueNoise - Make X readable again"
+	},
 	"extDescription": {
 		"message": "Make X readable: locally dim or hide noisy replies, timeline posts, and ads; optional page cleanups; no cookies or account changes."
 	},
-	"loading": { "message": "Loading…" },
-	"tagline": { "message": "Less noise. More signal." },
-	"settings_label": { "message": "Settings" },
-	"options_title": { "message": "BlueNoise Settings" },
-	"settings_navigation": { "message": "Settings navigation" },
-	"open_settings": { "message": "Manage rules and settings" },
-	"follow_maker": { "message": "Follow the maker" },
-	"follow_maker_aria": { "message": "Follow @rokcso on X" },
-	"filter_status_label": { "message": "Filter reply & timeline noise" },
-	"filter_effect": { "message": "Matched posts" },
+	"loading": {
+		"message": "Loading…"
+	},
+	"tagline": {
+		"message": "Less noise. More signal."
+	},
+	"settings_label": {
+		"message": "Settings"
+	},
+	"options_title": {
+		"message": "BlueNoise Settings"
+	},
+	"settings_navigation": {
+		"message": "Settings navigation"
+	},
+	"open_settings": {
+		"message": "Manage rules and settings"
+	},
+	"follow_maker": {
+		"message": "Follow the maker"
+	},
+	"follow_maker_aria": {
+		"message": "Follow @rokcso on X"
+	},
+	"filter_status_label": {
+		"message": "Filter reply & timeline noise"
+	},
+	"filter_effect": {
+		"message": "Matched posts"
+	},
 	"filter_effect_hint": {
 		"message": "Choose whether matched replies or posts are dimmed, collapsed, or hidden."
 	},
-	"enabled_on": { "message": "Filtering on" },
-	"enabled_off": { "message": "Filtering off" },
-	"x_makeover": { "message": "X Makeover" },
-	"x_makeover_on": { "message": "X Makeover on" },
-	"x_makeover_off": { "message": "X Makeover off" },
-	"makeover": { "message": "Makeover" },
-	"mode_dim": { "message": "Dim" },
-	"mode_collapse": { "message": "Collapse" },
-	"mode_hide": { "message": "Hide" },
-	"dim_opacity": { "message": "Dim opacity" },
+	"enabled_on": {
+		"message": "Filtering on"
+	},
+	"enabled_off": {
+		"message": "Filtering off"
+	},
+	"x_makeover": {
+		"message": "X Makeover"
+	},
+	"x_makeover_on": {
+		"message": "X Makeover on"
+	},
+	"x_makeover_off": {
+		"message": "X Makeover off"
+	},
+	"makeover": {
+		"message": "Makeover"
+	},
+	"mode_dim": {
+		"message": "Dim"
+	},
+	"mode_collapse": {
+		"message": "Collapse"
+	},
+	"mode_hide": {
+		"message": "Hide"
+	},
+	"dim_opacity": {
+		"message": "Dim opacity"
+	},
 	"dim_opacity_hint": {
 		"message": "Opacity of filtered content in Dim mode; lower hides more. Only applies in Dim mode."
 	},
-	"dim_opacity_preview": { "message": "Preview" },
+	"dim_opacity_preview": {
+		"message": "Preview"
+	},
 	"dim_opacity_preview_text": {
 		"message": "A sample filtered post, so you can preview how strong the dimming is."
 	},
-	"collapse_filtered": { "message": "Filtered post" },
-	"collapse_filtered_reason": { "message": "Filtered: $1" },
-	"collapse_show": { "message": "Show" },
-	"collapse_again": { "message": "Collapse" },
-	"filter_reason_label": { "message": "Matched: $1" },
-	"filter_reason_user_keyword": { "message": "My keyword “$1”" },
-	"filter_reason_external_keyword": { "message": "$1 · “$2”" },
-	"filter_reason_user_account": { "message": "My account blocklist" },
-	"filter_reason_external_account": { "message": "$1" },
-	"filter_reason_ad": { "message": "Promoted content" },
-	"filter_reason_parody": { "message": "Parody account" },
-	"filter_reason_fan": { "message": "Fan account" },
-	"filter_reason_commentary": { "message": "Commentary account" },
-	"filter_reason_automated": { "message": "Automated account" },
-	"external_keywords": { "message": "External keyword blacklists" },
-	"account_source_link": { "message": "View public data and audit history" },
+	"collapse_filtered": {
+		"message": "Filtered post"
+	},
+	"collapse_filtered_reason": {
+		"message": "Filtered: $1"
+	},
+	"collapse_show": {
+		"message": "Show"
+	},
+	"collapse_again": {
+		"message": "Collapse"
+	},
+	"filter_reason_label": {
+		"message": "Matched: $1"
+	},
+	"filter_reason_user_keyword": {
+		"message": "My keyword “$1”"
+	},
+	"filter_reason_external_keyword": {
+		"message": "$1 · “$2”"
+	},
+	"filter_reason_user_account": {
+		"message": "My account blocklist"
+	},
+	"filter_reason_external_account": {
+		"message": "$1"
+	},
+	"filter_reason_ad": {
+		"message": "Promoted content"
+	},
+	"filter_reason_parody": {
+		"message": "Parody account"
+	},
+	"filter_reason_fan": {
+		"message": "Fan account"
+	},
+	"filter_reason_commentary": {
+		"message": "Commentary account"
+	},
+	"filter_reason_automated": {
+		"message": "Automated account"
+	},
+	"external_keywords": {
+		"message": "External keyword blacklists"
+	},
+	"account_source_link": {
+		"message": "View public data and audit history"
+	},
 	"account_blacklist_hint": {
 		"message": "Local account blacklist. Enter one numeric X ID or @handle per line."
 	},
-	"account_blacklist_placeholder": { "message": "123456789\n@spam_account" },
+	"account_blacklist_placeholder": {
+		"message": "123456789\n@spam_account"
+	},
 	"account_whitelist_hint": {
 		"message": "Local account whitelist. It overrides every blacklist."
 	},
-	"account_whitelist_placeholder": { "message": "987654321\n@trusted_account" },
+	"account_whitelist_placeholder": {
+		"message": "987654321\n@trusted_account"
+	},
 	"account_status": {
 		"message": "$1 blacklisted · $2 whitelisted · Updated $3",
 		"placeholders": {
-			"blacklistedCount": { "content": "$1" },
-			"whitelistedCount": { "content": "$2" },
-			"date": { "content": "$3" }
+			"blacklistedCount": {
+				"content": "$1"
+			},
+			"whitelistedCount": {
+				"content": "$2"
+			},
+			"date": {
+				"content": "$3"
+			}
 		}
 	},
 	"keyword_count_one": {
 		"message": "$1 blocked keyword",
-		"placeholders": { "count": { "content": "$1" } }
+		"placeholders": {
+			"count": {
+				"content": "$1"
+			}
+		}
 	},
 	"keyword_count_other": {
 		"message": "$1 blocked keywords",
-		"placeholders": { "count": { "content": "$1" } }
+		"placeholders": {
+			"count": {
+				"content": "$1"
+			}
+		}
 	},
-	"not_synced": { "message": "Not synced" },
+	"not_synced": {
+		"message": "Not synced"
+	},
 	"account_blacklist_count": {
 		"message": "$1 blacklist entries",
-		"placeholders": { "count": { "content": "$1" } }
+		"placeholders": {
+			"count": {
+				"content": "$1"
+			}
+		}
 	},
 	"last_synced": {
 		"message": "Updated $1",
-		"placeholders": { "date": { "content": "$1" } }
+		"placeholders": {
+			"date": {
+				"content": "$1"
+			}
+		}
 	},
-	"sync": { "message": "Sync" },
-	"rule_backup": { "message": "Rule backup" },
-	"rule_backup_title": { "message": "Rule backup" },
-	"rule_export_title": { "message": "Export user rules" },
+	"sync": {
+		"message": "Sync"
+	},
+	"rule_backup": {
+		"message": "Rule backup"
+	},
+	"rule_backup_title": {
+		"message": "Rule backup"
+	},
+	"rule_export_title": {
+		"message": "Export user rules"
+	},
 	"rule_export_description": {
 		"message": "Download your custom keyword and account rules as a backup file."
 	},
-	"rule_export_action": { "message": "Export" },
-	"rule_import_title": { "message": "Import user rules" },
+	"rule_export_action": {
+		"message": "Export"
+	},
+	"rule_import_title": {
+		"message": "Import user rules"
+	},
 	"rule_import_description": {
 		"message": "Restore custom keyword and account rules from a BlueNoise backup file."
 	},
-	"rule_import_action": { "message": "Import" },
+	"rule_import_action": {
+		"message": "Import"
+	},
 	"rule_import_success_merge": {
 		"message": "Rules merged successfully. Ignored $1 invalid rules."
 	},
@@ -104,131 +222,249 @@
 	"rule_import_success_replace": {
 		"message": "Rules replaced successfully. Ignored $1 invalid rules."
 	},
-	"rule_import_dialog_title": { "message": "Choose import mode" },
+	"rule_import_dialog_title": {
+		"message": "Choose import mode"
+	},
 	"rule_import_dialog_summary": {
 		"message": "Parsed $1 rules. Ignored $2 invalid rules."
 	},
-	"rule_import_mode_merge": { "message": "Merge" },
+	"rule_import_mode_merge": {
+		"message": "Merge"
+	},
 	"rule_import_mode_merge_description": {
 		"message": "Keep existing rules and add only non-duplicate rules."
 	},
-	"rule_import_mode_append": { "message": "Append as-is" },
+	"rule_import_mode_append": {
+		"message": "Append as-is"
+	},
 	"rule_import_mode_append_description": {
 		"message": "Keep existing rules and append every valid rule, including duplicates."
 	},
-	"rule_import_mode_replace": { "message": "Replace" },
+	"rule_import_mode_replace": {
+		"message": "Replace"
+	},
 	"rule_import_mode_replace_description": {
 		"message": "Replace all current user rules."
 	},
-	"rule_import_confirm": { "message": "Confirm import" },
-	"cancel": { "message": "Cancel" },
-	"my_keywords": { "message": "My keyword blacklist" },
+	"rule_import_confirm": {
+		"message": "Confirm import"
+	},
+	"cancel": {
+		"message": "Cancel"
+	},
+	"my_keywords": {
+		"message": "My keyword blacklist"
+	},
 	"my_keywords_hint": {
 		"message": "Add words or regular expressions that should trigger filtering. Use one rule per line."
 	},
-	"my_keywords_placeholder": { "message": "spam\n/keyword/i" },
-	"whitelist_title": { "message": "My keyword whitelist" },
+	"my_keywords_placeholder": {
+		"message": "spam\n/keyword/i"
+	},
+	"whitelist_title": {
+		"message": "My keyword whitelist"
+	},
 	"whitelist_hint": {
 		"message": "Replies or posts matching these rules are never filtered. Use one rule per line."
 	},
 	"whitelist_placeholder": {
 		"message": "a phrase to always keep\n/fine to show/i"
 	},
-	"theme": { "message": "Theme" },
+	"theme": {
+		"message": "Theme"
+	},
 	"theme_hint": {
 		"message": "Choose how the extension looks in light and dark environments."
 	},
-	"theme_auto": { "message": "Auto" },
-	"theme_light": { "message": "Light" },
-	"theme_dark": { "message": "Dark" },
-	"general": { "message": "General" },
-	"appearance": { "message": "Appearance" },
-	"extension": { "message": "Toolbar" },
-	"keywords": { "message": "Keyword rules" },
-	"accounts": { "message": "Account rules" },
-	"filtering": { "message": "Filtering" },
-	"advanced": { "message": "Advanced" },
-	"content_filters": { "message": "Content filters" },
-	"account_filtering": { "message": "Account filtering" },
-	"external_account_sources": { "message": "External account blacklist" },
-	"account_blacklist_title": { "message": "My account blacklist" },
-	"account_whitelist_title": { "message": "My account whitelist" },
-	"about": { "message": "About" },
-	"about_intro_before_platform": { "message": "A calmer way to read " },
+	"theme_auto": {
+		"message": "Auto"
+	},
+	"theme_light": {
+		"message": "Light"
+	},
+	"theme_dark": {
+		"message": "Dark"
+	},
+	"general": {
+		"message": "General"
+	},
+	"appearance": {
+		"message": "Appearance"
+	},
+	"extension": {
+		"message": "Toolbar"
+	},
+	"keywords": {
+		"message": "Keyword rules"
+	},
+	"accounts": {
+		"message": "Account rules"
+	},
+	"filtering": {
+		"message": "Filtering"
+	},
+	"advanced": {
+		"message": "Advanced"
+	},
+	"content_filters": {
+		"message": "Content filters"
+	},
+	"account_filtering": {
+		"message": "Account filtering"
+	},
+	"external_account_sources": {
+		"message": "External account blacklist"
+	},
+	"account_blacklist_title": {
+		"message": "My account blacklist"
+	},
+	"account_whitelist_title": {
+		"message": "My account whitelist"
+	},
+	"about": {
+		"message": "About"
+	},
+	"about_intro_before_platform": {
+		"message": "A calmer way to read "
+	},
 	"about_intro_after_platform": {
 		"message": ", right in your browser. Set the rules, then get back to what you came for."
 	},
-	"about_idea_title": { "message": "A feed with room to think" },
+	"about_idea_title": {
+		"message": "A feed with room to think"
+	},
 	"about_idea_body_after_platform": {
 		"message": " is full of information, but too much of it competes for your attention. BlueNoise lets you decide what stays visible. Your rules and data remain in your browser. It never touches your account, calls the "
 	},
 	"about_idea_body_after_api": {
 		"message": " API, or collects personal data."
 	},
-	"x_platform": { "message": "X" },
-	"twitter_platform": { "message": "Twitter" },
-	"about_name_title": { "message": "Why BlueNoise" },
+	"x_platform": {
+		"message": "X"
+	},
+	"twitter_platform": {
+		"message": "Twitter"
+	},
+	"about_name_title": {
+		"message": "Why BlueNoise"
+	},
 	"about_name_body": {
 		"message": "Blue noise is used in image and signal processing. It spreads interference out instead of letting it collect in distracting patches. That is the idea here. A good feed still has surprise and disagreement; it just does not need to keep asking for your attention with repetition, bait, and clutter."
 	},
-	"about_open_title": { "message": "Open to inspection" },
+	"about_open_title": {
+		"message": "Open to inspection"
+	},
 	"about_open_body": {
 		"message": "BlueNoise is open source. You can read the code, ask questions, or help improve it. An extension should earn your trust by making its behavior easy to inspect, not by asking you to take its word for it."
 	},
-	"about_studio_title": { "message": "Made by Coryso Studio" },
+	"about_studio_title": {
+		"message": "Made by Coryso Studio"
+	},
 	"about_studio_body": {
 		"message": "Coryso Studio is an independent product studio. We make focused digital tools that fit the way people actually work. BlueNoise is one of them. Visit us to see what else we are building."
 	},
-	"about_links_label": { "message": "BlueNoise links" },
-	"about_github": { "message": "View on GitHub" },
-	"makeover_options": { "message": "Page tweaks" },
-	"makeover_layout": { "message": "Layout" },
-	"makeover_distractions_tab_nav": { "message": "Tab & navigation" },
-	"makeover_distractions_timeline": { "message": "Timeline" },
-	"makeover_distractions_sidebar": { "message": "Sidebar" },
-	"makeover_distractions_floating": { "message": "Floating buttons" },
-	"makeover_branding": { "message": "Branding" },
-	"treatment": { "message": "Filtering mode" },
-	"filter_display": { "message": "Filter display" },
-	"matching": { "message": "Match options" },
-	"diagnostics": { "message": "Diagnostics" },
-	"ads": { "message": "Ads" },
-	"filter_media_ads": { "message": "Filter media ads" },
+	"about_links_label": {
+		"message": "BlueNoise links"
+	},
+	"about_github": {
+		"message": "View on GitHub"
+	},
+	"makeover_options": {
+		"message": "Page tweaks"
+	},
+	"makeover_layout": {
+		"message": "Layout"
+	},
+	"makeover_distractions_tab_nav": {
+		"message": "Tab & navigation"
+	},
+	"makeover_distractions_timeline": {
+		"message": "Timeline"
+	},
+	"makeover_distractions_sidebar": {
+		"message": "Sidebar"
+	},
+	"makeover_distractions_floating": {
+		"message": "Floating buttons"
+	},
+	"makeover_branding": {
+		"message": "Branding"
+	},
+	"treatment": {
+		"message": "Filtering mode"
+	},
+	"filter_display": {
+		"message": "Filter display"
+	},
+	"matching": {
+		"message": "Match options"
+	},
+	"diagnostics": {
+		"message": "Diagnostics"
+	},
+	"ads": {
+		"message": "Ads"
+	},
+	"filter_media_ads": {
+		"message": "Filter media ads"
+	},
 	"filter_media_ads_hint": {
 		"message": "Dim or hide promoted posts with video or image media."
 	},
-	"filter_card_ads": { "message": "Filter website card ads" },
+	"filter_card_ads": {
+		"message": "Filter website card ads"
+	},
 	"filter_card_ads_hint": {
 		"message": "Dim or hide promoted posts containing a website card."
 	},
-	"filter_parody_accounts": { "message": "Filter parody accounts" },
+	"filter_parody_accounts": {
+		"message": "Filter parody accounts"
+	},
 	"filter_parody_accounts_hint": {
 		"message": "Dim or hide posts from accounts marked as parody by X."
 	},
-	"filter_fan_accounts": { "message": "Filter fan accounts" },
+	"filter_fan_accounts": {
+		"message": "Filter fan accounts"
+	},
 	"filter_fan_accounts_hint": {
 		"message": "Dim or hide posts from accounts marked as fan accounts by X."
 	},
-	"filter_commentary_accounts": { "message": "Filter commentary accounts" },
+	"filter_commentary_accounts": {
+		"message": "Filter commentary accounts"
+	},
 	"filter_commentary_accounts_hint": {
 		"message": "Dim or hide posts from accounts marked as commentary by X."
 	},
-	"filter_automated_accounts": { "message": "Filter automated accounts" },
+	"filter_automated_accounts": {
+		"message": "Filter automated accounts"
+	},
 	"filter_automated_accounts_hint": {
 		"message": "Dim or hide posts from accounts marked as automated by X."
 	},
-	"hide_premium_promo": { "message": "Hide Premium ads" },
-	"hide_premium_promo_before_platform": { "message": "Hide " },
-	"hide_premium_promo_after_platform": { "message": " Premium ads" },
+	"hide_premium_promo": {
+		"message": "Hide Premium ads"
+	},
+	"hide_premium_promo_before_platform": {
+		"message": "Hide "
+	},
+	"hide_premium_promo_after_platform": {
+		"message": " Premium ads"
+	},
 	"hide_premium_promo_hint": {
 		"message": "Remove the \"Subscribe to Premium\" card from your timeline."
 	},
-	"hide_premium_feature_prompt": { "message": "Hide Premium feature prompts" },
+	"hide_premium_feature_prompt": {
+		"message": "Hide Premium feature prompts"
+	},
 	"hide_premium_feature_prompt_hint": {
 		"message": "Remove timeline cards describing your unlocked Premium features."
 	},
-	"layout": { "message": "Layout" },
-	"hide_follow_suggestions": { "message": "Hide follow suggestions" },
+	"layout": {
+		"message": "Layout"
+	},
+	"hide_follow_suggestions": {
+		"message": "Hide follow suggestions"
+	},
 	"hide_follow_suggestions_hint": {
 		"message": "Remove the \"Who to follow\" recommendations panel from the sidebar."
 	},
@@ -238,99 +474,165 @@
 	"hide_timeline_follow_suggestions_hint": {
 		"message": "Remove the \"Who to follow\" recommendation block from the timeline."
 	},
-	"hide_discover_more": { "message": "Hide Discover more" },
+	"hide_discover_more": {
+		"message": "Hide Discover more"
+	},
 	"hide_discover_more_hint": {
 		"message": "Remove the Discover more recommendations at the bottom of a post page."
 	},
-	"hide_live_streams": { "message": "Hide Live on X" },
+	"hide_live_streams": {
+		"message": "Hide Live on X"
+	},
 	"hide_live_streams_hint": {
 		"message": "Remove the \"Live on X\" live-stream cards from the timeline."
 	},
-	"hide_sports_scores": { "message": "Hide sports scores" },
+	"hide_sports_scores": {
+		"message": "Hide sports scores"
+	},
 	"hide_sports_scores_hint": {
 		"message": "Remove live league score cards (e.g. NFL) from the sidebar."
 	},
-	"hide_trends": { "message": "Hide current trends" },
+	"hide_trends": {
+		"message": "Hide current trends"
+	},
 	"hide_trends_hint": {
 		"message": "Remove the \"What's happening\" trends panel from the sidebar."
 	},
-	"hide_footer": { "message": "Hide footer" },
+	"hide_footer": {
+		"message": "Hide footer"
+	},
 	"hide_footer_hint": {
 		"message": "Remove the Terms / Privacy / Cookie footer from the sidebar."
 	},
-	"use_blue_bird": { "message": "Use the classic blue bird" },
-	"use_blue_bird_hint_before": { "message": "Replace the " },
-	"use_blue_bird_hint_between": { "message": " logo with the classic " },
-	"use_blue_bird_hint_after": { "message": " blue bird." },
-	"hide_title_count": { "message": "Hide tab unread count" },
+	"use_blue_bird": {
+		"message": "Use the classic blue bird"
+	},
+	"use_blue_bird_hint_before": {
+		"message": "Replace the "
+	},
+	"use_blue_bird_hint_between": {
+		"message": " logo with the classic "
+	},
+	"use_blue_bird_hint_after": {
+		"message": " blue bird."
+	},
+	"hide_title_count": {
+		"message": "Hide tab unread count"
+	},
 	"hide_title_count_hint": {
 		"message": "Remove the unread number from the browser tab title and favicon."
 	},
-	"hide_notification_badges": { "message": "Hide notification badges" },
+	"hide_notification_badges": {
+		"message": "Hide notification badges"
+	},
 	"hide_notification_badges_hint": {
 		"message": "Remove the colored notification dots and numbers from navigation."
 	},
-	"hide_new_posts_prompt": { "message": "Hide new posts prompt" },
+	"hide_new_posts_prompt": {
+		"message": "Hide new posts prompt"
+	},
 	"hide_new_posts_prompt_hint": {
 		"message": "Remove the new posts prompt at the top of the timeline."
 	},
-	"hide_grok_button": { "message": "Hide Grok floating button" },
+	"hide_grok_button": {
+		"message": "Hide Grok floating button"
+	},
 	"hide_grok_button_hint": {
 		"message": "Remove the Grok drawer button floating at the bottom-right of the page."
 	},
-	"hide_message_button": { "message": "Hide message floating button" },
+	"hide_message_button": {
+		"message": "Hide message floating button"
+	},
 	"hide_message_button_hint": {
 		"message": "Remove the Messages drawer button floating at the bottom-right of the page."
 	},
-	"language": { "message": "Language" },
-	"language_hint": { "message": "Choose the language used by BlueNoise." },
-	"language_auto": { "message": "Follow browser" },
-	"language_chinese": { "message": "简体中文" },
-	"language_english": { "message": "English" },
-	"show_badge_count": { "message": "Show toolbar count" },
+	"language": {
+		"message": "Language"
+	},
+	"language_hint": {
+		"message": "Choose the language used by BlueNoise."
+	},
+	"language_auto": {
+		"message": "Follow browser"
+	},
+	"language_chinese": {
+		"message": "简体中文"
+	},
+	"language_english": {
+		"message": "English"
+	},
+	"show_badge_count": {
+		"message": "Show toolbar count"
+	},
 	"show_badge_count_hint": {
 		"message": "Show the number of filtered replies and posts on the BlueNoise toolbar icon."
 	},
-	"show_actual_reply_count": { "message": "Show actual reply count" },
+	"show_actual_reply_count": {
+		"message": "Show actual reply count"
+	},
 	"show_actual_reply_count_hint": {
 		"message": "On post pages, replace X's total with the loaded replies that remain after filtering."
 	},
-	"collapse_sidebar": { "message": "Collapse navigation sidebar" },
+	"collapse_sidebar": {
+		"message": "Collapse navigation sidebar"
+	},
 	"collapse_sidebar_hint": {
 		"message": "Always use X's compact icon-only sidebar, including pages without a collapse button."
 	},
-	"reveal_on_hover": { "message": "Reveal around cursor" },
+	"reveal_on_hover": {
+		"message": "Reveal around cursor"
+	},
 	"reveal_on_hover_hint": {
 		"message": "Show a clear area around the cursor. Only applies in Dim mode."
 	},
-	"show_filter_reason": { "message": "Show filter reason" },
+	"show_filter_reason": {
+		"message": "Show filter reason"
+	},
 	"show_filter_reason_hint": {
 		"message": "Show the matched rule on filtered posts and replies. Only applies in Dim and Collapse modes."
 	},
-	"match_names": { "message": "Match names and @handles" },
+	"match_names": {
+		"message": "Match names and @handles"
+	},
 	"match_names_hint": {
 		"message": "Include the author's display name and @handle when matching keywords."
 	},
-	"ignore_spaces": { "message": "Ignore spaces and hidden characters" },
+	"ignore_spaces": {
+		"message": "Ignore spaces and hidden characters"
+	},
 	"ignore_spaces_hint": {
 		"message": "Match keywords even when spaces or hidden characters are inserted between letters."
 	},
-	"case_sensitive": { "message": "Case-sensitive plain keywords" },
+	"case_sensitive": {
+		"message": "Case-sensitive plain keywords"
+	},
 	"case_sensitive_hint": {
 		"message": "Match uppercase and lowercase letters exactly; custom regex rules use their own flags."
 	},
-	"debug_logging": { "message": "Debug logging" },
-	"debug_logging_hint": {
-		"message": "Record filtering diagnostics locally and show them below."
+	"debug_logging": {
+		"message": "Debug logging"
 	},
-	"debug_log_title": { "message": "Debug logs" },
-	"debug_log_recording": { "message": "Recording" },
-	"debug_log_empty": { "message": "Waiting for filtering activity on X…" },
+	"debug_logging_hint": {
+		"message": "Writes a structured log you can open from the settings page. While it is on, every tweet also gets a chip on the page showing what BlueNoise decided about it — including the ones it leaves alone."
+	},
+	"debug_log_title": {
+		"message": "Debug logs"
+	},
+	"debug_log_recording": {
+		"message": "Recording"
+	},
+	"debug_log_empty": {
+		"message": "Waiting for filtering activity on X…"
+	},
 	"debug_log_privacy": {
 		"message": "Stored on this device. May contain post text, account IDs, and matched rules—review before sharing."
 	},
-	"debug_log_clear": { "message": "Clear" },
-	"debug_log_download": { "message": "Download" },
+	"debug_log_clear": {
+		"message": "Clear"
+	},
+	"debug_log_download": {
+		"message": "Download"
+	},
 	"contextMenu_addKeyword": {
 		"message": "Add selected text to the keyword blacklist"
 	},
@@ -349,97 +651,177 @@
 	"contextMenu_addToBlacklist": {
 		"message": "Add author to the account blacklist"
 	},
-	"experimental": { "message": "Experimental" },
-	"ai_filter_group": { "message": "Jev second pass" },
-	"ai_filter_enable": { "message": "Filter with Jev" },
+	"experimental": {
+		"message": "Experimental"
+	},
+	"ai_filter_group": {
+		"message": "Jev second pass"
+	},
+	"ai_filter_enable": {
+		"message": "Filter with Jev"
+	},
 	"ai_filter_enable_hint": {
 		"message": "Send replies no rule matched to $1 and filter the ones it flags. Experimental: it may disagree with you."
 	},
-	"ai_filter_key": { "message": "TypeSafe API key" },
+	"ai_filter_key": {
+		"message": "TypeSafe API key"
+	},
 	"ai_filter_key_hint": {
 		"message": "Your own key, stored only on this device. It is never synced and never included in a rules export."
 	},
-	"ai_filter_key_placeholder": { "message": "ts_…" },
-	"ai_filter_key_show": { "message": "Show API key" },
-	"ai_filter_key_hide": { "message": "Hide API key" },
+	"ai_filter_key_placeholder": {
+		"message": "ts_…"
+	},
+	"ai_filter_key_show": {
+		"message": "Show API key"
+	},
+	"ai_filter_key_hide": {
+		"message": "Hide API key"
+	},
 	"ai_filter_privacy": {
 		"message": "When this is on, the text of unmatched replies on X pages is sent to $1 to be judged. Nothing is sent while it is off."
 	},
-	"ai_filter_provider": { "message": "Provider: $1 · model $2" },
-	"ai_filter_get_key": { "message": "Get an API key" },
-	"ai_filter_docs": { "message": "How Jev works" },
+	"ai_filter_provider": {
+		"message": "Provider: $1 · model $2"
+	},
+	"ai_filter_get_key": {
+		"message": "Get an API key"
+	},
+	"ai_filter_docs": {
+		"message": "How Jev works"
+	},
 	"ai_filter_permission_denied": {
 		"message": "BlueNoise needs permission to reach the Jev API before this can be turned on."
 	},
 	"ai_filter_key_required": {
 		"message": "Add an API key for the selected Jev model on the AI models page before turning this on."
 	},
-	"ai_models": { "message": "AI models" },
+	"ai_models": {
+		"message": "AI models"
+	},
 	"ai_models_hint": {
 		"message": "Model endpoints BlueNoise may call. API keys stay on this device: never synced, never included in a rules export."
 	},
-	"ai_models_jev": { "message": "Jev models" },
+	"ai_models_jev": {
+		"message": "Jev models"
+	},
 	"ai_models_jev_hint": {
 		"message": "Judgment models answer a yes/no question with a probability. The experimental second pass filters with the one selected on the Experimental page."
 	},
-	"ai_models_jev_empty": { "message": "No Jev model configured yet." },
-	"ai_models_llm": { "message": "LLM models" },
+	"ai_models_jev_empty": {
+		"message": "No Jev model configured yet."
+	},
+	"ai_models_llm": {
+		"message": "LLM models"
+	},
 	"ai_models_llm_hint": {
 		"message": "Chat models, kept for features that will ask a model to write rather than score. Nothing uses them yet."
 	},
-	"ai_models_llm_empty": { "message": "No LLM model configured yet." },
-	"ai_model_add_jev": { "message": "Add Jev model" },
-	"ai_model_add_llm": { "message": "Add LLM model" },
-	"ai_model_builtin": { "message": "Built-in" },
-	"ai_model_remove": { "message": "Remove" },
-	"ai_model_untitled": { "message": "Untitled model" },
-	"ai_model_label": { "message": "Name" },
-	"ai_model_endpoint": { "message": "Endpoint" },
-	"ai_model_model": { "message": "Model" },
-	"ai_model_key": { "message": "API key" },
-	"ai_filter_model": { "message": "Jev model" },
+	"ai_models_llm_empty": {
+		"message": "No LLM model configured yet."
+	},
+	"ai_model_add_jev": {
+		"message": "Add Jev model"
+	},
+	"ai_model_add_llm": {
+		"message": "Add LLM model"
+	},
+	"ai_model_builtin": {
+		"message": "Built-in"
+	},
+	"ai_model_remove": {
+		"message": "Remove"
+	},
+	"ai_model_untitled": {
+		"message": "Untitled model"
+	},
+	"ai_model_label": {
+		"message": "Name"
+	},
+	"ai_model_endpoint": {
+		"message": "Endpoint"
+	},
+	"ai_model_model": {
+		"message": "Model"
+	},
+	"ai_model_key": {
+		"message": "API key"
+	},
+	"ai_filter_model": {
+		"message": "Jev model"
+	},
 	"ai_filter_model_hint": {
 		"message": "Which configured Jev model judges replies no rule matched."
 	},
 	"ai_filter_endpoint_required": {
 		"message": "Add an endpoint for the selected Jev model on the AI models page first."
 	},
-	"ai_model_edit": { "message": "Edit" },
-	"ai_model_edit_title": { "message": "Edit model" },
-	"ai_model_save": { "message": "Save" },
-	"ai_model_key_set": { "message": "API key set" },
-	"ai_model_key_unset": { "message": "No API key" },
+	"ai_model_edit": {
+		"message": "Edit"
+	},
+	"ai_model_edit_title": {
+		"message": "Edit model"
+	},
+	"ai_model_save": {
+		"message": "Save"
+	},
+	"ai_model_key_set": {
+		"message": "API key set"
+	},
+	"ai_model_key_unset": {
+		"message": "No API key"
+	},
 	"ai_model_dialog_hint": {
 		"message": "Saved on this device only. The API key is never synced or exported."
 	},
-	"ai_model_test": { "message": "Test" },
-	"ai_model_testing": { "message": "Testing…" },
-	"ai_model_test_ok": { "message": "Connection works" },
-	"ai_model_test_failed": { "message": "Connection failed" },
-	"ai_model_test_untested": { "message": "Not tested" },
+	"ai_model_test": {
+		"message": "Test"
+	},
+	"ai_model_testing": {
+		"message": "Testing…"
+	},
+	"ai_model_test_ok": {
+		"message": "Connection works"
+	},
+	"ai_model_test_failed": {
+		"message": "Connection failed"
+	},
+	"ai_model_test_untested": {
+		"message": "Not tested"
+	},
 	"ai_model_test_incomplete": {
 		"message": "Fill in the endpoint and model first."
 	},
-	"ai_llm_group": { "message": "LLM filter pass" },
+	"ai_llm_group": {
+		"message": "LLM filter pass"
+	},
 	"ai_llm_privacy": {
 		"message": "Runs separately from the Jev pass: replies no rule matched are sent to a chat model with your own filtering preference."
 	},
-	"ai_llm_enable": { "message": "Filter with a chat model" },
+	"ai_llm_enable": {
+		"message": "Filter with a chat model"
+	},
 	"ai_llm_enable_hint": {
 		"message": "Applies your written preference using $1. Independent of the pass above."
 	},
-	"ai_llm_model": { "message": "LLM model" },
+	"ai_llm_model": {
+		"message": "LLM model"
+	},
 	"ai_llm_model_hint": {
 		"message": "Which configured chat model judges replies against your preference."
 	},
-	"ai_llm_preference": { "message": "Filtering preference" },
+	"ai_llm_preference": {
+		"message": "Filtering preference"
+	},
 	"ai_llm_preference_hint": {
 		"message": "Counts as a filter at 90 of 100 or above. Below that the reply is left alone, so describe what you actually want gone."
 	},
 	"ai_llm_preference_placeholder": {
 		"message": "e.g. crypto shilling, recruiting for paid groups, replies that only ask me to check a profile"
 	},
-	"ai_llm_no_provider": { "message": "No LLM model configured" },
+	"ai_llm_no_provider": {
+		"message": "No LLM model configured"
+	},
 	"ai_llm_provider_required": {
 		"message": "Add an LLM model on the AI models page first."
 	},
@@ -452,7 +834,9 @@
 	"filter_reason_behavior_burst": {
 		"message": "Replied to $1 accounts in $2s"
 	},
-	"filter_reason_behavior_flood": { "message": "$1 replies in $2s" },
+	"filter_reason_behavior_flood": {
+		"message": "$1 replies in $2s"
+	},
 	"filter_reason_behavior_cadence": {
 		"message": "One reply every $1s across $2 replies"
 	},
@@ -465,17 +849,28 @@
 	"filter_reason_behavior_phrase": {
 		"message": "Same wording reused across $1 replies"
 	},
-	"behavior_filter": { "message": "Detect reply farms" },
+	"behavior_filter": {
+		"message": "Detect reply farms"
+	},
 	"behavior_filter_hint": {
 		"message": "Flag accounts that reply to many different people at machine speed. Judged locally from post times already in the page: no model, no network, and the history is discarded after 24 hours."
 	},
-	"ai_model_dialect": { "message": "API type" },
-	"ai_model_dialect_hint": {
-		"message": "System One returns a calibrated probability; OpenAI-compatible returns a chat completion. Most gateways only offer the latter."
+	"filter_reason_ai": {
+		"message": "AI-matched: likely noise ($1)"
 	},
-	"ai_model_dialect_openai": {
-		"message": "OpenAI-compatible (/chat/completions)"
+	"debug_badge_filtered": {
+		"message": "filtered"
 	},
-	"ai_model_dialect_systemone": { "message": "System One (/systemone)" },
-	"filter_reason_ai": { "message": "AI-matched: likely noise ($1)" }
+	"debug_badge_passed": {
+		"message": "not filtered"
+	},
+	"debug_badge_whitelisted": {
+		"message": "allowlisted"
+	},
+	"debug_badge_main_tweet": {
+		"message": "opened post (never filtered)"
+	},
+	"debug_badge_no_rules": {
+		"message": "no active rules"
+	}
 }

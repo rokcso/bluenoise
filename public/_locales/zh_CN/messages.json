@@ -1,100 +1,218 @@
 {
-	"extName": { "message": "BlueNoise - 让 X 重新值得阅读" },
+	"extName": {
+		"message": "BlueNoise - 让 X 重新值得阅读"
+	},
 	"extDescription": {
 		"message": "让 X 更清爽：在本地淡化或隐藏嘈杂回复、时间线推文和广告，并可通过界面改造清理页面；不读取 Cookie，也不修改账号。"
 	},
-	"loading": { "message": "加载中…" },
-	"tagline": { "message": "更少噪音，更多信号。" },
-	"settings_label": { "message": "设置" },
-	"options_title": { "message": "BlueNoise 设置" },
-	"settings_navigation": { "message": "设置导航" },
-	"open_settings": { "message": "管理规则和设置" },
-	"follow_maker": { "message": "关注作者" },
-	"follow_maker_aria": { "message": "在 X 上关注 @rokcso" },
-	"filter_status_label": { "message": "过滤回复与时间线噪音" },
-	"filter_effect": { "message": "命中帖子" },
+	"loading": {
+		"message": "加载中…"
+	},
+	"tagline": {
+		"message": "更少噪音，更多信号。"
+	},
+	"settings_label": {
+		"message": "设置"
+	},
+	"options_title": {
+		"message": "BlueNoise 设置"
+	},
+	"settings_navigation": {
+		"message": "设置导航"
+	},
+	"open_settings": {
+		"message": "管理规则和设置"
+	},
+	"follow_maker": {
+		"message": "关注作者"
+	},
+	"follow_maker_aria": {
+		"message": "在 X 上关注 @rokcso"
+	},
+	"filter_status_label": {
+		"message": "过滤回复与时间线噪音"
+	},
+	"filter_effect": {
+		"message": "命中帖子"
+	},
 	"filter_effect_hint": {
 		"message": "选择命中规则的回复或推文是淡化显示、折叠还是直接隐藏。"
 	},
-	"enabled_on": { "message": "过滤已开启" },
-	"enabled_off": { "message": "过滤已关闭" },
-	"x_makeover": { "message": "X 界面改造" },
-	"x_makeover_on": { "message": "X 界面改造已开启" },
-	"x_makeover_off": { "message": "X 界面改造已关闭" },
-	"makeover": { "message": "界面改造" },
-	"mode_dim": { "message": "淡化" },
-	"mode_collapse": { "message": "折叠" },
-	"mode_hide": { "message": "隐藏" },
-	"dim_opacity": { "message": "淡化不透明度" },
+	"enabled_on": {
+		"message": "过滤已开启"
+	},
+	"enabled_off": {
+		"message": "过滤已关闭"
+	},
+	"x_makeover": {
+		"message": "X 界面改造"
+	},
+	"x_makeover_on": {
+		"message": "X 界面改造已开启"
+	},
+	"x_makeover_off": {
+		"message": "X 界面改造已关闭"
+	},
+	"makeover": {
+		"message": "界面改造"
+	},
+	"mode_dim": {
+		"message": "淡化"
+	},
+	"mode_collapse": {
+		"message": "折叠"
+	},
+	"mode_hide": {
+		"message": "隐藏"
+	},
+	"dim_opacity": {
+		"message": "淡化不透明度"
+	},
 	"dim_opacity_hint": {
 		"message": "被过滤内容在淡化模式下的不透明度，越低越隐蔽。仅对淡化模式生效。"
 	},
-	"dim_opacity_preview": { "message": "效果预览" },
+	"dim_opacity_preview": {
+		"message": "效果预览"
+	},
 	"dim_opacity_preview_text": {
 		"message": "这是一条被过滤的示例帖子，用来预览淡化强度。"
 	},
-	"collapse_filtered": { "message": "已过滤帖子" },
-	"collapse_filtered_reason": { "message": "已过滤：$1" },
-	"collapse_show": { "message": "展开" },
-	"collapse_again": { "message": "收起" },
-	"filter_reason_label": { "message": "命中：$1" },
-	"filter_reason_user_keyword": { "message": "我的关键词「$1」" },
-	"filter_reason_external_keyword": { "message": "$1 ·「$2」" },
-	"filter_reason_user_account": { "message": "我的账号黑名单" },
-	"filter_reason_external_account": { "message": "$1" },
-	"filter_reason_ad": { "message": "推广内容" },
-	"filter_reason_parody": { "message": "戏仿账号" },
-	"filter_reason_fan": { "message": "粉丝账号" },
-	"filter_reason_commentary": { "message": "评论账号" },
-	"filter_reason_automated": { "message": "自动发帖账号" },
-	"external_keywords": { "message": "外部关键词黑名单" },
-	"account_source_link": { "message": "查看公开数据与审计历史" },
+	"collapse_filtered": {
+		"message": "已过滤帖子"
+	},
+	"collapse_filtered_reason": {
+		"message": "已过滤：$1"
+	},
+	"collapse_show": {
+		"message": "展开"
+	},
+	"collapse_again": {
+		"message": "收起"
+	},
+	"filter_reason_label": {
+		"message": "命中：$1"
+	},
+	"filter_reason_user_keyword": {
+		"message": "我的关键词「$1」"
+	},
+	"filter_reason_external_keyword": {
+		"message": "$1 ·「$2」"
+	},
+	"filter_reason_user_account": {
+		"message": "我的账号黑名单"
+	},
+	"filter_reason_external_account": {
+		"message": "$1"
+	},
+	"filter_reason_ad": {
+		"message": "推广内容"
+	},
+	"filter_reason_parody": {
+		"message": "戏仿账号"
+	},
+	"filter_reason_fan": {
+		"message": "粉丝账号"
+	},
+	"filter_reason_commentary": {
+		"message": "评论账号"
+	},
+	"filter_reason_automated": {
+		"message": "自动发帖账号"
+	},
+	"external_keywords": {
+		"message": "外部关键词黑名单"
+	},
+	"account_source_link": {
+		"message": "查看公开数据与审计历史"
+	},
 	"account_blacklist_hint": {
 		"message": "本地账号黑名单。每行填写一个 X 数字 ID 或 @用户名。"
 	},
-	"account_blacklist_placeholder": { "message": "123456789\n@spam_account" },
+	"account_blacklist_placeholder": {
+		"message": "123456789\n@spam_account"
+	},
 	"account_whitelist_hint": {
 		"message": "本地账号白名单，优先级高于所有黑名单。"
 	},
-	"account_whitelist_placeholder": { "message": "987654321\n@trusted_account" },
+	"account_whitelist_placeholder": {
+		"message": "987654321\n@trusted_account"
+	},
 	"account_status": {
 		"message": "黑名单 $1 条 · 白名单 $2 条 · 更新于 $3",
 		"placeholders": {
-			"blacklistedCount": { "content": "$1" },
-			"whitelistedCount": { "content": "$2" },
-			"date": { "content": "$3" }
+			"blacklistedCount": {
+				"content": "$1"
+			},
+			"whitelistedCount": {
+				"content": "$2"
+			},
+			"date": {
+				"content": "$3"
+			}
 		}
 	},
 	"keyword_count_one": {
 		"message": "$1 个屏蔽关键词",
-		"placeholders": { "count": { "content": "$1" } }
+		"placeholders": {
+			"count": {
+				"content": "$1"
+			}
+		}
 	},
 	"keyword_count_other": {
 		"message": "$1 个屏蔽关键词",
-		"placeholders": { "count": { "content": "$1" } }
+		"placeholders": {
+			"count": {
+				"content": "$1"
+			}
+		}
 	},
-	"not_synced": { "message": "未同步" },
+	"not_synced": {
+		"message": "未同步"
+	},
 	"account_blacklist_count": {
 		"message": "黑名单 $1 条",
-		"placeholders": { "count": { "content": "$1" } }
+		"placeholders": {
+			"count": {
+				"content": "$1"
+			}
+		}
 	},
 	"last_synced": {
 		"message": "更新于 $1",
-		"placeholders": { "date": { "content": "$1" } }
+		"placeholders": {
+			"date": {
+				"content": "$1"
+			}
+		}
 	},
-	"sync": { "message": "同步" },
-	"rule_backup": { "message": "规则备份" },
-	"rule_backup_title": { "message": "规则备份" },
-	"rule_export_title": { "message": "导出用户规则" },
+	"sync": {
+		"message": "同步"
+	},
+	"rule_backup": {
+		"message": "规则备份"
+	},
+	"rule_backup_title": {
+		"message": "规则备份"
+	},
+	"rule_export_title": {
+		"message": "导出用户规则"
+	},
 	"rule_export_description": {
 		"message": "将自定义的关键词和账号规则下载为备份文件。"
 	},
-	"rule_export_action": { "message": "导出" },
-	"rule_import_title": { "message": "导入用户规则" },
+	"rule_export_action": {
+		"message": "导出"
+	},
+	"rule_import_title": {
+		"message": "导入用户规则"
+	},
 	"rule_import_description": {
 		"message": "从 BlueNoise 备份文件恢复自定义的关键词和账号规则。"
 	},
-	"rule_import_action": { "message": "导入" },
+	"rule_import_action": {
+		"message": "导入"
+	},
 	"rule_import_success_merge": {
 		"message": "规则已合并导入，忽略 $1 条无效规则。"
 	},
@@ -104,225 +222,417 @@
 	"rule_import_success_replace": {
 		"message": "规则已覆盖导入，忽略 $1 条无效规则。"
 	},
-	"rule_import_dialog_title": { "message": "选择导入模式" },
+	"rule_import_dialog_title": {
+		"message": "选择导入模式"
+	},
 	"rule_import_dialog_summary": {
 		"message": "已解析 $1 条规则，忽略 $2 条无效规则。"
 	},
-	"rule_import_mode_merge": { "message": "合并导入" },
+	"rule_import_mode_merge": {
+		"message": "合并导入"
+	},
 	"rule_import_mode_merge_description": {
 		"message": "保留现有规则，仅新增不重复规则。"
 	},
-	"rule_import_mode_append": { "message": "追加原样导入" },
+	"rule_import_mode_append": {
+		"message": "追加原样导入"
+	},
 	"rule_import_mode_append_description": {
 		"message": "保留现有规则，并追加所有有效规则，允许重复。"
 	},
-	"rule_import_mode_replace": { "message": "覆盖导入" },
+	"rule_import_mode_replace": {
+		"message": "覆盖导入"
+	},
 	"rule_import_mode_replace_description": {
 		"message": "替换当前全部用户规则。"
 	},
-	"rule_import_confirm": { "message": "确认导入" },
-	"cancel": { "message": "取消" },
-	"my_keywords": { "message": "我的关键词黑名单" },
+	"rule_import_confirm": {
+		"message": "确认导入"
+	},
+	"cancel": {
+		"message": "取消"
+	},
+	"my_keywords": {
+		"message": "我的关键词黑名单"
+	},
 	"my_keywords_hint": {
 		"message": "添加要触发过滤的关键词或正则表达式，每行一条。"
 	},
-	"my_keywords_placeholder": { "message": "推广\n/关键词/i" },
-	"whitelist_title": { "message": "我的关键词白名单" },
+	"my_keywords_placeholder": {
+		"message": "推广\n/关键词/i"
+	},
+	"whitelist_title": {
+		"message": "我的关键词白名单"
+	},
 	"whitelist_hint": {
 		"message": "命中这些规则的回复或推文不会被过滤，每行一条。"
 	},
-	"whitelist_placeholder": { "message": "始终保留的短语\n/可放心显示/i" },
-	"theme": { "message": "主题" },
-	"theme_hint": { "message": "选择扩展在浅色和深色环境下的显示方式。" },
-	"theme_auto": { "message": "自动" },
-	"theme_light": { "message": "浅色" },
-	"theme_dark": { "message": "深色" },
-	"general": { "message": "常规" },
-	"appearance": { "message": "外观" },
-	"extension": { "message": "工具栏" },
-	"keywords": { "message": "关键词规则" },
-	"accounts": { "message": "账号规则" },
-	"filtering": { "message": "过滤" },
-	"advanced": { "message": "高级设置" },
-	"content_filters": { "message": "内容过滤" },
-	"account_filtering": { "message": "账号过滤" },
-	"external_account_sources": { "message": "外部账号黑名单" },
-	"account_blacklist_title": { "message": "我的账号黑名单" },
-	"account_whitelist_title": { "message": "我的账号白名单" },
-	"about": { "message": "关于" },
-	"about_intro_before_platform": { "message": "一个让你更平静地阅读" },
+	"whitelist_placeholder": {
+		"message": "始终保留的短语\n/可放心显示/i"
+	},
+	"theme": {
+		"message": "主题"
+	},
+	"theme_hint": {
+		"message": "选择扩展在浅色和深色环境下的显示方式。"
+	},
+	"theme_auto": {
+		"message": "自动"
+	},
+	"theme_light": {
+		"message": "浅色"
+	},
+	"theme_dark": {
+		"message": "深色"
+	},
+	"general": {
+		"message": "常规"
+	},
+	"appearance": {
+		"message": "外观"
+	},
+	"extension": {
+		"message": "工具栏"
+	},
+	"keywords": {
+		"message": "关键词规则"
+	},
+	"accounts": {
+		"message": "账号规则"
+	},
+	"filtering": {
+		"message": "过滤"
+	},
+	"advanced": {
+		"message": "高级设置"
+	},
+	"content_filters": {
+		"message": "内容过滤"
+	},
+	"account_filtering": {
+		"message": "账号过滤"
+	},
+	"external_account_sources": {
+		"message": "外部账号黑名单"
+	},
+	"account_blacklist_title": {
+		"message": "我的账号黑名单"
+	},
+	"account_whitelist_title": {
+		"message": "我的账号白名单"
+	},
+	"about": {
+		"message": "关于"
+	},
+	"about_intro_before_platform": {
+		"message": "一个让你更平静地阅读"
+	},
 	"about_intro_after_platform": {
 		"message": "的浏览器工具。定好规则，然后回到你真正想看的内容。"
 	},
-	"about_idea_title": { "message": "给思考留一点位置" },
+	"about_idea_title": {
+		"message": "给思考留一点位置"
+	},
 	"about_idea_body_after_platform": {
 		"message": "上从不缺信息，只是太多内容都在争夺你的注意力。BlueNoise 让你决定哪些内容留下。你的规则和数据都留在浏览器里；它不会碰你的账号，也不会调用"
 	},
 	"about_idea_body_after_api": {
 		"message": " API，更不会收集个人数据。"
 	},
-	"x_platform": { "message": "X" },
-	"twitter_platform": { "message": "Twitter" },
-	"about_name_title": { "message": "为什么叫 BlueNoise" },
+	"x_platform": {
+		"message": "X"
+	},
+	"twitter_platform": {
+		"message": "Twitter"
+	},
+	"about_name_title": {
+		"message": "为什么叫 BlueNoise"
+	},
 	"about_name_body": {
 		"message": "蓝噪声常用于图像和信号处理。它会把干扰分散开，避免它们聚成碍眼的斑块。这个名字并不是说要消灭所有噪声。好的信息流仍该有意外和分歧，只是不必把注意力耗在重复、诱导和杂乱的内容上。"
 	},
-	"about_open_title": { "message": "看得见，也查得到" },
+	"about_open_title": {
+		"message": "看得见，也查得到"
+	},
 	"about_open_body": {
 		"message": "BlueNoise 是开源项目。你可以读代码、提出问题，也可以参与改进。一个扩展该靠清楚可查的行为赢得信任，而不是让你先相信它的承诺。"
 	},
-	"about_studio_title": { "message": "Coryso Studio 出品" },
+	"about_studio_title": {
+		"message": "Coryso Studio 出品"
+	},
 	"about_studio_body": {
 		"message": "Coryso Studio 是一家独立产品工作室。我们做贴合真实工作方式的数字工具，安静地帮人把事情做好。BlueNoise 是其中之一；访问官网，看看我们还在做什么。"
 	},
-	"about_links_label": { "message": "BlueNoise 链接" },
-	"about_github": { "message": "在 GitHub 查看项目" },
-	"makeover_options": { "message": "页面改造" },
-	"makeover_layout": { "message": "布局" },
-	"makeover_distractions_tab_nav": { "message": "标签页与导航" },
-	"makeover_distractions_timeline": { "message": "时间线" },
-	"makeover_distractions_sidebar": { "message": "侧边栏" },
-	"makeover_distractions_floating": { "message": "悬浮按钮" },
-	"makeover_branding": { "message": "品牌元素" },
-	"treatment": { "message": "过滤模式" },
-	"filter_display": { "message": "过滤显示" },
-	"matching": { "message": "匹配选项" },
-	"diagnostics": { "message": "诊断" },
-	"ads": { "message": "广告" },
-	"filter_media_ads": { "message": "过滤媒体广告" },
+	"about_links_label": {
+		"message": "BlueNoise 链接"
+	},
+	"about_github": {
+		"message": "在 GitHub 查看项目"
+	},
+	"makeover_options": {
+		"message": "页面改造"
+	},
+	"makeover_layout": {
+		"message": "布局"
+	},
+	"makeover_distractions_tab_nav": {
+		"message": "标签页与导航"
+	},
+	"makeover_distractions_timeline": {
+		"message": "时间线"
+	},
+	"makeover_distractions_sidebar": {
+		"message": "侧边栏"
+	},
+	"makeover_distractions_floating": {
+		"message": "悬浮按钮"
+	},
+	"makeover_branding": {
+		"message": "品牌元素"
+	},
+	"treatment": {
+		"message": "过滤模式"
+	},
+	"filter_display": {
+		"message": "过滤显示"
+	},
+	"matching": {
+		"message": "匹配选项"
+	},
+	"diagnostics": {
+		"message": "诊断"
+	},
+	"ads": {
+		"message": "广告"
+	},
+	"filter_media_ads": {
+		"message": "过滤媒体广告"
+	},
 	"filter_media_ads_hint": {
 		"message": "淡化或隐藏包含视频或图片媒体的推广推文。"
 	},
-	"filter_card_ads": { "message": "过滤网站卡片广告" },
+	"filter_card_ads": {
+		"message": "过滤网站卡片广告"
+	},
 	"filter_card_ads_hint": {
 		"message": "淡化或隐藏包含网站卡片的推广推文。"
 	},
-	"filter_parody_accounts": { "message": "过滤戏仿账号" },
+	"filter_parody_accounts": {
+		"message": "过滤戏仿账号"
+	},
 	"filter_parody_accounts_hint": {
 		"message": "按照当前选择的过滤模式淡化或隐藏被 X 标记为戏仿账号的推文。"
 	},
-	"filter_fan_accounts": { "message": "过滤粉丝账号" },
+	"filter_fan_accounts": {
+		"message": "过滤粉丝账号"
+	},
 	"filter_fan_accounts_hint": {
 		"message": "按照当前选择的过滤模式淡化或隐藏被 X 标记为粉丝账号的推文。"
 	},
-	"filter_commentary_accounts": { "message": "过滤评论账号" },
+	"filter_commentary_accounts": {
+		"message": "过滤评论账号"
+	},
 	"filter_commentary_accounts_hint": {
 		"message": "按照当前选择的过滤模式淡化或隐藏被 X 标记为评论账号的推文。"
 	},
-	"filter_automated_accounts": { "message": "过滤自动发推账号" },
+	"filter_automated_accounts": {
+		"message": "过滤自动发推账号"
+	},
 	"filter_automated_accounts_hint": {
 		"message": "按照当前选择的过滤模式淡化或隐藏被 X 标记为自动发推的账号。"
 	},
-	"hide_premium_promo": { "message": "隐藏 Premium 订阅广告" },
-	"hide_premium_promo_before_platform": { "message": "隐藏" },
-	"hide_premium_promo_after_platform": { "message": "Premium 订阅广告" },
+	"hide_premium_promo": {
+		"message": "隐藏 Premium 订阅广告"
+	},
+	"hide_premium_promo_before_platform": {
+		"message": "隐藏"
+	},
+	"hide_premium_promo_after_platform": {
+		"message": "Premium 订阅广告"
+	},
 	"hide_premium_promo_hint": {
 		"message": "从你的时间线中移除「订阅 Premium」卡片。"
 	},
-	"hide_premium_feature_prompt": { "message": "隐藏 Premium 功能提示" },
+	"hide_premium_feature_prompt": {
+		"message": "隐藏 Premium 功能提示"
+	},
 	"hide_premium_feature_prompt_hint": {
 		"message": "移除时间线中的「你已解锁 20 多项 Premium 功能」提示卡片。"
 	},
-	"layout": { "message": "布局" },
-	"hide_follow_suggestions": { "message": "隐藏推荐关注" },
+	"layout": {
+		"message": "布局"
+	},
+	"hide_follow_suggestions": {
+		"message": "隐藏推荐关注"
+	},
 	"hide_follow_suggestions_hint": {
 		"message": "移除侧边栏中的「推荐关注」面板。"
 	},
-	"hide_timeline_follow_suggestions": { "message": "隐藏时间线推荐关注" },
+	"hide_timeline_follow_suggestions": {
+		"message": "隐藏时间线推荐关注"
+	},
 	"hide_timeline_follow_suggestions_hint": {
 		"message": "移除时间线中的「推荐关注」推荐模块。"
 	},
-	"hide_discover_more": { "message": "隐藏发现更多" },
+	"hide_discover_more": {
+		"message": "隐藏发现更多"
+	},
 	"hide_discover_more_hint": {
 		"message": "移除帖子详情页评论区底部的「发现更多」推荐模块。"
 	},
-	"hide_live_streams": { "message": "隐藏 X 上的直播" },
+	"hide_live_streams": {
+		"message": "隐藏 X 上的直播"
+	},
 	"hide_live_streams_hint": {
 		"message": "从时间线中移除「X 上的直播」直播卡片。"
 	},
-	"hide_sports_scores": { "message": "隐藏赛事比分" },
+	"hide_sports_scores": {
+		"message": "隐藏赛事比分"
+	},
 	"hide_sports_scores_hint": {
 		"message": "移除侧边栏中的赛事比分卡片（如 NFL）。"
 	},
-	"hide_trends": { "message": "隐藏当前趋势" },
+	"hide_trends": {
+		"message": "隐藏当前趋势"
+	},
 	"hide_trends_hint": {
 		"message": "移除侧边栏中的「当前趋势」面板。"
 	},
-	"hide_footer": { "message": "隐藏页脚" },
+	"hide_footer": {
+		"message": "隐藏页脚"
+	},
 	"hide_footer_hint": {
 		"message": "移除侧边栏中的「条款 / 隐私 / Cookie」页脚。"
 	},
-	"use_blue_bird": { "message": "使用经典蓝鸟 logo" },
-	"use_blue_bird_hint_before": { "message": "将" },
-	"use_blue_bird_hint_between": { "message": "的 logo 替换为经典的" },
-	"use_blue_bird_hint_after": { "message": "蓝鸟。" },
-	"hide_title_count": { "message": "隐藏 Tab 未读数字" },
+	"use_blue_bird": {
+		"message": "使用经典蓝鸟 logo"
+	},
+	"use_blue_bird_hint_before": {
+		"message": "将"
+	},
+	"use_blue_bird_hint_between": {
+		"message": "的 logo 替换为经典的"
+	},
+	"use_blue_bird_hint_after": {
+		"message": "蓝鸟。"
+	},
+	"hide_title_count": {
+		"message": "隐藏 Tab 未读数字"
+	},
 	"hide_title_count_hint": {
 		"message": "移除浏览器标签页标题和图标上的未读数字。"
 	},
-	"hide_notification_badges": { "message": "隐藏通知红点" },
+	"hide_notification_badges": {
+		"message": "隐藏通知红点"
+	},
 	"hide_notification_badges_hint": {
 		"message": "移除导航栏上的彩色通知圆点和数字。"
 	},
-	"hide_new_posts_prompt": { "message": "隐藏新帖提示" },
-	"hide_new_posts_prompt_hint": { "message": "移除时间线顶部的新帖提示。" },
-	"hide_grok_button": { "message": "隐藏 Grok 浮层按钮" },
+	"hide_new_posts_prompt": {
+		"message": "隐藏新帖提示"
+	},
+	"hide_new_posts_prompt_hint": {
+		"message": "移除时间线顶部的新帖提示。"
+	},
+	"hide_grok_button": {
+		"message": "隐藏 Grok 浮层按钮"
+	},
 	"hide_grok_button_hint": {
 		"message": "移除页面右下角悬浮的 Grok 抽屉按钮。"
 	},
-	"hide_message_button": { "message": "隐藏消息浮层按钮" },
+	"hide_message_button": {
+		"message": "隐藏消息浮层按钮"
+	},
 	"hide_message_button_hint": {
 		"message": "移除页面右下角悬浮的消息抽屉按钮。"
 	},
-	"language": { "message": "语言" },
-	"language_hint": { "message": "选择 BlueNoise 使用的语言。" },
-	"language_auto": { "message": "跟随浏览器" },
-	"language_chinese": { "message": "简体中文" },
-	"language_english": { "message": "English" },
-	"show_badge_count": { "message": "显示工具栏计数" },
+	"language": {
+		"message": "语言"
+	},
+	"language_hint": {
+		"message": "选择 BlueNoise 使用的语言。"
+	},
+	"language_auto": {
+		"message": "跟随浏览器"
+	},
+	"language_chinese": {
+		"message": "简体中文"
+	},
+	"language_english": {
+		"message": "English"
+	},
+	"show_badge_count": {
+		"message": "显示工具栏计数"
+	},
 	"show_badge_count_hint": {
 		"message": "在 BlueNoise 工具栏图标上显示当前已过滤的回复与推文数量。"
 	},
-	"show_actual_reply_count": { "message": "显示实际评论数量" },
+	"show_actual_reply_count": {
+		"message": "显示实际评论数量"
+	},
 	"show_actual_reply_count_hint": {
 		"message": "在帖子详情页中，用当前已加载且过滤后保留的评论数替换 X 的总回复数。"
 	},
-	"collapse_sidebar": { "message": "折叠导航侧边栏" },
+	"collapse_sidebar": {
+		"message": "折叠导航侧边栏"
+	},
 	"collapse_sidebar_hint": {
 		"message": "始终使用 X 的紧凑图标侧边栏，包括没有折叠按钮的页面。"
 	},
-	"reveal_on_hover": { "message": "在光标附近显示内容" },
+	"reveal_on_hover": {
+		"message": "在光标附近显示内容"
+	},
 	"reveal_on_hover_hint": {
 		"message": "以光标为中心显示清晰区域，仅在淡化模式下生效。"
 	},
-	"show_filter_reason": { "message": "显示过滤原因" },
+	"show_filter_reason": {
+		"message": "显示过滤原因"
+	},
 	"show_filter_reason_hint": {
 		"message": "在被过滤的帖子和评论中显示具体命中的规则，仅在淡化和折叠模式下生效。"
 	},
-	"match_names": { "message": "匹配昵称和 @用户名" },
+	"match_names": {
+		"message": "匹配昵称和 @用户名"
+	},
 	"match_names_hint": {
 		"message": "匹配关键词时，同时检查作者的显示名称和 @用户名。"
 	},
-	"ignore_spaces": { "message": "忽略空格与隐藏字符" },
+	"ignore_spaces": {
+		"message": "忽略空格与隐藏字符"
+	},
 	"ignore_spaces_hint": {
 		"message": "即使关键词中插入空格或隐藏字符，也能正常匹配。"
 	},
-	"case_sensitive": { "message": "普通关键词区分大小写" },
+	"case_sensitive": {
+		"message": "普通关键词区分大小写"
+	},
 	"case_sensitive_hint": {
 		"message": "严格区分普通关键词的大小写；自定义正则规则使用各自的正则修饰符。"
 	},
-	"debug_logging": { "message": "调试日志" },
-	"debug_logging_hint": {
-		"message": "在本地记录过滤诊断信息，并在下方显示。"
+	"debug_logging": {
+		"message": "调试日志"
 	},
-	"debug_log_title": { "message": "调试日志" },
-	"debug_log_recording": { "message": "正在记录" },
-	"debug_log_empty": { "message": "等待 X 上的过滤活动…" },
+	"debug_logging_hint": {
+		"message": "写入结构化日志，可在设置页查看。开启期间每条帖子和回复上都会显示一个标记，写明 BlueNoise 对它的判断结果——包括没有被过滤的那些。"
+	},
+	"debug_log_title": {
+		"message": "调试日志"
+	},
+	"debug_log_recording": {
+		"message": "正在记录"
+	},
+	"debug_log_empty": {
+		"message": "等待 X 上的过滤活动…"
+	},
 	"debug_log_privacy": {
 		"message": "仅存储在此设备上。可能含帖子文本、账号 ID 和命中规则，分享前请检查。"
 	},
-	"debug_log_clear": { "message": "清空" },
-	"debug_log_download": { "message": "下载" },
+	"debug_log_clear": {
+		"message": "清空"
+	},
+	"debug_log_download": {
+		"message": "下载"
+	},
 	"contextMenu_addKeyword": {
 		"message": "将选中文字加入关键词黑名单"
 	},
@@ -341,95 +651,177 @@
 	"contextMenu_addToBlacklist": {
 		"message": "将作者加入账号黑名单"
 	},
-	"experimental": { "message": "实验性功能" },
-	"ai_filter_group": { "message": "Jev 二次判断" },
-	"ai_filter_enable": { "message": "使用 Jev 过滤" },
+	"experimental": {
+		"message": "实验性功能"
+	},
+	"ai_filter_group": {
+		"message": "Jev 二次判断"
+	},
+	"ai_filter_enable": {
+		"message": "使用 Jev 过滤"
+	},
 	"ai_filter_enable_hint": {
 		"message": "把未被任何规则命中的回复交给 $1 判断，命中即按你设定的模式过滤。实验性功能：它可能和你意见不一致。"
 	},
-	"ai_filter_key": { "message": "TypeSafe API Key" },
+	"ai_filter_key": {
+		"message": "TypeSafe API Key"
+	},
 	"ai_filter_key_hint": {
 		"message": "使用你自己的 Key，仅保存在本机。不会同步，也不会写入规则导出文件。"
 	},
-	"ai_filter_key_placeholder": { "message": "ts_…" },
-	"ai_filter_key_show": { "message": "显示 API Key" },
-	"ai_filter_key_hide": { "message": "隐藏 API Key" },
+	"ai_filter_key_placeholder": {
+		"message": "ts_…"
+	},
+	"ai_filter_key_show": {
+		"message": "显示 API Key"
+	},
+	"ai_filter_key_hide": {
+		"message": "隐藏 API Key"
+	},
 	"ai_filter_privacy": {
 		"message": "开启后，X 页面上未被规则命中的回复文本会发送给 $1 进行判断；关闭时不会发送任何内容。"
 	},
-	"ai_filter_provider": { "message": "服务提供方：$1 · 模型 $2" },
-	"ai_filter_get_key": { "message": "获取 API Key" },
-	"ai_filter_docs": { "message": "了解 Jev" },
+	"ai_filter_provider": {
+		"message": "服务提供方：$1 · 模型 $2"
+	},
+	"ai_filter_get_key": {
+		"message": "获取 API Key"
+	},
+	"ai_filter_docs": {
+		"message": "了解 Jev"
+	},
 	"ai_filter_permission_denied": {
 		"message": "需要先授权 BlueNoise 访问 Jev API 才能开启此功能。"
 	},
 	"ai_filter_key_required": {
 		"message": "开启前，请先在「AI 模型」页面为选中的 Jev 模型填写 API Key。"
 	},
-	"ai_models": { "message": "AI 模型" },
+	"ai_models": {
+		"message": "AI 模型"
+	},
 	"ai_models_hint": {
 		"message": "BlueNoise 可以调用的模型接口。API Key 只保存在本机：不会同步，也不会写入规则导出文件。"
 	},
-	"ai_models_jev": { "message": "Jev 判断模型" },
+	"ai_models_jev": {
+		"message": "Jev 判断模型"
+	},
 	"ai_models_jev_hint": {
 		"message": "判断模型用一个概率回答是/否问题。Experimental 页面里的二次判断会使用在那里选中的那一个。"
 	},
-	"ai_models_jev_empty": { "message": "尚未配置 Jev 模型。" },
-	"ai_models_llm": { "message": "LLM 生成模型" },
+	"ai_models_jev_empty": {
+		"message": "尚未配置 Jev 模型。"
+	},
+	"ai_models_llm": {
+		"message": "LLM 生成模型"
+	},
 	"ai_models_llm_hint": {
 		"message": "对话模型，为将来需要模型生成内容（而不是打分）的功能预留。目前没有功能使用它们。"
 	},
-	"ai_models_llm_empty": { "message": "尚未配置 LLM 模型。" },
-	"ai_model_add_jev": { "message": "添加 Jev 模型" },
-	"ai_model_add_llm": { "message": "添加 LLM 模型" },
-	"ai_model_builtin": { "message": "内置" },
-	"ai_model_remove": { "message": "移除" },
-	"ai_model_untitled": { "message": "未命名模型" },
-	"ai_model_label": { "message": "名称" },
-	"ai_model_endpoint": { "message": "接口地址" },
-	"ai_model_model": { "message": "模型" },
-	"ai_model_key": { "message": "API Key" },
-	"ai_filter_model": { "message": "Jev 模型" },
+	"ai_models_llm_empty": {
+		"message": "尚未配置 LLM 模型。"
+	},
+	"ai_model_add_jev": {
+		"message": "添加 Jev 模型"
+	},
+	"ai_model_add_llm": {
+		"message": "添加 LLM 模型"
+	},
+	"ai_model_builtin": {
+		"message": "内置"
+	},
+	"ai_model_remove": {
+		"message": "移除"
+	},
+	"ai_model_untitled": {
+		"message": "未命名模型"
+	},
+	"ai_model_label": {
+		"message": "名称"
+	},
+	"ai_model_endpoint": {
+		"message": "接口地址"
+	},
+	"ai_model_model": {
+		"message": "模型"
+	},
+	"ai_model_key": {
+		"message": "API Key"
+	},
+	"ai_filter_model": {
+		"message": "Jev 模型"
+	},
 	"ai_filter_model_hint": {
 		"message": "选择用哪个已配置的 Jev 模型复判未命中规则的回复。"
 	},
 	"ai_filter_endpoint_required": {
 		"message": "请先在「AI 模型」页面为选中的 Jev 模型填写接口地址。"
 	},
-	"ai_model_edit": { "message": "编辑" },
-	"ai_model_edit_title": { "message": "编辑模型" },
-	"ai_model_save": { "message": "保存" },
-	"ai_model_key_set": { "message": "已设置 API Key" },
-	"ai_model_key_unset": { "message": "未设置 API Key" },
+	"ai_model_edit": {
+		"message": "编辑"
+	},
+	"ai_model_edit_title": {
+		"message": "编辑模型"
+	},
+	"ai_model_save": {
+		"message": "保存"
+	},
+	"ai_model_key_set": {
+		"message": "已设置 API Key"
+	},
+	"ai_model_key_unset": {
+		"message": "未设置 API Key"
+	},
 	"ai_model_dialog_hint": {
 		"message": "仅保存在本机。API Key 不会被同步，也不会写入规则导出文件。"
 	},
-	"ai_model_test": { "message": "测试" },
-	"ai_model_testing": { "message": "测试中…" },
-	"ai_model_test_ok": { "message": "连接正常" },
-	"ai_model_test_failed": { "message": "连接失败" },
-	"ai_model_test_untested": { "message": "未测试" },
-	"ai_model_test_incomplete": { "message": "请先填写接口地址和模型。" },
-	"ai_llm_group": { "message": "LLM 判断通道" },
+	"ai_model_test": {
+		"message": "测试"
+	},
+	"ai_model_testing": {
+		"message": "测试中…"
+	},
+	"ai_model_test_ok": {
+		"message": "连接正常"
+	},
+	"ai_model_test_failed": {
+		"message": "连接失败"
+	},
+	"ai_model_test_untested": {
+		"message": "未测试"
+	},
+	"ai_model_test_incomplete": {
+		"message": "请先填写接口地址和模型。"
+	},
+	"ai_llm_group": {
+		"message": "LLM 判断通道"
+	},
 	"ai_llm_privacy": {
 		"message": "与上面的 Jev 通道相互独立：未命中规则的回复会带着你自己写的过滤偏好发给对话模型。"
 	},
-	"ai_llm_enable": { "message": "用对话模型过滤" },
+	"ai_llm_enable": {
+		"message": "用对话模型过滤"
+	},
 	"ai_llm_enable_hint": {
 		"message": "用 $1 按你写的偏好判断，与上面的通道互不影响。"
 	},
-	"ai_llm_model": { "message": "LLM 模型" },
+	"ai_llm_model": {
+		"message": "LLM 模型"
+	},
 	"ai_llm_model_hint": {
 		"message": "用哪个已配置的对话模型来按你的偏好判断回复。"
 	},
-	"ai_llm_preference": { "message": "过滤偏好" },
+	"ai_llm_preference": {
+		"message": "过滤偏好"
+	},
 	"ai_llm_preference_hint": {
 		"message": "100 分制里达到 90 分才会过滤，低于 90 一律放过，所以尽量写清你真正想去掉什么。"
 	},
 	"ai_llm_preference_placeholder": {
 		"message": "例如：币圈拉盘、拉人进付费群、只让我去看主页的引流回复"
 	},
-	"ai_llm_no_provider": { "message": "尚未配置 LLM 模型" },
+	"ai_llm_no_provider": {
+		"message": "尚未配置 LLM 模型"
+	},
 	"ai_llm_provider_required": {
 		"message": "请先在「AI 模型」页面添加一个 LLM 模型。"
 	},
@@ -439,21 +831,46 @@
 	"ai_llm_key_required": {
 		"message": "请先在「AI 模型」页面为选中的 LLM 模型填写 API Key。"
 	},
-	"filter_reason_behavior_burst": { "message": "$2 秒内回复了 $1 个不同账号" },
-	"filter_reason_behavior_flood": { "message": "$2 秒内发了 $1 条回复" },
-	"filter_reason_behavior_cadence": { "message": "$2 条回复平均每 $1 秒一条" },
-	"filter_reason_behavior_regular": { "message": "$2 条回复固定每 $1 秒一条" },
-	"filter_reason_behavior_opening": { "message": "$1 条回复使用同一开头" },
-	"filter_reason_behavior_phrase": { "message": "$1 条回复复用同一段措辞" },
-	"behavior_filter": { "message": "识别机器人回复农场" },
+	"filter_reason_behavior_burst": {
+		"message": "$2 秒内回复了 $1 个不同账号"
+	},
+	"filter_reason_behavior_flood": {
+		"message": "$2 秒内发了 $1 条回复"
+	},
+	"filter_reason_behavior_cadence": {
+		"message": "$2 条回复平均每 $1 秒一条"
+	},
+	"filter_reason_behavior_regular": {
+		"message": "$2 条回复固定每 $1 秒一条"
+	},
+	"filter_reason_behavior_opening": {
+		"message": "$1 条回复使用同一开头"
+	},
+	"filter_reason_behavior_phrase": {
+		"message": "$1 条回复复用同一段措辞"
+	},
+	"behavior_filter": {
+		"message": "识别机器人回复农场"
+	},
 	"behavior_filter_hint": {
 		"message": "标记以机器速度回复大量不同账号的号。用页面里已有的发帖时间在本地判断：不调模型、不联网，记录 24 小时后自动丢弃。"
 	},
-	"ai_model_dialect": { "message": "接口类型" },
-	"ai_model_dialect_hint": {
-		"message": "System One 返回校准过的概率；OpenAI 兼容返回对话补全。多数网关只提供后者。"
+	"filter_reason_ai": {
+		"message": "AI 判定：疑似噪音（$1）"
 	},
-	"ai_model_dialect_openai": { "message": "OpenAI 兼容（/chat/completions）" },
-	"ai_model_dialect_systemone": { "message": "System One（/systemone）" },
-	"filter_reason_ai": { "message": "AI 判定：疑似噪音（$1）" }
+	"debug_badge_filtered": {
+		"message": "已过滤"
+	},
+	"debug_badge_passed": {
+		"message": "未过滤"
+	},
+	"debug_badge_whitelisted": {
+		"message": "白名单放行"
+	},
+	"debug_badge_main_tweet": {
+		"message": "这是你打开的帖子（不参与过滤）"
+	},
+	"debug_badge_no_rules": {
+		"message": "无生效规则"
+	}
 }
