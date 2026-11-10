@@ -59,6 +59,7 @@ import {
 	llmPreferenceUsable,
 	parseLlmResponse,
 } from "@/src/domain/ai-llm";
+import { scanAiTells, type TellHit } from "@/src/domain/ai-tells";
 import {
 	defaultConfig,
 	defaultRuleData,
@@ -159,6 +160,16 @@ export default defineBackground(() => {
 		): Record<string, number> | null;
 	}
 
+	/** Style evidence per reply, found locally before the request goes out. */
+	function scanTellsById(items: AiCandidate[]): Record<string, TellHit[]> {
+		const found: Record<string, TellHit[]> = {};
+		for (const item of items) {
+			const hits = scanAiTells(item.text);
+			if (hits.length) found[item.id] = hits;
+		}
+		return found;
+	}
+
 	/**
 	 * Resolve the channels that should run for this batch. Each pass is
 	 * independently opt-in, and a pass whose provider or key is missing is
@@ -218,8 +229,11 @@ export default defineBackground(() => {
 							{
 								preference: cfg.aiLlmPreference,
 								parent: request.parent,
+								aiWriting: cfg.aiLlmAiWriting,
 							},
 							items,
+							// Only worth scanning when the rubric is in play.
+							cfg.aiLlmAiWriting ? scanTellsById(items) : undefined,
 						),
 					}),
 					parse: parseLlmResponse,

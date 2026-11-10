@@ -872,5 +872,17 @@
 	},
 	"debug_badge_no_rules": {
 		"message": "no active rules"
+	},
+	"ai_llm_ai_writing": {
+		"message": "Also flag machine-written prose"
+	},
+	"ai_llm_ai_writing_hint": {
+		"message": "Adds the AI-writing rubric to the prompt and sends the style signals found locally (contrast frames, triads, glib closers, inflated action, translationese). Style is never proof on its own, so it only raises the score together with your preference."
+	},
+	"ai_llm_preset_ai_writing": {
+		"message": "Fill in the AI-writing criterion"
+	},
+	"ai_llm_preset_ai_writing_text": {
+		"message": "Machine-written copy: padding that restates the same point with added drama, low information density; contrast frames like \"not A, but B\", \"counter-intuitively\", \"does not mean\"; triads of three parallel clauses; a glib \"this is quite X\" remark bolted on the end; inflated action metaphors (\"flip the table\"); strained metaphors; and translationese. Ordinary speech, typos, jumps and short replies do not count."
 	}
 }

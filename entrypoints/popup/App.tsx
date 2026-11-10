@@ -1714,6 +1714,10 @@ function AiSecondPass({
 }) {
 	const [error, setError] = useState("");
 	const [apiKey, setApiKey] = useState("");
+	// The key arrives one microtask after mount, but the switch gates on it. Until
+	// that lands a click would report "add a key" for a key that exists, so the
+	// panel advertises hydration and tests can wait for it instead of sleeping.
+	const [keyReady, setKeyReady] = useState(false);
 	const provider = resolveJevProvider(
 		config.aiProviders,
 		config.aiFilterProviderId,
@@ -1730,6 +1734,7 @@ function AiSecondPass({
 				setApiKey(
 					aiKeyFor(parseAiSecrets(stored[AI_SECRETS_KEY]), provider.id),
 				);
+				setKeyReady(true);
 			});
 		void read();
 		const onChange = (
@@ -1772,7 +1777,7 @@ function AiSecondPass({
 	}
 
 	return (
-		<>
+		<div data-bluenoise-key-ready={keyReady ? "1" : "0"}>
 			<SettingsPanel>
 				<XToggle
 					label={t("ai_filter_enable")}
@@ -1814,7 +1819,7 @@ function AiSecondPass({
 				)}
 			</div>
 			{error && <p className="mt-3 text-xs text-x-muted">{error}</p>}
-		</>
+		</div>
 	);
 }
 
@@ -1947,6 +1952,12 @@ function AiLlmPass({
 				</span>
 			</div>
 			<div className="mt-3 flex flex-col gap-2 text-xs text-x-muted">
+				<XToggle
+					label={t("ai_llm_ai_writing")}
+					hint={t("ai_llm_ai_writing_hint")}
+					checked={config.aiLlmAiWriting}
+					onChange={(v) => update({ aiLlmAiWriting: v })}
+				/>
 				<p>
 					{provider
 						? t("ai_filter_provider", providerLabel, provider.model || "—")

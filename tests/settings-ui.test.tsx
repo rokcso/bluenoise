@@ -155,6 +155,13 @@ describe("Jev second pass settings", () => {
 		const toggle = await screen.findByRole("switch", {
 			name: copy("ai_filter_enable"),
 		});
+		// The gate reads a key hydrated one microtask after mount; clicking before
+		// that would report a missing key for a key that exists.
+		await waitFor(() =>
+			expect(
+				document.querySelector('[data-bluenoise-key-ready="1"]'),
+			).toBeTruthy(),
+		);
 		fireEvent.click(toggle);
 
 		await waitFor(() => expect(chrome.requestedOrigins).toHaveLength(1));
