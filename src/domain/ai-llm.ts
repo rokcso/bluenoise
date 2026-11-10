@@ -58,6 +58,22 @@ export interface LlmJudgeContext {
 	aiWriting?: boolean;
 }
 
+/**
+ * Whether any AI pass is switched on.
+ *
+ * Two places decide "should this reply be judged": the content script's
+ * `isActive` and the evaluator's queue gate. They were written separately and
+ * drifted — the queue only checked the judgment pass, so enabling the LLM pass
+ * alone meant nothing was ever queued and the feature ran zero times. One
+ * predicate, used by both, is the fix that keeps that from happening again.
+ */
+export function anyAiPassEnabled(cfg: {
+	aiFilterEnabled: boolean;
+	aiLlmEnabled: boolean;
+}): boolean {
+	return cfg.aiFilterEnabled || cfg.aiLlmEnabled;
+}
+
 /** Whether this pass has anything to judge against. */
 export function llmPreferenceUsable(preference: string): boolean {
 	return preference.trim().length > 0;

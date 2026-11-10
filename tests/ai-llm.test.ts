@@ -4,6 +4,7 @@ import { AI_NOISE_THRESHOLD } from "@/src/domain/ai-filter";
 import {
 	AI_LLM_FILTER_SCORE,
 	AI_LLM_SCORE_MAX,
+	anyAiPassEnabled,
 	buildLlmRequest,
 	buildLlmSystemPrompt,
 	buildLlmUserPrompt,
@@ -44,6 +45,20 @@ describe("llm judge prompt", () => {
 		expect(llmPreferenceUsable("spam")).toBe(true);
 		expect(llmPreferenceUsable("   ")).toBe(false);
 		expect(llmPreferenceUsable("")).toBe(false);
+	});
+
+	it("queues replies when either pass is on", () => {
+		// The queue gate and the content-script gate once disagreed: enabling only
+		// the LLM pass queued nothing, so the pass ran zero times.
+		expect(
+			anyAiPassEnabled({ aiFilterEnabled: false, aiLlmEnabled: true }),
+		).toBe(true);
+		expect(
+			anyAiPassEnabled({ aiFilterEnabled: true, aiLlmEnabled: false }),
+		).toBe(true);
+		expect(
+			anyAiPassEnabled({ aiFilterEnabled: false, aiLlmEnabled: false }),
+		).toBe(false);
 	});
 
 	it("counts the AI-writing rubric as a criterion by itself", () => {

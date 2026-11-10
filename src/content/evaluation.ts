@@ -35,6 +35,7 @@ import {
 } from "@/src/content/selectors";
 import type { AppConfig, Matchers, RuleView } from "@/src/contracts/config";
 import type { AccountListIndex } from "@/src/domain/account-list";
+import { anyAiPassEnabled } from "@/src/domain/ai-llm";
 
 /** Separator between signature fields; must not appear in tweet text. */
 const SEP = "\u001f";
@@ -309,11 +310,11 @@ export function createArticleEvaluator(
 			whitelisted: Boolean(decision.whitelisted),
 			noActiveRules: !hasActiveRules,
 		});
-		// Jev only ever sees replies that no local rule matched, and never one the
-		// user explicitly whitelisted. It is a second opinion, not a replacement
-		// for the keyword and account lists.
+		// AI passes only ever see replies that no local rule matched, and never one
+		// the user explicitly whitelisted: they are a second opinion, not a
+		// replacement for the keyword and account lists.
 		if (
-			cfg.aiFilterEnabled &&
+			anyAiPassEnabled(cfg) &&
 			!mainTweet &&
 			!finalDecision.hit &&
 			!decision.whitelisted

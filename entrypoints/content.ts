@@ -75,6 +75,7 @@ import {
 	DEFAULT_ACCOUNT_LIST_SOURCES,
 	mergeAccountListSnapshots,
 } from "@/src/domain/account-list";
+import { anyAiPassEnabled } from "@/src/domain/ai-llm";
 import {
 	defaultConfig,
 	defaultRuleData,
@@ -178,6 +179,22 @@ function reportInitError(error: unknown): void {
 	});
 }
 
+/** One-line rendering of log details: short values inline, long ones elided. */
+function summarizeDetails(details: Record<string, unknown>): string {
+	const parts: string[] = [];
+	for (const [key, value] of Object.entries(details)) {
+		if (value === undefined || value === null || value === "") continue;
+		const text =
+			typeof value === "string" ||
+			typeof value === "number" ||
+			typeof value === "boolean"
+				? String(value)
+				: JSON.stringify(value);
+		parts.push(`${key}=${text.length > 80 ? `${text.slice(0, 80)}…` : text}`);
+	}
+	return parts.length ? parts.join(" ") : "";
+}
+
 function debugLog(
 	event: string,
 	details: Record<string, unknown>,
@@ -193,7 +210,11 @@ function debugLog(
 		context: { path: location.pathname },
 		details,
 	};
-	console[level](`[BlueNoise] ${event}`, details);
+	// DevTools renders an object argument as an expandable node, but other
+	// consoles (and copied output) collapse it to "[object Object]", which is
+	// what made a failed AI request unreadable. Keep the object for inspection
+	// and put a flat summary in the message itself.
+	console[level](`[BlueNoise] ${event} ${summarizeDetails(details)}`, details);
 	sendToBackground({ type: "BLUENOISE_DEBUG_LOG", entry });
 }
 
@@ -357,8 +378,7 @@ const behaviorSource = createBehaviorSource({
 
 const aiSecondPass = createAiSecondPass({
 	isDead: () => dead,
-	isActive: () =>
-		(cfg.aiFilterEnabled || cfg.aiLlmEnabled) && cfg.enabled && active,
+	isActive: () => anyAiPassEnabled(cfg) && cfg.enabled && active,
 	readParentText: aiParentText,
 	getGeneration: () => generation,
 	send: (message) => sendToBackgroundAsync<AiEvaluateResponse>(message),

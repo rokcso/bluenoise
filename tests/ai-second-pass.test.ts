@@ -238,4 +238,13 @@ describe("Jev second pass", () => {
 		// The session cache was cleared, so this text is paid for again.
 		expect(h.sends).toHaveLength(2);
 	});
+
+	it("explains what a failure code means", async () => {
+		const { aiFailureHint } = await import("@/src/content/ai-second-pass");
+		expect(aiFailureHint("http-404")).toMatch(/missing its path/);
+		expect(aiFailureHint("http-401")).toMatch(/rejected the API key/);
+		expect(aiFailureHint("missing-key")).toMatch(/no API key/);
+		expect(aiFailureHint("no-channel")).toMatch(/no pass is fully configured/);
+		expect(aiFailureHint(undefined)).toBe("");
+	});
 });

@@ -172,7 +172,10 @@ export function createAiSecondPass(options: AiSecondPassOptions): AiSecondPass {
 			if (!response.ok) {
 				options.log(
 					"ai.failed",
-					{ error: response.error ?? "unknown" },
+					{
+						error: response.error ?? "unknown",
+						hint: aiFailureHint(response.error),
+					},
 					"warn",
 				);
 				return;
@@ -213,6 +216,31 @@ export function createAiSecondPass(options: AiSecondPassOptions): AiSecondPass {
 			return requestsSpent;
 		},
 	};
+}
+
+/**
+ * What a failure code most likely means in practice.
+ *
+ * A bare "http-404" left the reader with no next step, and the two AI passes
+ * fail for a short list of reasons worth naming.
+ */
+export function aiFailureHint(error: string | undefined): string {
+	if (!error) return "";
+	if (error.includes("404"))
+		return "endpoint URL is probably missing its path, e.g. /chat/completions or /systemone";
+	if (error.includes("401") || error.includes("403"))
+		return "the provider rejected the API key";
+	if (error.includes("429"))
+		return "the provider is rate limiting; the pass backs off";
+	if (error === "missing-key")
+		return "no API key stored for the selected model";
+	if (error === "no-channel")
+		return "no pass is fully configured: check the switch, the model, and the key";
+	if (error === "incomplete-provider")
+		return "the selected model has no endpoint or model name";
+	if (error.includes("unexpected-response"))
+		return "the endpoint answered, but not in the shape this pass expects";
+	return "";
 }
 
 /** Reason object for a verdict hit, kept here so presentation stays uniform. */
