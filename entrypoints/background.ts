@@ -56,7 +56,7 @@ import {
 import {
 	buildLlmRequest,
 	llmCachePartition,
-	llmPreferenceUsable,
+	llmCriteriaUsable,
 	parseLlmResponse,
 } from "@/src/domain/ai-llm";
 import { scanAiTells, type TellHit } from "@/src/domain/ai-tells";
@@ -213,7 +213,10 @@ export default defineBackground(() => {
 			}
 		}
 
-		if (cfg.aiLlmEnabled && llmPreferenceUsable(cfg.aiLlmPreference)) {
+		if (
+			cfg.aiLlmEnabled &&
+			llmCriteriaUsable(cfg.aiLlmPreference, cfg.aiLlmAiWriting)
+		) {
 			const provider = resolveLlmProvider(cfg.aiProviders, cfg.aiLlmProviderId);
 			const apiKey = provider ? aiKeyFor(secrets, provider.id) : "";
 			if (provider?.endpoint && provider.model && apiKey) {

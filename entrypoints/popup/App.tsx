@@ -38,7 +38,7 @@ import {
 	MXGA_DATA_URL,
 	MXGA_REPO_URL,
 } from "@/src/domain/account-list";
-import { llmPreferenceUsable } from "@/src/domain/ai-llm";
+import { llmCriteriaUsable, llmPreferenceUsable } from "@/src/domain/ai-llm";
 import { buildProviderProbe, judgeProbeResponse } from "@/src/domain/ai-test";
 import {
 	defaultRuleData,
@@ -1847,6 +1847,11 @@ function AiLlmPass({
 	);
 	const providerLabel = provider ? provider.label || provider.id : "";
 	const providerId = provider?.id ?? "";
+	// The AI-writing rubric is enough on its own; a written preference is optional.
+	const criteriaReady = llmCriteriaUsable(
+		config.aiLlmPreference,
+		config.aiLlmAiWriting,
+	);
 
 	// Same synchronous mirror as the judgment pass: the origin request must stay
 	// inside the click's user gesture.
@@ -1944,11 +1949,14 @@ function AiLlmPass({
 					className="rules-keywords-control w-full resize-y rounded-lg border border-x-border bg-x-bg p-3 text-xs leading-5 text-x-fg outline-none focus:border-x-accent focus-visible:ring-2 focus-visible:ring-x-accent/30"
 				/>
 				<span
-					className={`text-xs ${llmPreferenceUsable(config.aiLlmPreference) ? "text-x-muted" : "text-x-red"}`}
+					className={`text-xs ${criteriaReady ? "text-x-muted" : "text-x-red"}`}
 				>
-					{llmPreferenceUsable(config.aiLlmPreference)
-						? t("ai_llm_preference_hint")
-						: t("ai_llm_preference_required")}
+					{!llmPreferenceUsable(config.aiLlmPreference) &&
+					!config.aiLlmAiWriting
+						? t("ai_llm_preference_required")
+						: criteriaReady
+							? t("ai_llm_preference_hint")
+							: t("ai_llm_preference_required")}
 				</span>
 			</div>
 			<div className="mt-3 flex flex-col gap-2 text-xs text-x-muted">

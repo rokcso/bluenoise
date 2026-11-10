@@ -811,10 +811,10 @@
 		"message": "用哪个已配置的对话模型来按你的偏好判断回复。"
 	},
 	"ai_llm_preference": {
-		"message": "过滤偏好"
+		"message": "补充偏好（可选）"
 	},
 	"ai_llm_preference_hint": {
-		"message": "100 分制里达到 90 分才会过滤，低于 90 一律放过，所以尽量写清你真正想去掉什么。"
+		"message": "在上面的判据之外再收窄范围。适合补上你自己讨厌的具体内容。"
 	},
 	"ai_llm_preference_placeholder": {
 		"message": "例如：币圈拉盘、拉人进付费群、只让我去看主页的引流回复"
@@ -826,7 +826,7 @@
 		"message": "请先在「AI 模型」页面添加一个 LLM 模型。"
 	},
 	"ai_llm_preference_required": {
-		"message": "必填：写下你想过滤什么，否则这个通道不会生效。"
+		"message": "请先打开上面的「同时识别 AI 文案」，或写一句偏好——否则这个通道没有判据可用。"
 	},
 	"ai_llm_key_required": {
 		"message": "请先在「AI 模型」页面为选中的 LLM 模型填写 API Key。"
