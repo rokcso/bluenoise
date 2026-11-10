@@ -17,6 +17,9 @@ import {
 } from "@/src/contracts/ai";
 import {
 	type AiProviderConfig,
+	dialectFor,
+	dialectOf,
+	resolveEndpoint,
 	resolveJevProvider,
 	resolveLlmProvider,
 } from "@/src/contracts/ai-providers";
@@ -40,6 +43,7 @@ import {
 	AI_MAX_BATCH,
 	aiFingerprint,
 	buildAiRequest,
+	noiseQuestionParts,
 	parseAiResponse,
 	readCachedProbability,
 	withCachedVerdict,
@@ -54,6 +58,7 @@ import {
 	recordSuccess,
 } from "@/src/domain/ai-gate";
 import {
+	buildJevChatRequest,
 	buildLlmRequest,
 	llmCachePartition,
 	llmPreferenceUsable,
@@ -176,16 +181,19 @@ export default defineBackground(() => {
 				cfg.aiFilterProviderId,
 			);
 			const apiKey = aiKeyFor(secrets, provider.id);
-			if (provider.endpoint && provider.model && apiKey) {
+			const dialect = dialectOf(provider);
+			const url = resolveEndpoint(dialect, provider.endpoint);
+			if (url && provider.model && apiKey) {
 				channels.push({
 					name: "jev",
-					// Unchanged for the judgment pass, so verdicts already cached
-					// before the LLM pass existed keep working.
-					partition: provider.id,
+					// The dialect is part of the partition: the same provider answering
+					// through a different protocol is a different judge.
+					partition:
+						dialect === "systemone" ? provider.id : `${provider.id}:chat`,
 					provider,
 					apiKey,
 					build: (request, items) => ({
-						url: provider.endpoint,
+						url,
 						init: {
 							method: "POST",
 							headers: {
@@ -193,11 +201,19 @@ export default defineBackground(() => {
 								"Content-Type": "application/json",
 							},
 							body: JSON.stringify(
-								buildAiRequest(provider.model, request.parent, items),
+								dialect === "systemone"
+									? buildAiRequest(provider.model, request.parent, items)
+									: buildJevChatRequest(
+											provider.model,
+											request.parent,
+											items,
+											noiseQuestionParts().instructions,
+											noiseQuestionParts().criteria,
+										),
 							),
 						},
 					}),
-					parse: parseAiResponse,
+					parse: dialect === "systemone" ? parseAiResponse : parseLlmResponse,
 				});
 			}
 		}
@@ -205,14 +221,17 @@ export default defineBackground(() => {
 		if (cfg.aiLlmEnabled && llmPreferenceUsable(cfg.aiLlmPreference)) {
 			const provider = resolveLlmProvider(cfg.aiProviders, cfg.aiLlmProviderId);
 			const apiKey = provider ? aiKeyFor(secrets, provider.id) : "";
-			if (provider?.endpoint && provider.model && apiKey) {
+			const url = provider
+				? resolveEndpoint(dialectFor("llm"), provider.endpoint)
+				: "";
+			if (provider && url && provider.model && apiKey) {
 				channels.push({
 					name: "llm",
 					partition: llmCachePartition(provider.id, cfg.aiLlmPreference),
 					provider,
 					apiKey,
 					build: (request, items) => ({
-						url: provider.endpoint,
+						url,
 						init: buildLlmRequest(
 							provider,
 							{

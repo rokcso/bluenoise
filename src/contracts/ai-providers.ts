@@ -33,6 +33,12 @@ export interface AiProviderConfig {
 	 */
 	endpoint: string;
 	model: string;
+	/**
+	 * Wire protocol. Independent of `kind`: a gateway can expose a judgment model
+	 * through an OpenAI-compatible route, in which case `kind` stays "jev" and the
+	 * dialect is "openai-chat".
+	 */
+	dialect?: AiProviderDialect;
 	/** Built-in entries can be renamed and retargeted, but never removed. */
 	builtin?: boolean;
 }
@@ -47,9 +53,42 @@ export const AI_BUILTIN_PROVIDER: AiProviderConfig = {
 	builtin: true,
 };
 
-/** The wire dialect implied by a provider's kind. */
+/** The wire dialect a provider uses: explicit choice first, then the kind default. */
+export function dialectOf(provider: {
+	kind: AiProviderKind;
+	dialect?: AiProviderDialect;
+}): AiProviderDialect {
+	if (provider.dialect === "systemone" || provider.dialect === "openai-chat") {
+		return provider.dialect;
+	}
+	return dialectFor(provider.kind);
+}
+
+/** The wire dialect implied by a provider's kind when the user has not chosen. */
 export function dialectFor(kind: AiProviderKind): AiProviderDialect {
 	return kind === "jev" ? "systemone" : "openai-chat";
+}
+
+const CHAT_COMPLETIONS_SUFFIX = "/chat/completions";
+const SYSTEMONE_SUFFIX = "/systemone";
+
+/**
+ * Turn a configured address into the URL to POST to.
+ *
+ * People paste a base URL — that is what every provider dashboard shows and what
+ * the field is called. Posting to the base returns 404, so the path is appended
+ * for the dialect unless it is already there. An address that already ends with
+ * the right path is left alone, so both styles keep working.
+ */
+export function resolveEndpoint(
+	dialect: AiProviderDialect,
+	endpoint: string,
+): string {
+	const base = endpoint.trim().replace(/\/+$/, "");
+	if (!base) return "";
+	const suffix =
+		dialect === "systemone" ? SYSTEMONE_SUFFIX : CHAT_COMPLETIONS_SUFFIX;
+	return base.toLowerCase().endsWith(suffix) ? base : `${base}${suffix}`;
 }
 
 /**
@@ -99,6 +138,9 @@ export function parseAiProviders(value: unknown): AiProviderConfig[] {
 			endpoint:
 				typeof stored?.endpoint === "string" ? stored.endpoint.trim() : "",
 			model: typeof stored?.model === "string" ? stored.model.trim() : "",
+			...(stored?.dialect === "systemone" || stored?.dialect === "openai-chat"
+				? { dialect: stored.dialect }
+				: {}),
 			...(builtin ? { builtin: true } : {}),
 		});
 	}

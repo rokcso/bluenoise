@@ -433,7 +433,9 @@
 	"ai_llm_provider_required": {
 		"message": "请先在「AI 模型」页面添加一个 LLM 模型。"
 	},
-	"ai_llm_preference_required": { "message": "请先写清楚你想过滤什么内容。" },
+	"ai_llm_preference_required": {
+		"message": "必填：写下你想过滤什么，否则这个通道不会生效。"
+	},
 	"ai_llm_key_required": {
 		"message": "请先在「AI 模型」页面为选中的 LLM 模型填写 API Key。"
 	},
@@ -447,5 +449,11 @@
 	"behavior_filter_hint": {
 		"message": "标记以机器速度回复大量不同账号的号。用页面里已有的发帖时间在本地判断：不调模型、不联网，记录 24 小时后自动丢弃。"
 	},
+	"ai_model_dialect": { "message": "接口类型" },
+	"ai_model_dialect_hint": {
+		"message": "System One 返回校准过的概率；OpenAI 兼容返回对话补全。多数网关只提供后者。"
+	},
+	"ai_model_dialect_openai": { "message": "OpenAI 兼容（/chat/completions）" },
+	"ai_model_dialect_systemone": { "message": "System One（/systemone）" },
 	"filter_reason_ai": { "message": "AI 判定：疑似噪音（$1）" }
 }

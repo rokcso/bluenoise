@@ -14,6 +14,7 @@ import {
 	type AiProviderConfig,
 	type AiProviderKind,
 	createProviderId,
+	dialectOf,
 	originPatternFor,
 	providersOfKind,
 	resolveJevProvider,
@@ -1869,10 +1870,6 @@ function AiLlmPass({
 				setError(t("ai_llm_provider_required"));
 				return;
 			}
-			if (!llmPreferenceUsable(config.aiLlmPreference)) {
-				setError(t("ai_llm_preference_required"));
-				return;
-			}
 			if (!apiKey) {
 				setError(t("ai_llm_key_required"));
 				return;
@@ -1942,8 +1939,12 @@ function AiLlmPass({
 					placeholder={t("ai_llm_preference_placeholder")}
 					className="rules-keywords-control w-full resize-y rounded-lg border border-x-border bg-x-bg p-3 text-xs leading-5 text-x-fg outline-none focus:border-x-accent focus-visible:ring-2 focus-visible:ring-x-accent/30"
 				/>
-				<span className="text-xs text-x-muted">
-					{t("ai_llm_preference_hint")}
+				<span
+					className={`text-xs ${llmPreferenceUsable(config.aiLlmPreference) ? "text-x-muted" : "text-x-red"}`}
+				>
+					{llmPreferenceUsable(config.aiLlmPreference)
+						? t("ai_llm_preference_hint")
+						: t("ai_llm_preference_required")}
 				</span>
 			</div>
 			<div className="mt-3 flex flex-col gap-2 text-xs text-x-muted">
@@ -2327,7 +2328,12 @@ function AiProviderDialog({
 		try {
 			const response = await fetch(probe.url, probe.init);
 			const payload = await response.json().catch(() => null);
-			const verdict = judgeProbeResponse(form.kind, response.status, payload);
+			const verdict = judgeProbeResponse(
+				form.kind,
+				response.status,
+				payload,
+				dialectOf(form),
+			);
 			onTested({
 				ok: verdict.ok,
 				at: Date.now(),
@@ -2387,6 +2393,29 @@ function AiProviderDialog({
 					className={PROVIDER_FIELD_CLASS}
 				/>
 			</label>
+			<div className="flex flex-col gap-1.5">
+				<span className="text-xs text-x-muted">{t("ai_model_dialect")}</span>
+				<SelectMenu
+					value={dialectOf(form)}
+					ariaLabel={t("ai_model_dialect")}
+					options={[
+						{
+							value: "openai-chat",
+							label: t("ai_model_dialect_openai"),
+						},
+						{
+							value: "systemone",
+							label: t("ai_model_dialect_systemone"),
+						},
+					]}
+					onChange={(next) =>
+						patch({ dialect: next as AiProviderConfig["dialect"] })
+					}
+				/>
+				<span className="text-xs text-x-muted">
+					{t("ai_model_dialect_hint")}
+				</span>
+			</div>
 			<label className="flex flex-col gap-1.5" htmlFor={`${fieldId}-endpoint`}>
 				<span className="text-xs text-x-muted">{t("ai_model_endpoint")}</span>
 				<input
@@ -2394,9 +2423,9 @@ function AiProviderDialog({
 					value={form.endpoint}
 					onChange={(event) => patch({ endpoint: event.target.value })}
 					placeholder={
-						draft.kind === "jev"
-							? "https://api.typesafe.ai/v1/systemone"
-							: "https://api.openai.com/v1/chat/completions"
+						dialectOf(draft) === "systemone"
+							? "https://api.typesafe.ai/v1"
+							: "https://api.openai.com/v1"
 					}
 					autoComplete="off"
 					autoCapitalize="none"

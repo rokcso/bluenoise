@@ -469,5 +469,13 @@
 	"behavior_filter_hint": {
 		"message": "Flag accounts that reply to many different people at machine speed. Judged locally from post times already in the page: no model, no network, and the history is discarded after 24 hours."
 	},
+	"ai_model_dialect": { "message": "API type" },
+	"ai_model_dialect_hint": {
+		"message": "System One returns a calibrated probability; OpenAI-compatible returns a chat completion. Most gateways only offer the latter."
+	},
+	"ai_model_dialect_openai": {
+		"message": "OpenAI-compatible (/chat/completions)"
+	},
+	"ai_model_dialect_systemone": { "message": "System One (/systemone)" },
 	"filter_reason_ai": { "message": "AI-matched: likely noise ($1)" }
 }

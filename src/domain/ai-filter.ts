@@ -70,7 +70,7 @@ export function aiFingerprint(text: string): string {
  * `criteria` states both sides of the boundary, and the prior is explicitly
  * "when uncertain, false" — without it `noul` drifts high on short bland text.
  */
-function noiseQuestion(id: string) {
+export function noiseQuestion(id: string) {
 	return {
 		type: "noul",
 		instructions:
@@ -90,6 +90,19 @@ function noiseQuestion(id: string) {
 				"It is tied to this thread's specific subject, even briefly or informally; or the evidence is thin.",
 		},
 	};
+}
+
+/**
+ * The question and its criteria, for callers that need the wording without the
+ * System One envelope (a gateway serving this model as a chat completion).
+ * Keeping one copy means the two dialects cannot drift apart.
+ */
+export function noiseQuestionParts(): {
+	instructions: string;
+	criteria: { true: string; false: string };
+} {
+	const question = noiseQuestion("the reply");
+	return { instructions: question.instructions, criteria: question.criteria };
 }
 
 export function aiQuestionKey(id: string): string {
