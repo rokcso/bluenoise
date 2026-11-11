@@ -35,7 +35,7 @@ import {
 } from "@/src/content/selectors";
 import type { AppConfig, Matchers, RuleView } from "@/src/contracts/config";
 import type { AccountListIndex } from "@/src/domain/account-list";
-import { anyAiPassEnabled } from "@/src/domain/ai-llm";
+import { resolveActiveSources } from "@/src/domain/active-sources";
 
 /** Separator between signature fields; must not appear in tweet text. */
 const SEP = "\u001f";
@@ -314,7 +314,7 @@ export function createArticleEvaluator(
 		// the user explicitly whitelisted: they are a second opinion, not a
 		// replacement for the keyword and account lists.
 		if (
-			anyAiPassEnabled(cfg) &&
+			resolveActiveSources(cfg).ai &&
 			!mainTweet &&
 			!finalDecision.hit &&
 			!decision.whitelisted

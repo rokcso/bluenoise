@@ -36,6 +36,7 @@ import {
 	DEFAULT_ACCOUNT_LIST_SOURCES,
 	syncAccountListSource,
 } from "@/src/domain/account-list";
+import { resolveActiveSources } from "@/src/domain/active-sources";
 import {
 	AI_MAX_BATCH,
 	aiFingerprint,
@@ -57,7 +58,6 @@ import {
 	buildLlmRequest,
 	jevCachePartition,
 	llmCachePartition,
-	llmCriteriaUsable,
 	parseLlmResponse,
 } from "@/src/domain/ai-llm";
 import { scanAiTells, type TellHit } from "@/src/domain/ai-tells";
@@ -182,7 +182,8 @@ export default defineBackground(() => {
 	): Promise<AiChannel[]> {
 		const channels: AiChannel[] = [];
 
-		if (cfg.aiFilterEnabled) {
+		const sources = resolveActiveSources(cfg);
+		if (sources.jev) {
 			const provider = resolveJevProvider(
 				cfg.aiProviders,
 				cfg.aiFilterProviderId,
@@ -216,10 +217,7 @@ export default defineBackground(() => {
 			}
 		}
 
-		if (
-			cfg.aiLlmEnabled &&
-			llmCriteriaUsable(cfg.aiLlmPreference, cfg.aiLlmAiWriting)
-		) {
+		if (sources.llm) {
 			const provider = resolveLlmProvider(cfg.aiProviders, cfg.aiLlmProviderId);
 			const apiKey = provider ? aiKeyFor(secrets, provider.id) : "";
 			if (provider?.endpoint && provider.model && apiKey) {

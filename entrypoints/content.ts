@@ -76,7 +76,7 @@ import {
 	DEFAULT_ACCOUNT_LIST_SOURCES,
 	mergeAccountListSnapshots,
 } from "@/src/domain/account-list";
-import { anyAiPassEnabled } from "@/src/domain/ai-llm";
+import { resolveActiveSources } from "@/src/domain/active-sources";
 import {
 	defaultConfig,
 	defaultRuleData,
@@ -388,7 +388,7 @@ const behaviorSource = createBehaviorSource({
 
 const aiSecondPass = createAiSecondPass({
 	isDead: () => dead,
-	isActive: () => anyAiPassEnabled(cfg) && cfg.enabled && active,
+	isActive: () => resolveActiveSources(cfg).ai && cfg.enabled && active,
 	readParentText: aiParentText,
 	getGeneration: () => generation,
 	send: (message) => sendToBackgroundAsync<AiEvaluateResponse>(message),
@@ -421,7 +421,7 @@ const evaluator = createArticleEvaluator({
 		freeDebugAnnotation(article, verdict);
 	},
 	judgeBehavior: ({ article, text, handle }) => {
-		if (!cfg.behaviorFilterEnabled || !cfg.enabled) return null;
+		if (!resolveActiveSources(cfg).behavior || !cfg.enabled) return null;
 		if (!handle) return null;
 		const at = postedAtFromStatusId(tweetIdOf(article));
 		if (!at) return null;
