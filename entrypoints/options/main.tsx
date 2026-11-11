@@ -7,6 +7,7 @@ import "./style.css";
 import { setLanguage, t } from "@/lib/i18n";
 import {
 	DatabaseIcon,
+	DiagnosticsIcon,
 	ExperimentalFillIcon,
 	ExperimentalIcon,
 	FilterFillIcon,
@@ -61,6 +62,12 @@ const navigation: {
 		label: "filtering",
 		lineIcon: FilterIcon,
 		fillIcon: FilterFillIcon,
+	},
+	{
+		id: "status",
+		label: "status",
+		lineIcon: DiagnosticsIcon,
+		fillIcon: DiagnosticsIcon,
 	},
 	{
 		id: "ai-models",

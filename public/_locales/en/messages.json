@@ -884,5 +884,104 @@
 	},
 	"ai_llm_preset_ai_writing_text": {
 		"message": "Machine-written copy: padding that restates the same point with added drama, low information density; contrast frames like \"not A, but B\", \"counter-intuitively\", \"does not mean\"; triads of three parallel clauses; a glib \"this is quite X\" remark bolted on the end; inflated action metaphors (\"flip the table\"); strained metaphors; and translationese. Ordinary speech, typos, jumps and short replies do not count."
+	},
+	"status": {
+		"message": "Status"
+	},
+	"status_hint": {
+		"message": "What is switched on right now, and what the AI passes have actually done today."
+	},
+	"status_sources": {
+		"message": "Active sources"
+	},
+	"status_keyword_source": {
+		"message": "Keywords"
+	},
+	"status_keyword_detail": {
+		"message": "$1 rules"
+	},
+	"status_account_source": {
+		"message": "Accounts"
+	},
+	"status_account_detail": {
+		"message": "$1 rules"
+	},
+	"status_jev_source": {
+		"message": "Jev pass"
+	},
+	"status_llm_source": {
+		"message": "LLM pass"
+	},
+	"status_behavior_source": {
+		"message": "Reply farms"
+	},
+	"status_behavior_detail": {
+		"message": "$1 accounts remembered"
+	},
+	"status_on": {
+		"message": "on"
+	},
+	"status_off": {
+		"message": "off"
+	},
+	"status_partial": {
+		"message": "needs a key"
+	},
+	"status_no_model": {
+		"message": "no model selected"
+	},
+	"status_no_key": {
+		"message": "no API key for this model"
+	},
+	"status_untested": {
+		"message": "connection never tested"
+	},
+	"status_tested_ok": {
+		"message": "connection tested OK"
+	},
+	"status_tested_failed": {
+		"message": "last connection test failed"
+	},
+	"status_ai_today": {
+		"message": "AI passes today"
+	},
+	"status_ai_today_hint": {
+		"message": "Counted locally, reset every day."
+	},
+	"status_requests": {
+		"message": "Requests sent"
+	},
+	"status_replies": {
+		"message": "Replies judged"
+	},
+	"status_filtered": {
+		"message": "Above the threshold"
+	},
+	"status_below": {
+		"message": "Below the threshold"
+	},
+	"status_below_hint": {
+		"message": "The pass ran, but the model was not confident enough to filter."
+	},
+	"status_last": {
+		"message": "Last verdict"
+	},
+	"status_last_value": {
+		"message": "$1% from $2"
+	},
+	"status_never": {
+		"message": "no request yet today"
+	},
+	"status_behavior_history": {
+		"message": "Reply-farm history"
+	},
+	"status_behavior_history_hint": {
+		"message": "$1 accounts remembered locally, discarded after 24 hours."
+	},
+	"status_clear_behavior": {
+		"message": "Forget everything remembered"
+	},
+	"status_clear": {
+		"message": "Clear"
 	}
 }

@@ -884,5 +884,104 @@
 	},
 	"ai_llm_preset_ai_writing_text": {
 		"message": "AI 生成的文案：通篇是铺垫和感慨，信息密度低；爱用「不是A，而是B」「反直觉的是」「并不意味着」这类转折套式；三句一组的排比；句尾加一句「这…挺…」式的机灵短评；用「拍桌子/掀桌子/扒底裤/拿命死磕」这类夸张动作强调情绪；堆砌生硬比喻；还有「还在被要求签」这种翻译腔。正常人的口语、错字、跳跃和短句不算。"
+	},
+	"status": {
+		"message": "状态"
+	},
+	"status_hint": {
+		"message": "现在哪些来源在生效，以及 AI 通道今天实际做了什么。"
+	},
+	"status_sources": {
+		"message": "生效来源"
+	},
+	"status_keyword_source": {
+		"message": "关键词"
+	},
+	"status_keyword_detail": {
+		"message": "$1 条规则"
+	},
+	"status_account_source": {
+		"message": "账号"
+	},
+	"status_account_detail": {
+		"message": "$1 条规则"
+	},
+	"status_jev_source": {
+		"message": "Jev 通道"
+	},
+	"status_llm_source": {
+		"message": "LLM 通道"
+	},
+	"status_behavior_source": {
+		"message": "机器人农场"
+	},
+	"status_behavior_detail": {
+		"message": "已记录 $1 个账号"
+	},
+	"status_on": {
+		"message": "生效"
+	},
+	"status_off": {
+		"message": "关闭"
+	},
+	"status_partial": {
+		"message": "缺 Key"
+	},
+	"status_no_model": {
+		"message": "尚未选择模型"
+	},
+	"status_no_key": {
+		"message": "该模型没有 API Key"
+	},
+	"status_untested": {
+		"message": "连接从未测试"
+	},
+	"status_tested_ok": {
+		"message": "连接测试通过"
+	},
+	"status_tested_failed": {
+		"message": "上次连接测试失败"
+	},
+	"status_ai_today": {
+		"message": "今日 AI 判定"
+	},
+	"status_ai_today_hint": {
+		"message": "本地统计，每天清零。"
+	},
+	"status_requests": {
+		"message": "发出请求"
+	},
+	"status_replies": {
+		"message": "判定回复"
+	},
+	"status_filtered": {
+		"message": "达到门限"
+	},
+	"status_below": {
+		"message": "低于门限"
+	},
+	"status_below_hint": {
+		"message": "通道跑了，但模型不够确定，因此没有过滤。"
+	},
+	"status_last": {
+		"message": "最近一次判定"
+	},
+	"status_last_value": {
+		"message": "$2 给出 $1%"
+	},
+	"status_never": {
+		"message": "今天还没有请求"
+	},
+	"status_behavior_history": {
+		"message": "机器人农场记录"
+	},
+	"status_behavior_history_hint": {
+		"message": "本地记录了 $1 个账号，24 小时后自动丢弃。"
+	},
+	"status_clear_behavior": {
+		"message": "清空全部记录"
+	},
+	"status_clear": {
+		"message": "清空"
 	}
 }

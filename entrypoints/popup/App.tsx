@@ -105,6 +105,7 @@ import { useConfig } from "./useConfig";
 import { useTheme } from "./useTheme";
 import { AiLlmPass, AiModelsPage, AiSecondPass } from "./views/AiModels";
 import { MakeoverPage } from "./views/Makeover";
+import { StatusPage } from "./views/Status";
 
 export default function App() {
 	const { config, update } = useConfig();
@@ -171,6 +172,7 @@ export type SettingsSection =
 	| "backup"
 	| "filtering"
 	| "ai-models"
+	| "status"
 	| "advanced"
 	| "experimental"
 	| "makeover"
@@ -500,6 +502,8 @@ export function SettingsApp({
 				)}
 
 				{activeSection === "about" && <AboutPage />}
+
+				{activeSection === "status" && <StatusPage config={config} />}
 
 				{activeSection === "ai-models" && (
 					<AiModelsPage config={config} update={update} />

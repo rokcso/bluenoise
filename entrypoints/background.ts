@@ -21,6 +21,11 @@ import {
 	resolveLlmProvider,
 } from "@/src/contracts/ai-providers";
 import {
+	AI_STATS_KEY,
+	parseAiStats,
+	recordAiRequest,
+} from "@/src/contracts/ai-stats";
+import {
 	type AppConfig,
 	type KeywordSourceSnapshot,
 	RULE_DATA_KEY,
@@ -42,6 +47,7 @@ import {
 import { resolveActiveSources } from "@/src/domain/active-sources";
 import {
 	AI_MAX_BATCH,
+	AI_NOISE_THRESHOLD,
 	aiFingerprint,
 	buildAiRequest,
 	parseAiResponse,
@@ -409,7 +415,47 @@ export default defineBackground(() => {
 		if (!Object.keys(merged).length && errors.length) {
 			return { ok: false, error: errors.join(","), probabilities: merged };
 		}
+
+		// Counters for the status panel: the log answers "did it run", the panel
+		// answers "has it ever done anything", which is the question people ask.
+		const scores = Object.values(merged);
+		const filtered = scores.filter(
+			(score) => score >= AI_NOISE_THRESHOLD,
+		).length;
+		const lastId = Object.keys(merged).at(-1);
+		await recordAiStats({
+			replies: scores.length,
+			filtered,
+			belowThreshold: scores.length - filtered,
+			...(lastId
+				? {
+						last: {
+							probability: merged[lastId] ?? 0,
+							channel: (channelsById[lastId] ?? []).join("+") || "cached",
+						},
+					}
+				: {}),
+		});
+
 		return { ok: true, probabilities: merged, channels: channelsById };
+	}
+
+	/** Fold this batch into today's counters. Failure to write is not fatal. */
+	async function recordAiStats(input: {
+		replies: number;
+		filtered: number;
+		belowThreshold: number;
+		last?: { probability: number; channel: string };
+	}): Promise<void> {
+		try {
+			const stored = await chrome.storage.local.get(AI_STATS_KEY);
+			const current = parseAiStats(stored[AI_STATS_KEY], Date.now());
+			await chrome.storage.local.set({
+				[AI_STATS_KEY]: recordAiRequest(current, Date.now(), input),
+			});
+		} catch {
+			// Diagnostics only; never fail a verdict over bookkeeping.
+		}
 	}
 
 	async function readAiCacheMap(): Promise<AiCacheMap> {
