@@ -12,7 +12,9 @@ The one exception is the optional, off-by-default Jev second pass described unde
 
 ## Local extension data
 
-Your settings, custom keywords, whitelist, selected display mode, and optional debug preference are stored only in your browser through `chrome.storage.local`. They are not sent to the developer or any third party.
+Your settings — appearance, the master switch, display mode, which filter sources are enabled, the model provider list and your filtering preference — are stored in `chrome.storage.sync`. They are not sent to the developer or any third party, but if you have browser sync turned on they are stored in your browser account along with your other synced Chrome data.
+
+Everything else stays in this browser's local extension storage (`chrome.storage.local`) and is never synced: your custom keywords, whitelist and account lists, the downloaded keyword and account-list snapshots, your API keys, cached AI verdicts and rate-limit state, the reply-farm history, and the optional debug log. The debug log records rule names, counters and timings — never the text of a post.
 
 ## X account and page access
 
