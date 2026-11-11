@@ -55,6 +55,7 @@ import {
 } from "@/src/domain/ai-gate";
 import {
 	buildLlmRequest,
+	jevCachePartition,
 	llmCachePartition,
 	llmCriteriaUsable,
 	parseLlmResponse,
@@ -190,9 +191,11 @@ export default defineBackground(() => {
 			if (provider.endpoint && provider.model && apiKey) {
 				channels.push({
 					name: "jev",
-					// Unchanged for the judgment pass, so verdicts already cached
-					// before the LLM pass existed keep working.
-					partition: provider.id,
+					// The model is part of the key: switching models on the same
+					// provider must not reuse the previous model's verdicts. This
+					// retires caches written before the model was included, which is
+					// the correct trade — they no longer describe what will be asked.
+					partition: jevCachePartition(provider.id, provider.model),
 					provider,
 					apiKey,
 					build: (request, items) => ({
@@ -222,7 +225,11 @@ export default defineBackground(() => {
 			if (provider?.endpoint && provider.model && apiKey) {
 				channels.push({
 					name: "llm",
-					partition: llmCachePartition(provider.id, cfg.aiLlmPreference),
+					partition: llmCachePartition(
+						provider.id,
+						provider.model,
+						cfg.aiLlmPreference,
+					),
 					provider,
 					apiKey,
 					build: (request, items) => ({

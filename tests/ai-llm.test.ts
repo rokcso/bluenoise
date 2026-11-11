@@ -8,6 +8,7 @@ import {
 	buildLlmRequest,
 	buildLlmSystemPrompt,
 	buildLlmUserPrompt,
+	jevCachePartition,
 	llmCachePartition,
 	llmCriteriaUsable,
 	llmPreferenceUsable,
@@ -195,17 +196,31 @@ describe("llm verdict parsing", () => {
 describe("llm cache partition", () => {
 	it("changes when the preference changes", () => {
 		// The preference is part of the model's input: edits must not reuse verdicts.
-		expect(llmCachePartition("p1", "spam")).not.toBe(
-			llmCachePartition("p1", "ads"),
+		expect(llmCachePartition("p1", "m", "spam")).not.toBe(
+			llmCachePartition("p1", "m", "ads"),
 		);
-		expect(llmCachePartition("p1", "spam")).toBe(
-			llmCachePartition("p1", "  SPAM  "),
+		expect(llmCachePartition("p1", "m", "spam")).toBe(
+			llmCachePartition("p1", "m", "  SPAM  "),
 		);
 	});
 
 	it("keeps providers apart", () => {
-		expect(llmCachePartition("p1", "spam")).not.toBe(
-			llmCachePartition("p2", "spam"),
+		expect(llmCachePartition("p1", "m", "spam")).not.toBe(
+			llmCachePartition("p2", "m", "spam"),
+		);
+	});
+
+	it("keeps models apart for the judgment pass too", () => {
+		expect(jevCachePartition("typesafe", "jev-latest")).not.toBe(
+			jevCachePartition("typesafe", "jev-next"),
+		);
+	});
+
+	it("keeps models apart on the same provider", () => {
+		// Retargeting a provider to another model must not answer with the old
+		// model's verdict, which is what a provider-only partition did.
+		expect(llmCachePartition("p1", "model-a", "spam")).not.toBe(
+			llmCachePartition("p1", "model-b", "spam"),
 		);
 	});
 });

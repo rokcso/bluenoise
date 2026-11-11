@@ -261,12 +261,28 @@ export function parseLlmResponse(
 	return probabilities;
 }
 
-/** Cache partition for this pass: the preference is part of the model's input. */
+/**
+ * Cache partition for this pass.
+ *
+ * Everything that changes the question is in the key: the provider, the model
+ * (which the provider may have been retargeted to), and the preference. A verdict
+ * is only valid for the exact wording and model that produced it — sharing a
+ * partition across models silently answers with the old model's opinion.
+ */
 export function llmCachePartition(
 	providerId: string,
+	model: string,
 	preference: string,
 ): string {
-	return `llm:${providerId}:${aiFingerprintOf(preference)}`;
+	return `llm:${providerId}:${aiFingerprintOf(model)}:${aiFingerprintOf(preference)}`;
+}
+
+/**
+ * Cache partition for the judgment pass. Same rule as the preference pass: the
+ * model is part of the question, so it is part of the key.
+ */
+export function jevCachePartition(providerId: string, model: string): string {
+	return `${providerId}:${model}`;
 }
 
 /** Same normalization the verdict cache uses, kept local to avoid a cycle. */
