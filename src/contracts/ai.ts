@@ -79,6 +79,13 @@ export interface AiEvaluateResponse {
 	error?: string;
 	/** Question id to P(noise), 0-1. Cached verdicts are included. */
 	probabilities?: Record<string, number>;
+	/**
+	 * Which pass produced each id's score: "jev", "llm", or both. Diagnostics
+	 * only — the merged probability is what the caller acts on — but without it a
+	 * log cannot say which model answered, which is the first question when one
+	 * pass looks like it is not running.
+	 */
+	channels?: Record<string, string[]>;
 }
 
 export function parseAiSecrets(value: unknown): AiSecrets {

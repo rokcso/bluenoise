@@ -22,7 +22,9 @@ import {
 } from "@/src/contracts/ai-providers";
 import {
 	type AppConfig,
+	type KeywordSourceSnapshot,
 	RULE_DATA_KEY,
+	type RuleData,
 	SETTINGS_KEY,
 } from "@/src/contracts/config";
 import {
@@ -33,6 +35,7 @@ import {
 	trimDebugLog,
 } from "@/src/contracts/debug-log";
 import {
+	type AccountListSnapshot,
 	DEFAULT_ACCOUNT_LIST_SOURCES,
 	syncAccountListSource,
 } from "@/src/domain/account-list";
@@ -71,6 +74,8 @@ import {
 	addAccountRule,
 	KEYWORD_SOURCES,
 	loadRuleData,
+	withAccountSnapshots,
+	withKeywordSnapshots,
 } from "@/src/domain/rules";
 
 export default defineBackground(() => {
@@ -126,6 +131,25 @@ export default defineBackground(() => {
 			settings: loadConfig(synced[SETTINGS_KEY] ?? defaultConfig()),
 			rules: loadRuleData(local[RULE_DATA_KEY] ?? defaultRuleData()),
 		};
+	}
+
+	/**
+	 * Write `rule-data` without discarding fields this run did not produce.
+	 *
+	 * A sync is slow — the whitelist alone can paginate over twenty requests — and
+	 * the user keeps editing while it runs (a ⋯-menu blacklist, a keyword typed in
+	 * the popup, a context-menu add). Writing back the snapshot that was read
+	 * before the download silently dropped those edits: a rule the user typed,
+	 * gone, with no undo. So the read happens as late as possible, immediately
+	 * before the write, and the callback only replaces the subtree this run
+	 * fetched.
+	 */
+	async function updateRuleData(
+		mutate: (latest: RuleData) => RuleData,
+	): Promise<void> {
+		const stored = await chrome.storage.local.get(RULE_DATA_KEY);
+		const latest = loadRuleData(stored[RULE_DATA_KEY] ?? defaultRuleData());
+		await chrome.storage.local.set({ [RULE_DATA_KEY]: mutate(latest) });
 	}
 
 	// ==================== Experimental: Jev second pass ====================
@@ -361,6 +385,7 @@ export default defineBackground(() => {
 		]);
 
 		const merged: Record<string, number> = {};
+		const channelsById: Record<string, string[]> = {};
 		const errors: string[] = [];
 		for (const channel of channels) {
 			const result = await runChannel(
@@ -372,8 +397,11 @@ export default defineBackground(() => {
 			);
 			for (const [id, probability] of Object.entries(result.probabilities)) {
 				const known = merged[id];
-				merged[id] =
-					known === undefined ? probability : Math.max(known, probability);
+				if (known === undefined || probability > known)
+					merged[id] = probability;
+				const names = channelsById[id] ?? [];
+				if (!names.includes(channel.name)) names.push(channel.name);
+				channelsById[id] = names;
 			}
 			if (result.error) errors.push(`${channel.name}:${result.error}`);
 		}
@@ -381,7 +409,7 @@ export default defineBackground(() => {
 		if (!Object.keys(merged).length && errors.length) {
 			return { ok: false, error: errors.join(","), probabilities: merged };
 		}
-		return { ok: true, probabilities: merged };
+		return { ok: true, probabilities: merged, channels: channelsById };
 	}
 
 	async function readAiCacheMap(): Promise<AiCacheMap> {
@@ -595,17 +623,19 @@ export default defineBackground(() => {
 				(!sourceIds || sourceIds.includes(source.id)) &&
 				settings.accountSourceEnabled[source.id],
 		);
-		const external = { ...rules.accounts.external };
+		const previousSnapshots = { ...rules.accounts.external };
+		/** Only the sources this run fetched; everything else keeps the stored value. */
+		const fetched: Record<string, AccountListSnapshot> = {};
 		await Promise.all(
 			sources.map(async (source) => {
 				try {
-					external[source.id] = await syncAccountListSource(
+					fetched[source.id] = await syncAccountListSource(
 						source,
-						external[source.id],
+						previousSnapshots[source.id],
 					);
 				} catch (error) {
-					const previous = external[source.id];
-					external[source.id] = {
+					const previous = previousSnapshots[source.id];
+					fetched[source.id] = {
 						version: previous?.version ?? 0,
 						blacklistIds: previous?.blacklistIds ?? [],
 						blacklistHandles: previous?.blacklistHandles ?? [],
@@ -620,12 +650,8 @@ export default defineBackground(() => {
 				}
 			}),
 		);
-		await chrome.storage.local.set({
-			[RULE_DATA_KEY]: {
-				...rules,
-				accounts: { ...rules.accounts, external },
-			},
-		});
+		if (!sources.length) return;
+		await updateRuleData((latest) => withAccountSnapshots(latest, fetched));
 	}
 
 	/** Fetch and store snapshots for subscriptions that have never synced. */
@@ -634,11 +660,11 @@ export default defineBackground(() => {
 		syncInFlight = true;
 		try {
 			const { rules } = await readState();
-			const external = { ...rules.keywords.external };
+			const fetched: Record<string, KeywordSourceSnapshot> = {};
 			for (const source of KEYWORD_SOURCES) {
-				if (external[source.id]?.keywords) continue;
+				if (rules.keywords.external[source.id]?.keywords) continue;
 				try {
-					external[source.id] = {
+					fetched[source.id] = {
 						keywords: await fetchKeywordSource(source),
 						syncedAt: Date.now(),
 					};
@@ -646,12 +672,10 @@ export default defineBackground(() => {
 					/* Keep the missing snapshot; the next popup open retries. */
 				}
 			}
-			await chrome.storage.local.set({
-				[RULE_DATA_KEY]: {
-					...rules,
-					keywords: { ...rules.keywords, external },
-				},
-			});
+			if (!Object.keys(fetched).length) return;
+			await updateRuleData((latest) =>
+				withKeywordSnapshots(latest, fetched, { onlyIfMissing: true }),
+			);
 		} catch {
 			// Storage failures are harmless; the next popup open retries.
 		} finally {
@@ -663,31 +687,29 @@ export default defineBackground(() => {
 		syncInFlight = true;
 		try {
 			const { settings, rules } = await readState();
-			const external = { ...rules.keywords.external };
+			const previousSnapshots = { ...rules.keywords.external };
+			/** Only the sources this run fetched; everything else keeps the stored value. */
+			const fetched: Record<string, KeywordSourceSnapshot> = {};
 			await Promise.all(
 				KEYWORD_SOURCES.map(async (source) => {
 					if (!settings.keywordSourceEnabled[source.id]) return;
 					try {
-						external[source.id] = {
+						fetched[source.id] = {
 							keywords: await fetchKeywordSource(source),
 							syncedAt: Date.now(),
 							syncError: "",
 						};
 					} catch (error) {
-						external[source.id] = {
-							keywords: external[source.id]?.keywords ?? null,
-							syncedAt: external[source.id]?.syncedAt ?? 0,
+						fetched[source.id] = {
+							keywords: previousSnapshots[source.id]?.keywords ?? null,
+							syncedAt: previousSnapshots[source.id]?.syncedAt ?? 0,
 							syncError: String(error instanceof Error ? error.message : error),
 						};
 					}
 				}),
 			);
-			await chrome.storage.local.set({
-				[RULE_DATA_KEY]: {
-					...rules,
-					keywords: { ...rules.keywords, external },
-				},
-			});
+			if (!Object.keys(fetched).length) return;
+			await updateRuleData((latest) => withKeywordSnapshots(latest, fetched));
 		} finally {
 			syncInFlight = false;
 		}

@@ -1,11 +1,13 @@
 import type {
 	AppConfig,
+	KeywordSourceSnapshot,
 	KeywordSubscription,
 	RuleData,
 	RuleView,
 } from "@/src/contracts/config";
 import {
 	type AccountIdentity,
+	type AccountListSnapshot,
 	accountIdentityToStored,
 	addAccountToList,
 } from "@/src/domain/account-list";
@@ -89,4 +91,44 @@ export function createRuleView(settings: AppConfig, rules: RuleData): RuleView {
 			syncError: rules.keywords.external[source.id]?.syncError,
 		})),
 	};
+}
+
+/**
+ * Fold freshly downloaded account snapshots into the stored rules.
+ *
+ * Merge, never replace. A sync is slow — the community whitelist paginates over
+ * up to twenty requests — and the user keeps editing while it runs. Writing back
+ * the rule data that was read before the download silently dropped those edits,
+ * so only the sources this run actually fetched are overwritten and every other
+ * subtree is carried over as it is stored right now.
+ */
+export function withAccountSnapshots(
+	rules: RuleData,
+	fetched: Record<string, AccountListSnapshot>,
+): RuleData {
+	return {
+		...rules,
+		accounts: {
+			...rules.accounts,
+			external: { ...rules.accounts.external, ...fetched },
+		},
+	};
+}
+
+/**
+ * Same rule for keyword snapshots. `onlyIfMissing` is for the install-time fill,
+ * which must not overwrite a list another sync already stored while this one was
+ * downloading.
+ */
+export function withKeywordSnapshots(
+	rules: RuleData,
+	fetched: Record<string, KeywordSourceSnapshot>,
+	options: { onlyIfMissing?: boolean } = {},
+): RuleData {
+	const external = { ...rules.keywords.external };
+	for (const [id, snapshot] of Object.entries(fetched)) {
+		if (options.onlyIfMissing && external[id]?.keywords) continue;
+		external[id] = snapshot;
+	}
+	return { ...rules, keywords: { ...rules.keywords, external } };
 }

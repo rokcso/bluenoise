@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { FilteredLog } from "@/src/content/article-classifier";
 import {
 	countReasonBuckets,
+	itemDetailsOf,
 	itemReasonOf,
 	ruleBucketOf,
 	scanReport,
@@ -149,5 +150,24 @@ describe("scan report", () => {
 		// The report is copied into issue reports; rule *content* must not travel
 		// with it, only counts. The per-item entries carry the rule name.
 		expect(JSON.stringify(report)).not.toContain("加微信");
+	});
+
+	it("drops the tweet excerpt even when the log entry carries one", () => {
+		// A text excerpt is exactly what must not travel: the debug log is
+		// downloadable from settings and pasted into issue reports. The entry may
+		// name the rule, never quote the post.
+		const withExcerpt = {
+			...keywordHit,
+			snippet: "这条回复是我自己写的私密内容，后面跟着加微信",
+		} as unknown as FilteredLog;
+		const details = itemDetailsOf(9, withExcerpt);
+
+		expect(details).not.toHaveProperty("snippet");
+		expect(JSON.stringify(details)).not.toContain("私密内容");
+		expect(details).toMatchObject({
+			scanId: 9,
+			rule: "加微信",
+			reason: "keyword:body",
+		});
 	});
 });

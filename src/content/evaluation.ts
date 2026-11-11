@@ -111,8 +111,11 @@ export interface ArticleEvaluatorOptions {
 		hit: string | null,
 		reason: FilterReason | null,
 	): void;
-	/** Hand an unmatched reply to the Jev second pass. */
-	queueForAi?(article: Element, text: string, name: string): void;
+	/**
+	 * Hand an unmatched reply to the AI second passes. Only the text travels — the
+	 * author is not part of the request (see the privacy policy).
+	 */
+	queueForAi?(article: Element, text: string): void;
 	/**
 	 * Label the tweet with the verdict, including when it passed. Debug only —
 	 * the caller decides whether the switch is on.
@@ -319,7 +322,7 @@ export function createArticleEvaluator(
 			!finalDecision.hit &&
 			!decision.whitelisted
 		)
-			options.queueForAi?.(article, text, name);
+			options.queueForAi?.(article, text);
 
 		return {
 			fresh: true,

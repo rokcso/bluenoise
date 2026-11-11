@@ -84,6 +84,29 @@ export function itemReasonOf(log: FilteredLog): string {
 	return `keyword:${log.field}`;
 }
 
+/**
+ * The `item.filtered` payload.
+ *
+ * Identity and rule only. The matched text itself is deliberately absent: this
+ * log is exported from the settings page and pasted into issue reports, so it is
+ * the one thing that must never travel. The reader needs to know *which rule*
+ * fired, not what the filtered person wrote.
+ */
+export function itemDetailsOf(
+	scanId: number,
+	log: FilteredLog,
+): Record<string, unknown> {
+	return {
+		scanId,
+		handle: log.handle,
+		accountId: log.id,
+		reason: itemReasonOf(log),
+		rule: log.rule,
+		kind: log.kind,
+		source: log.source,
+	};
+}
+
 /** The `scan.completed` payload. */
 export function scanReport(counters: ScanCounters): Record<string, unknown> {
 	return {

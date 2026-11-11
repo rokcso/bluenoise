@@ -32,7 +32,7 @@ import { createReplyCountController } from "@/src/content/reply-count";
 import { createRevealController } from "@/src/content/reveal";
 import {
 	countReasonBuckets,
-	itemReasonOf,
+	itemDetailsOf,
 	scanReport,
 } from "@/src/content/scan-report";
 import {
@@ -394,6 +394,17 @@ const aiSecondPass = createAiSecondPass({
 	send: (message) => sendToBackgroundAsync<AiEvaluateResponse>(message),
 	log: (event, details, level) => debugLog(event, details, level),
 	verdictHit: AI_HIT,
+	reportVerdict: (article, probability, threshold, applied, sources) => {
+		debugLog("ai.verdict", {
+			probability: Math.round(probability * 100) / 100,
+			threshold,
+			applied,
+			sources: sources?.length ? sources.join("+") : "cached",
+		});
+		// Only when the switch is on; the annotator is a diagnostic overlay.
+		if (cfg.debugLogging)
+			debugAnnotator.annotateAi(article, probability, threshold, applied);
+	},
 	applyVerdict: (article, probability) => {
 		// Turn the verdict into an ordinary filter hit, so presentation modes,
 		// filter reasons, collapsing, and the toolbar count all work unchanged.
@@ -469,16 +480,10 @@ function syncPresentation(): void {
 /** Emit structured entries for each match, followed by a compact batch summary. */
 function emitFilteredLogs(scanId: number, logs: FilteredLog[]): void {
 	for (const log of logs) {
-		debugLog("item.filtered", {
-			scanId,
-			handle: log.handle,
-			accountId: log.id,
-			reason: itemReasonOf(log),
-			rule: log.rule,
-			kind: log.kind,
-			source: log.source,
-			snippet: log.snippet,
-		});
+		// `itemDetailsOf` deliberately drops the matched-text excerpt: the debug
+		// log is exported and pasted into issue reports, so it carries the rule,
+		// never the post.
+		debugLog("item.filtered", itemDetailsOf(scanId, log));
 	}
 	debugLog("filter.batch", {
 		scanId,
@@ -735,6 +740,9 @@ function onCleanupMutations(): void {
 }
 
 function startObserving(): void {
+	// An instance whose context died during `init()` must not attach an observer
+	// nothing will ever drain.
+	if (dead) return;
 	if (observer) return;
 	observer = new MutationObserver(onMutations);
 	observer.observe(document.body, {
@@ -1060,6 +1068,7 @@ function teardown(): void {
 	cleanupFrame = 0;
 	revealController.stop();
 	void behaviorSource.flush();
+	unhookHistory();
 	window.removeEventListener("popstate", onUrlChange);
 	window.removeEventListener("pageshow", onPageShow);
 	document.removeEventListener("visibilitychange", onVisibility);
@@ -1083,6 +1092,10 @@ function refresh(options: {
 	clearReplyCountCache?: boolean;
 	trigger: ScanTrigger;
 }): void {
+	// An invalidated instance must never act again. `schedule()` already refuses
+	// work in that state, but `start()` would re-create the observer, which then
+	// queues articles into a `pending` set nothing will ever drain.
+	if (dead) return;
 	if (options.rebuild) refreshMatchers();
 	if (options.rebuild || options.clearReplyCountCache)
 		replyCounts.clearCaches();
@@ -1133,7 +1146,15 @@ function waitForBody(): Promise<void> {
 	});
 }
 
+/** `history` methods this instance replaced, so teardown can put them back. */
+const historyWrappers: {
+	name: "pushState" | "replaceState";
+	wrapper: History["pushState"];
+	original: History["pushState"];
+}[] = [];
+
 function hookHistory(): void {
+	if (dead) return;
 	const wrap = (name: "pushState" | "replaceState") => {
 		const original = history[name];
 		if (typeof original !== "function") return;
@@ -1146,11 +1167,30 @@ function hookHistory(): void {
 			return result;
 		};
 		history[name] = wrapped as typeof original;
+		historyWrappers.push({
+			name,
+			wrapper: wrapped as History["pushState"],
+			original,
+		});
 	};
 	wrap("pushState");
 	wrap("replaceState");
 	window.addEventListener("popstate", onUrlChange);
 	window.addEventListener("pageshow", onPageShow);
+}
+
+/**
+ * Put `history` back the way this instance found it.
+ *
+ * A replaced `pushState` survives the extension context that installed it: it is
+ * plain page JavaScript, so an invalidated instance would still see every SPA
+ * navigation. Detaching it is part of teardown being total, and only a wrapper
+ * this instance installed is restored, so an update cannot undo a newer one.
+ */
+function unhookHistory(): void {
+	for (const { name, wrapper, original } of historyWrappers.splice(0)) {
+		if (history[name] === wrapper) history[name] = original;
+	}
 }
 
 // ==================== Config ====================
@@ -1242,6 +1282,19 @@ function watchConfig(): void {
 				applyStyleVars();
 			}
 			if (prev.showBadgeCount !== cfg.showBadgeCount) scheduleBadge();
+			// Presentation only, so it never justifies a rescan — but it must not wait
+			// for one either. Skipped while reclassifying: the scan that follows
+			// recomputes the ledger, and reading it before then would count stale
+			// marks. Comparing `prev` out here, before this callback ran, compared
+			// it with itself and never fired.
+			if (
+				!reclassify &&
+				prev.showActualReplyCount !== cfg.showActualReplyCount
+			) {
+				if (!cfg.showActualReplyCount) replyCounts.clearRendered();
+				else if (isHomeTimeline()) replyCounts.updateTimeline(true);
+				else replyCounts.updateDetail(true);
+			}
 			if (prev.debugLogging && !cfg.debugLogging) {
 				// Chips are diagnostics, not filter state: drop them immediately.
 				debugAnnotator.clearAll();
@@ -1262,11 +1315,6 @@ function watchConfig(): void {
 				debugConfigSnapshot("changed");
 			}
 		});
-		if (prev.showActualReplyCount !== cfg.showActualReplyCount) {
-			if (!cfg.showActualReplyCount) replyCounts.clearRendered();
-			else if (isHomeTimeline()) replyCounts.updateTimeline(true);
-			else replyCounts.updateDetail(true);
-		}
 	});
 	chrome.storage.onChanged.addListener((changes, area) => {
 		if (area !== "local" || !changes[RULE_DATA_KEY]) return;

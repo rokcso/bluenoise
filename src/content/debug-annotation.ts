@@ -42,6 +42,19 @@ export interface DebugVerdict {
 export interface DebugAnnotator {
 	/** Show (or refresh) the chip for one tweet. */
 	annotate(article: Element, verdict: DebugVerdict): void;
+	/**
+	 * Record what the AI passes decided about a tweet, after the request returns.
+	 *
+	 * A verdict arrives long after evaluation, so it cannot be part of the first
+	 * chip. Without this the label keeps saying "not filtered" while a model has
+	 * already answered — which is exactly how a working pass looks broken.
+	 */
+	annotateAi(
+		article: Element,
+		probability: number,
+		threshold: number,
+		applied: boolean,
+	): void;
 	/** Remove every chip this module wrote. */
 	clearAll(): void;
 }
@@ -86,9 +99,11 @@ function toneOf(verdict: DebugVerdict): string {
 	return "is-passed";
 }
 
+/** Class on the chip while a model's verdict is attached to it. */
+const AI_PART_ATTR = "data-bluenoise-ai";
+
 export function createDebugAnnotator(): DebugAnnotator {
-	function annotate(article: Element, verdict: DebugVerdict): void {
-		const row = rowOf(article);
+	function chipFor(row: Element): HTMLElement {
 		let chip = row.querySelector<HTMLElement>(`.${DEBUG_BADGE_CLASS}`);
 		if (!chip) {
 			chip = document.createElement("span");
@@ -99,13 +114,52 @@ export function createDebugAnnotator(): DebugAnnotator {
 			row.setAttribute(DEBUG_ROW_ATTR, "");
 			row.appendChild(chip);
 		}
-		const text = describeVerdict(verdict);
-		const className = `${DEBUG_BADGE_CLASS} ${toneOf(verdict)}`;
+		return chip;
+	}
+
+	/**
+	 * Rebuild the visible text from the two halves kept as data attributes.
+	 * Writing the composed string is what lets a late AI verdict update the chip
+	 * without losing the evaluation that was already there.
+	 */
+	function paint(
+		chip: HTMLElement,
+		base: string,
+		ai: string,
+		tone: string,
+	): void {
+		const composed = ai ? `${base} · ${ai}` : base;
+		const className = `${DEBUG_BADGE_CLASS} ${tone}`;
 		// Only write what changed: textContent assignment emits a characterData
-		// mutation, and the observer re-scans on mutations — writing identical text
-		// on every pass is how a diagnostic turns into a feedback loop.
-		if (chip.textContent !== text) chip.textContent = text;
+		// mutation, and the observer re-scans on mutations, so writing identical
+		// text on every pass is how a diagnostic turns into a feedback loop.
+		if (chip.textContent !== composed) chip.textContent = composed;
 		if (chip.className !== className) chip.className = className;
+	}
+
+	function annotate(article: Element, verdict: DebugVerdict): void {
+		const chip = chipFor(rowOf(article));
+		const base = describeVerdict(verdict);
+		chip.dataset.base = base;
+		chip.dataset.tone = toneOf(verdict);
+		paint(chip, base, chip.dataset.ai ?? "", chip.dataset.tone);
+	}
+
+	function annotateAi(
+		article: Element,
+		probability: number,
+		threshold: number,
+		applied: boolean,
+	): void {
+		const chip = chipFor(rowOf(article));
+		const percent = Math.round(probability * 100);
+		// Say which side of the line it landed on: a score that lost to the
+		// threshold is the answer to "why was this not filtered".
+		const ai = applied
+			? `ai ${percent}%`
+			: `ai ${percent}% < ${Math.round(threshold * 100)}%`;
+		chip.dataset.ai = ai;
+		paint(chip, chip.dataset.base ?? "", ai, chip.dataset.tone ?? "is-passed");
 	}
 
 	function clearAll(): void {
@@ -117,5 +171,5 @@ export function createDebugAnnotator(): DebugAnnotator {
 		}
 	}
 
-	return { annotate, clearAll };
+	return { annotate, annotateAi, clearAll };
 }

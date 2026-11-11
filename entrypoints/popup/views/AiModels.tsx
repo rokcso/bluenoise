@@ -767,7 +767,7 @@ function AiProviderDialog({
 					</button>
 					<button
 						type="button"
-						onClick={() => onSave(form, apiKey)}
+						onClick={() => void onSave(form, apiKey)}
 						className="cursor-pointer rounded-full bg-x-accent px-4 py-1.5 text-sm font-medium text-x-accent-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-x-accent/40"
 					>
 						{t("ai_model_save")}
@@ -966,7 +966,17 @@ export function AiModelsPage({
 		setDraft({ ...provider, isNew: false });
 	}
 
-	function save(next: AiProviderDraft, apiKey: string) {
+	async function save(next: AiProviderDraft, apiKey: string) {
+		// The worker can only reach this endpoint once its origin is granted, and
+		// only a click may ask. Saving used to skip this, so retargeting a provider
+		// that is already switched on left the pass failing with a bare "Failed to
+		// fetch" until the user happened to press Test. Best effort: a half-typed
+		// endpoint is still allowed to be saved, as everywhere else in this form.
+		const origin = originPatternFor(next.endpoint);
+		if (origin)
+			await chrome.permissions
+				.request({ origins: [origin] })
+				.catch(() => false);
 		const { isNew, ...provider } = next;
 		update({
 			aiProviders: isNew

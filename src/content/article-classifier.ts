@@ -16,7 +16,6 @@ export interface FilteredLog {
 	rule?: string;
 	source?: string;
 	kind?: "plain" | "regex";
-	snippet?: string;
 }
 
 export interface ArticleFacts {
@@ -125,7 +124,6 @@ export function classifyArticle(
 					rule: match.hit,
 					source: match.source ?? undefined,
 					kind: match.kind,
-					snippet: match.snippet,
 				}
 			: null,
 	};

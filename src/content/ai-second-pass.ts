@@ -17,6 +17,7 @@ import type { FilterReason } from "@/src/content/filter-reason";
 import type { AiCandidate, AiEvaluateResponse } from "@/src/contracts/ai";
 import {
 	AI_MAX_BATCH,
+	AI_NOISE_THRESHOLD,
 	aiFingerprint,
 	shouldFilter,
 } from "@/src/domain/ai-filter";
@@ -47,6 +48,17 @@ export interface AiSecondPassOptions {
 	send(message: unknown): Promise<AiEvaluateResponse | null>;
 	/** Paint a verdict using the same pipeline as a local rule hit. */
 	applyVerdict(article: Element, probability: number): void;
+	/**
+	 * Every verdict, filtered or not, with the threshold it was measured against.
+	 * Diagnostics only: a score below the line is the answer to "did this run?".
+	 */
+	reportVerdict?(
+		article: Element,
+		probability: number,
+		threshold: number,
+		applied: boolean,
+		sources: string[] | undefined,
+	): void;
 	/** Structured debug log. */
 	log(
 		event: string,
@@ -76,10 +88,7 @@ export interface AiSecondPass {
 
 export function createAiSecondPass(options: AiSecondPassOptions): AiSecondPass {
 	/** Replies waiting for a verdict, keyed by element so re-renders replace rows. */
-	const queue = new Map<
-		Element,
-		{ key: string; author: string; text: string }
-	>();
+	const queue = new Map<Element, { key: string; text: string }>();
 	/** Verdicts seen this session, so a rescan never re-asks for the same text. */
 	const resolved = new Map<string, number>();
 	let timer: TimerHandle | 0 = 0;
@@ -117,8 +126,7 @@ export function createAiSecondPass(options: AiSecondPassOptions): AiSecondPass {
 			if (shouldFilter(known)) options.applyVerdict(article, known);
 			return;
 		}
-		const author = "";
-		queue.set(article, { key, author, text });
+		queue.set(article, { key, text });
 		schedule();
 	}
 
@@ -152,7 +160,10 @@ export function createAiSecondPass(options: AiSecondPassOptions): AiSecondPass {
 				key: entry.key,
 				item: {
 					id: `r${++requestSequence}`,
-					author: entry.author,
+					// The author is deliberately not sent: the prompt only needs what
+					// the reply says, and the privacy policy promises the endpoint sees
+					// the replies and the post they answer, nothing else.
+					author: "",
 					text: entry.text,
 				},
 			});
@@ -181,18 +192,49 @@ export function createAiSecondPass(options: AiSecondPassOptions): AiSecondPass {
 				return;
 			}
 			let filtered = 0;
+			let dropped = 0;
+			let belowThreshold = 0;
 			for (const entry of batch) {
 				const probability = response.probabilities?.[entry.item.id];
 				if (typeof probability !== "number") continue;
 				remember(entry.key, probability);
-				if (!shouldFilter(probability)) continue;
+				const wantsFilter = shouldFilter(probability);
 				// A config or rule change mid-flight invalidates the whole verdict.
-				if (options.getGeneration() !== generationAtRequest) continue;
-				if (!entry.el.isConnected) continue;
+				const stale =
+					options.getGeneration() !== generationAtRequest ||
+					!entry.el.isConnected;
+				if (!wantsFilter) {
+					belowThreshold++;
+					if (!stale)
+						options.reportVerdict?.(
+							entry.el,
+							probability,
+							AI_NOISE_THRESHOLD,
+							false,
+							response.channels?.[entry.item.id],
+						);
+					continue;
+				}
+				if (stale) {
+					dropped++;
+					continue;
+				}
 				options.applyVerdict(entry.el, probability);
+				options.reportVerdict?.(
+					entry.el,
+					probability,
+					AI_NOISE_THRESHOLD,
+					true,
+					response.channels?.[entry.item.id],
+				);
 				filtered++;
 			}
-			options.log("ai.batch", { requested: batch.length, filtered });
+			options.log("ai.batch", {
+				requested: batch.length,
+				filtered,
+				belowThreshold,
+				dropped,
+			});
 		} finally {
 			inFlight = false;
 			if (options.isDead()) queue.clear();
