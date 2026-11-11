@@ -1179,8 +1179,10 @@ const MATCH_KEYS = [
 	"behaviorFilterEnabled",
 	"aiFilterEnabled",
 	"aiLlmEnabled",
-	// Editing the preference changes the question, so cached verdicts are stale.
-	"aiLlmPreference",
+	// The preference is deliberately absent: it changes what the next request asks,
+	// not whether a rendered reply matches. The worker partitions its verdict cache
+	// by the preference, so editing it cannot reuse an answer asked under the old
+	// wording — and the page does not need re-scanning for it.
 	"filterMediaAds",
 	"filterCardAds",
 	"filterParodyAccounts",

@@ -1847,9 +1847,25 @@ function AiLlmPass({
 	);
 	const providerLabel = provider ? provider.label || provider.id : "";
 	const providerId = provider?.id ?? "";
+	// Typed locally and committed on blur, like the keyword editor. Writing on
+	// every keystroke would mean one sync write per character (the quota is 120
+	// per minute) and, through the matching-keys list, a full page re-scan.
+	const [draftPreference, setDraftPreference] = useState(
+		config.aiLlmPreference,
+	);
+	useEffect(() => {
+		// Adopt changes made elsewhere: another tab, or the preset button.
+		setDraftPreference(config.aiLlmPreference);
+	}, [config.aiLlmPreference]);
+
+	function commitPreference(next: string) {
+		if (next === config.aiLlmPreference) return;
+		update({ aiLlmPreference: next });
+	}
+
 	// The AI-writing rubric is enough on its own; a written preference is optional.
 	const criteriaReady = llmCriteriaUsable(
-		config.aiLlmPreference,
+		draftPreference,
 		config.aiLlmAiWriting,
 	);
 
@@ -1942,8 +1958,19 @@ function AiLlmPass({
 				</label>
 				<textarea
 					id="ai-llm-preference"
-					value={config.aiLlmPreference}
-					onChange={(event) => update({ aiLlmPreference: event.target.value })}
+					value={draftPreference}
+					onChange={(event) => setDraftPreference(event.target.value)}
+					onBlur={(event) => commitPreference(event.target.value)}
+					onKeyDown={(event) => {
+						if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+							event.preventDefault();
+							commitPreference(draftPreference);
+							event.currentTarget.blur();
+						}
+						// Esc discards the draft and restores what is stored.
+						if (event.key === "Escape")
+							setDraftPreference(config.aiLlmPreference);
+					}}
 					rows={4}
 					placeholder={t("ai_llm_preference_placeholder")}
 					className="rules-keywords-control w-full resize-y rounded-lg border border-x-border bg-x-bg p-3 text-xs leading-5 text-x-fg outline-none focus:border-x-accent focus-visible:ring-2 focus-visible:ring-x-accent/30"
@@ -1951,8 +1978,7 @@ function AiLlmPass({
 				<span
 					className={`text-xs ${criteriaReady ? "text-x-muted" : "text-x-red"}`}
 				>
-					{!llmPreferenceUsable(config.aiLlmPreference) &&
-					!config.aiLlmAiWriting
+					{!llmPreferenceUsable(draftPreference) && !config.aiLlmAiWriting
 						? t("ai_llm_preference_required")
 						: criteriaReady
 							? t("ai_llm_preference_hint")
