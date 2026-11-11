@@ -793,28 +793,28 @@
 		"message": "Fill in the endpoint and model first."
 	},
 	"ai_llm_group": {
-		"message": "LLM filter pass"
+		"message": "AI-written content"
 	},
 	"ai_llm_privacy": {
-		"message": "Runs separately from the Jev pass: replies no rule matched are sent to a chat model with your own filtering preference."
+		"message": "Uses a chat model to judge replies no rule matched for machine-written prose. Independent of the Jev pass above, which judges noise."
 	},
 	"ai_llm_enable": {
-		"message": "Filter with a chat model"
+		"message": "Filter AI-written replies"
 	},
 	"ai_llm_enable_hint": {
-		"message": "Applies your written preference using $1. Independent of the pass above."
+		"message": "Judges how machine-written each unmatched reply reads, using $1."
 	},
 	"ai_llm_model": {
 		"message": "LLM model"
 	},
 	"ai_llm_model_hint": {
-		"message": "Which configured chat model judges replies against your preference."
+		"message": "Which configured chat model judges how machine-written a reply reads."
 	},
 	"ai_llm_preference": {
-		"message": "Extra preference (optional)"
+		"message": "Extra criterion (optional)"
 	},
 	"ai_llm_preference_hint": {
-		"message": "Narrows the criterion above. Useful for your own dislikes on top of machine-written prose."
+		"message": "Narrows the machine-writing criterion. Use it for something you specifically dislike; leaving it empty still filters AI-written prose."
 	},
 	"ai_llm_preference_placeholder": {
 		"message": "e.g. crypto shilling, recruiting for paid groups, replies that only ask me to check a profile"
@@ -824,9 +824,6 @@
 	},
 	"ai_llm_provider_required": {
 		"message": "Add an LLM model on the AI models page first."
-	},
-	"ai_llm_preference_required": {
-		"message": "Turn on the AI-writing criterion above, or write a preference — otherwise this pass has nothing to judge against."
 	},
 	"ai_llm_key_required": {
 		"message": "Add an API key for the selected LLM model on the AI models page."
@@ -873,12 +870,6 @@
 	"debug_badge_no_rules": {
 		"message": "no active rules"
 	},
-	"ai_llm_ai_writing": {
-		"message": "Also flag machine-written prose"
-	},
-	"ai_llm_ai_writing_hint": {
-		"message": "Adds the AI-writing rubric to the prompt and sends the style signals found locally (contrast frames, triads, glib closers, inflated action, translationese). Style is never proof on its own, so it only raises the score together with your preference."
-	},
 	"ai_llm_preset_ai_writing": {
 		"message": "Fill in the AI-writing criterion"
 	},
@@ -910,7 +901,7 @@
 		"message": "Jev pass"
 	},
 	"status_llm_source": {
-		"message": "LLM pass"
+		"message": "AI-written pass"
 	},
 	"status_behavior_source": {
 		"message": "Reply farms"

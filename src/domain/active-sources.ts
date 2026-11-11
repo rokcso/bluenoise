@@ -12,12 +12,11 @@
  */
 
 import type { AppConfig } from "@/src/contracts/config";
-import { llmCriteriaUsable } from "@/src/domain/ai-llm";
 
 export interface ActiveSources {
 	/** Judgment pass: asks a model for a calibrated probability. */
 	jev: boolean;
-	/** Preference pass: applies a written criterion, or the AI-writing rubric. */
+	/** Machine-writing pass: judges AI-generated prose, with an optional extra criterion. */
 	llm: boolean;
 	/** Whether any AI pass should receive replies at all. */
 	ai: boolean;
@@ -27,19 +26,13 @@ export interface ActiveSources {
 
 export type SourceConfig = Pick<
 	AppConfig,
-	| "aiFilterEnabled"
-	| "aiLlmEnabled"
-	| "aiLlmPreference"
-	| "aiLlmAiWriting"
-	| "behaviorFilterEnabled"
+	"aiFilterEnabled" | "aiLlmEnabled" | "behaviorFilterEnabled"
 >;
 
 export function resolveActiveSources(cfg: SourceConfig): ActiveSources {
 	const jev = cfg.aiFilterEnabled;
-	// A pass with no criterion cannot do anything, so it does not count as active:
-	// queueing for it would only produce a request the worker must reject.
-	const llm =
-		cfg.aiLlmEnabled &&
-		llmCriteriaUsable(cfg.aiLlmPreference, cfg.aiLlmAiWriting);
+	// The machine-writing pass always has its criterion, so the switch alone
+	// decides whether it runs.
+	const llm = cfg.aiLlmEnabled;
 	return { jev, llm, ai: jev || llm, behavior: cfg.behaviorFilterEnabled };
 }

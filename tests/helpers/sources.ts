@@ -6,7 +6,5 @@ export { resolveActiveSources } from "@/src/domain/active-sources";
 export const DEFAULT_LLM_FIXTURE: SourceConfig = {
 	aiFilterEnabled: false,
 	aiLlmEnabled: false,
-	aiLlmPreference: "",
-	aiLlmAiWriting: true,
 	behaviorFilterEnabled: false,
 };

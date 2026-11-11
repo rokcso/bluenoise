@@ -82,13 +82,8 @@ export interface AppConfig {
 	aiLlmEnabled: boolean;
 	/** Which `llm` provider the preference pass calls. */
 	aiLlmProviderId: string;
-	/** The user's own words for what counts as unwanted. Empty disables the pass. */
+	/** Extra criterion on top of the AI-writing rubric. Optional. */
 	aiLlmPreference: string;
-	/**
-	 * Give the model the machine-writing rubric plus the style evidence found
-	 * locally. Off keeps the prompt to the user's own criterion.
-	 */
-	aiLlmAiWriting: boolean;
 	/** Filter promoted posts whose creative contains video or media. */
 	filterMediaAds: boolean;
 	/** Filter promoted posts containing an external website card. */

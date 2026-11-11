@@ -267,11 +267,11 @@ export default defineBackground(() => {
 							{
 								preference: cfg.aiLlmPreference,
 								parent: request.parent,
-								aiWriting: cfg.aiLlmAiWriting,
 							},
 							items,
-							// Only worth scanning when the rubric is in play.
-							cfg.aiLlmAiWriting ? scanTellsById(items) : undefined,
+							// The rubric is always in play for this pass, so the style
+							// evidence always travels with the request.
+							scanTellsById(items),
 						),
 					}),
 					parse: parseLlmResponse,

@@ -28,27 +28,15 @@ describe("active sources", () => {
 		).toBe(false);
 	});
 
-	it("does not count a pass that has no criterion", () => {
-		// Queueing for a pass with nothing to judge only yields a rejected request.
-		const sources = resolveActiveSources({
-			...DEFAULT_LLM_FIXTURE,
-			aiFilterEnabled: false,
-			aiLlmEnabled: true,
-			aiLlmPreference: "",
-			aiLlmAiWriting: false,
-		});
-		expect(sources.llm).toBe(false);
-		expect(sources.ai).toBe(false);
-	});
-
-	it("treats the AI-writing rubric as a criterion", () => {
+	it("runs the machine-writing pass on its switch alone", () => {
+		// The pass exists to judge machine-written prose, so its rubric is always
+		// present and no preference is needed to make it do something.
 		const sources = resolveActiveSources({
 			...DEFAULT_LLM_FIXTURE,
 			aiLlmEnabled: true,
-			aiLlmPreference: "",
-			aiLlmAiWriting: true,
 		});
 		expect(sources.llm).toBe(true);
+		expect(sources.ai).toBe(true);
 	});
 
 	it("reports behavior independently of the AI passes", () => {
@@ -67,7 +55,6 @@ describe("active sources", () => {
 			...DEFAULT_LLM_FIXTURE,
 			aiFilterEnabled: true,
 			aiLlmEnabled: true,
-			aiLlmPreference: "spam",
 		});
 		expect(sources.jev).toBe(true);
 		expect(sources.llm).toBe(true);

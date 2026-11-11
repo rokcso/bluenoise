@@ -30,7 +30,6 @@ import {
 	resolveLlmProvider,
 } from "@/src/contracts/ai-providers";
 import type { AppConfig } from "@/src/contracts/config";
-import { llmCriteriaUsable, llmPreferenceUsable } from "@/src/domain/ai-llm";
 import { buildProviderProbe, judgeProbeResponse } from "@/src/domain/ai-test";
 import {
 	CheckIcon,
@@ -216,12 +215,6 @@ export function AiLlmPass({
 		update({ aiLlmPreference: next });
 	}
 
-	// The AI-writing rubric is enough on its own; a written preference is optional.
-	const criteriaReady = llmCriteriaUsable(
-		draftPreference,
-		config.aiLlmAiWriting,
-	);
-
 	// Same synchronous mirror as the judgment pass: the origin request must stay
 	// inside the click's user gesture.
 	useEffect(() => {
@@ -328,23 +321,11 @@ export function AiLlmPass({
 					placeholder={t("ai_llm_preference_placeholder")}
 					className="rules-keywords-control w-full resize-y rounded-lg border border-x-border bg-x-bg p-3 text-xs leading-5 text-x-fg outline-none focus:border-x-accent focus-visible:ring-2 focus-visible:ring-x-accent/30"
 				/>
-				<span
-					className={`text-xs ${criteriaReady ? "text-x-muted" : "text-x-red"}`}
-				>
-					{!llmPreferenceUsable(draftPreference) && !config.aiLlmAiWriting
-						? t("ai_llm_preference_required")
-						: criteriaReady
-							? t("ai_llm_preference_hint")
-							: t("ai_llm_preference_required")}
+				<span className="text-xs text-x-muted">
+					{t("ai_llm_preference_hint")}
 				</span>
 			</div>
 			<div className="mt-3 flex flex-col gap-2 text-xs text-x-muted">
-				<XToggle
-					label={t("ai_llm_ai_writing")}
-					hint={t("ai_llm_ai_writing_hint")}
-					checked={config.aiLlmAiWriting}
-					onChange={(v) => update({ aiLlmAiWriting: v })}
-				/>
 				<p>
 					{provider
 						? t("ai_filter_provider", providerLabel, provider.model || "—")

@@ -38,7 +38,6 @@ import {
 	MXGA_DATA_URL,
 	MXGA_REPO_URL,
 } from "@/src/domain/account-list";
-import { llmCriteriaUsable, llmPreferenceUsable } from "@/src/domain/ai-llm";
 import { buildProviderProbe, judgeProbeResponse } from "@/src/domain/ai-test";
 import {
 	defaultRuleData,

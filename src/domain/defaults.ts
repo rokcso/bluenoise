@@ -62,7 +62,6 @@ export const DEFAULTS: AppConfig = {
 	aiLlmEnabled: false,
 	aiLlmProviderId: "",
 	aiLlmPreference: "",
-	aiLlmAiWriting: true,
 	filterMediaAds: false,
 	filterCardAds: false,
 	filterParodyAccounts: false,

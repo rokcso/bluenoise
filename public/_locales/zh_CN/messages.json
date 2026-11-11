@@ -793,28 +793,28 @@
 		"message": "请先填写接口地址和模型。"
 	},
 	"ai_llm_group": {
-		"message": "LLM 判断通道"
+		"message": "AI 生成内容"
 	},
 	"ai_llm_privacy": {
-		"message": "与上面的 Jev 通道相互独立：未命中规则的回复会带着你自己写的过滤偏好发给对话模型。"
+		"message": "用对话模型判断未被规则命中的回复是否由 AI 生成。与上面的 Jev 通道相互独立——那个判的是噪音。"
 	},
 	"ai_llm_enable": {
-		"message": "用对话模型过滤"
+		"message": "过滤 AI 生成的回复"
 	},
 	"ai_llm_enable_hint": {
-		"message": "用 $1 按你写的偏好判断，与上面的通道互不影响。"
+		"message": "用 $1 判断每条未命中回复有多像机器写的。"
 	},
 	"ai_llm_model": {
 		"message": "LLM 模型"
 	},
 	"ai_llm_model_hint": {
-		"message": "用哪个已配置的对话模型来按你的偏好判断回复。"
+		"message": "用哪个已配置的对话模型判断回复有多像机器写的。"
 	},
 	"ai_llm_preference": {
-		"message": "补充偏好（可选）"
+		"message": "补充判据（可选）"
 	},
 	"ai_llm_preference_hint": {
-		"message": "在上面的判据之外再收窄范围。适合补上你自己讨厌的具体内容。"
+		"message": "在「AI 生成」这个判据之外再收窄范围。适合补上你特别讨厌的内容；留空也照样判 AI 生成。"
 	},
 	"ai_llm_preference_placeholder": {
 		"message": "例如：币圈拉盘、拉人进付费群、只让我去看主页的引流回复"
@@ -824,9 +824,6 @@
 	},
 	"ai_llm_provider_required": {
 		"message": "请先在「AI 模型」页面添加一个 LLM 模型。"
-	},
-	"ai_llm_preference_required": {
-		"message": "请先打开上面的「同时识别 AI 文案」，或写一句偏好——否则这个通道没有判据可用。"
 	},
 	"ai_llm_key_required": {
 		"message": "请先在「AI 模型」页面为选中的 LLM 模型填写 API Key。"
@@ -873,12 +870,6 @@
 	"debug_badge_no_rules": {
 		"message": "无生效规则"
 	},
-	"ai_llm_ai_writing": {
-		"message": "同时识别 AI 文案"
-	},
-	"ai_llm_ai_writing_hint": {
-		"message": "把「AI 文案」判据加进提示词，并把本地扫到的文风特征（转折套式、排比、句尾短评、夸张动作、翻译腔）一起发给模型。文风本身不是证据，只会和你的偏好叠加后才提高分数。"
-	},
 	"ai_llm_preset_ai_writing": {
 		"message": "填入 AI 文案判据"
 	},
@@ -910,7 +901,7 @@
 		"message": "Jev 通道"
 	},
 	"status_llm_source": {
-		"message": "LLM 通道"
+		"message": "AI 生成通道"
 	},
 	"status_behavior_source": {
 		"message": "机器人农场"
