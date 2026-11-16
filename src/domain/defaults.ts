@@ -1,10 +1,3 @@
-import { AI_DEFAULT_PROVIDER_ID } from "@/src/contracts/ai";
-import {
-	AI_BUILTIN_PROVIDER,
-	parseAiProviders,
-	resolveJevProvider,
-	resolveLlmProvider,
-} from "@/src/contracts/ai-providers";
 import type { AppConfig, RuleData } from "@/src/contracts/config";
 
 /** Default opacity of filtered content in "dim" mode. */
@@ -56,12 +49,6 @@ export const DEFAULTS: AppConfig = {
 	caseSensitive: false,
 	debugLogging: false,
 	behaviorFilterEnabled: false,
-	aiFilterEnabled: false,
-	aiProviders: [AI_BUILTIN_PROVIDER],
-	aiFilterProviderId: AI_DEFAULT_PROVIDER_ID,
-	aiLlmEnabled: false,
-	aiLlmProviderId: "",
-	aiLlmPreference: "",
 	filterMediaAds: false,
 	filterCardAds: false,
 	filterParodyAccounts: false,
@@ -77,10 +64,7 @@ export const DEFAULT_RULE_DATA: RuleData = {
 };
 
 export function defaultConfig(): AppConfig {
-	return {
-		...DEFAULTS,
-		aiProviders: DEFAULTS.aiProviders.map((provider) => ({ ...provider })),
-	};
+	return structuredClone(DEFAULTS);
 }
 
 export function defaultRuleData(): RuleData {
@@ -90,32 +74,10 @@ export function defaultRuleData(): RuleData {
 /** Merge a partial (e.g. stored) object over the defaults. */
 export function loadConfig(partial: unknown): AppConfig {
 	const stored = (partial ?? {}) as Partial<AppConfig>;
-	const aiProviders = parseAiProviders(stored.aiProviders);
 	return {
 		...DEFAULTS,
 		...stored,
 		dimOpacity: clampDimOpacity(stored.dimOpacity),
-		aiProviders,
-		// A stale selection (provider removed, or pointing at a chat model) must
-		// fall back instead of leaving the second pass with nothing to call.
-		aiFilterProviderId: resolveJevProvider(
-			aiProviders,
-			typeof stored.aiFilterProviderId === "string"
-				? stored.aiFilterProviderId
-				: DEFAULTS.aiFilterProviderId,
-		).id,
-		// No built-in chat model: an empty id means "no LLM pass configured".
-		aiLlmProviderId:
-			resolveLlmProvider(
-				aiProviders,
-				typeof stored.aiLlmProviderId === "string"
-					? stored.aiLlmProviderId
-					: "",
-			)?.id ?? "",
-		aiLlmPreference:
-			typeof stored.aiLlmPreference === "string"
-				? stored.aiLlmPreference
-				: DEFAULTS.aiLlmPreference,
 		keywordSourceEnabled: {
 			...DEFAULTS.keywordSourceEnabled,
 			...stored.keywordSourceEnabled,

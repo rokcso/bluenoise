@@ -15,7 +15,6 @@ export type FilterReason =
 			source: string;
 	  }
 	| { category: "account"; source: string }
-	| { category: "ai"; probability: number }
 	| {
 			category: "behavior";
 			/** Which evidence fired; the label explains it in the user's language. */
@@ -55,12 +54,6 @@ export function formatFilterReason(
 		return reason.source === "user"
 			? translate("filter_reason_user_account")
 			: translate("filter_reason_external_account", reason.source);
-	}
-	if (reason.category === "ai") {
-		return translate(
-			"filter_reason_ai",
-			`${Math.round(reason.probability * 100)}%`,
-		);
 	}
 	if (reason.category === "behavior") {
 		// The numbers are the point: showing "8 replies to different accounts in

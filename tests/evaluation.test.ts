@@ -58,7 +58,6 @@ interface Harness {
 	/** Force the next evaluation to treat the rules as changed. */
 	bumpGeneration(): void;
 	applied: { hit: string | null; reason: unknown }[];
-	aiQueued: { text: string }[];
 }
 
 function harness(
@@ -74,7 +73,6 @@ function harness(
 	const accountListVersion = 0;
 	const marker = createTweetMarker({ getConfig: () => config });
 	const applied: { hit: string | null; reason: unknown }[] = [];
-	const aiQueued: { text: string }[] = [];
 	let matchers = buildMatchers({ ...config, ...rules });
 	const statusId = options.statusId ?? null;
 
@@ -90,9 +88,6 @@ function harness(
 		applyMark: (article, hit, reason) => {
 			applied.push({ hit, reason });
 			marker.applyMark(article, hit, reason);
-		},
-		queueForAi: (_article, text) => {
-			aiQueued.push({ text });
 		},
 	});
 
@@ -117,7 +112,6 @@ function harness(
 			generation++;
 		},
 		applied,
-		aiQueued,
 	};
 }
 
@@ -275,68 +269,6 @@ describe("article evaluation", () => {
 		article.innerHTML += '<div data-testid="videoPlayer"></div>';
 
 		expect(h.evaluate(article).outcome).toBe("no-match");
-	});
-
-	it("hands unmatched replies to the second pass, but never a matched one", () => {
-		const h = harness({
-			config: { aiFilterEnabled: true },
-			rules: { userKeywords: ["加微信"] },
-		});
-		const clean = renderTweet({ text: "今天天气不错", rowId: "clean" });
-		const matched = renderTweet({
-			text: "加微信",
-			handle: "spam",
-			rowId: "spam",
-		});
-
-		h.evaluate(clean);
-		h.evaluate(matched);
-
-		expect(h.aiQueued).toHaveLength(1);
-		expect(h.aiQueued[0].text).toContain("今天天气不错");
-	});
-
-	it("does not hand a whitelisted author to the second pass", () => {
-		const h = harness({
-			config: { aiFilterEnabled: true },
-			rules: { accountWhitelist: ["someone"] },
-		});
-		h.evaluate(renderTweet({ text: "今天天气不错" }));
-
-		expect(h.aiQueued).toHaveLength(0);
-	});
-
-	it("applies a Jev verdict to an already cached reply", () => {
-		const h = harness({ config: { aiFilterEnabled: true } });
-		const article = renderTweet({ text: "今天天气不错" });
-		h.evaluate(article);
-
-		const applied = h.evaluator.applyExternalHit(article, "ai:noise", {
-			category: "ai",
-			probability: 0.93,
-		});
-
-		expect(applied).toBe(true);
-		expect(h.applied.at(-1)?.hit).toBe("ai:noise");
-		// A second verdict must not overwrite the hit the row already shows.
-		expect(
-			h.evaluator.applyExternalHit(article, "ai:noise", {
-				category: "ai",
-				probability: 0.99,
-			}),
-		).toBe(false);
-	});
-
-	it("drops a verdict for an article it has never evaluated", () => {
-		const h = harness();
-		const article = renderTweet({ text: "never seen" });
-
-		expect(
-			h.evaluator.applyExternalHit(article, "ai:noise", {
-				category: "ai",
-				probability: 0.9,
-			}),
-		).toBe(false);
 	});
 });
 

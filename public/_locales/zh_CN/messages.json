@@ -651,183 +651,6 @@
 	"contextMenu_addToBlacklist": {
 		"message": "将作者加入账号黑名单"
 	},
-	"experimental": {
-		"message": "实验性功能"
-	},
-	"ai_filter_group": {
-		"message": "Jev 二次判断"
-	},
-	"ai_filter_enable": {
-		"message": "使用 Jev 过滤"
-	},
-	"ai_filter_enable_hint": {
-		"message": "把未被任何规则命中的回复交给 $1 判断，命中即按你设定的模式过滤。实验性功能：它可能和你意见不一致。"
-	},
-	"ai_filter_key": {
-		"message": "TypeSafe API Key"
-	},
-	"ai_filter_key_hint": {
-		"message": "使用你自己的 Key，仅保存在本机。不会同步，也不会写入规则导出文件。"
-	},
-	"ai_filter_key_placeholder": {
-		"message": "ts_…"
-	},
-	"ai_filter_key_show": {
-		"message": "显示 API Key"
-	},
-	"ai_filter_key_hide": {
-		"message": "隐藏 API Key"
-	},
-	"ai_filter_privacy": {
-		"message": "开启后，X 页面上未被规则命中的回复文本会发送给 $1 进行判断；关闭时不会发送任何内容。"
-	},
-	"ai_filter_provider": {
-		"message": "服务提供方：$1 · 模型 $2"
-	},
-	"ai_filter_get_key": {
-		"message": "获取 API Key"
-	},
-	"ai_filter_docs": {
-		"message": "了解 Jev"
-	},
-	"ai_filter_permission_denied": {
-		"message": "需要先授权 BlueNoise 访问 Jev API 才能开启此功能。"
-	},
-	"ai_filter_key_required": {
-		"message": "开启前，请先在「AI 模型」页面为选中的 Jev 模型填写 API Key。"
-	},
-	"ai_models": {
-		"message": "AI 模型"
-	},
-	"ai_models_hint": {
-		"message": "BlueNoise 可以调用的模型接口。API Key 只保存在本机：不会同步，也不会写入规则导出文件。"
-	},
-	"ai_models_jev": {
-		"message": "Jev 判断模型"
-	},
-	"ai_models_jev_hint": {
-		"message": "判断模型用一个概率回答是/否问题。Experimental 页面里的二次判断会使用在那里选中的那一个。"
-	},
-	"ai_models_jev_empty": {
-		"message": "尚未配置 Jev 模型。"
-	},
-	"ai_models_llm": {
-		"message": "LLM 生成模型"
-	},
-	"ai_models_llm_hint": {
-		"message": "对话模型，为将来需要模型生成内容（而不是打分）的功能预留。目前没有功能使用它们。"
-	},
-	"ai_models_llm_empty": {
-		"message": "尚未配置 LLM 模型。"
-	},
-	"ai_model_add_jev": {
-		"message": "添加 Jev 模型"
-	},
-	"ai_model_add_llm": {
-		"message": "添加 LLM 模型"
-	},
-	"ai_model_builtin": {
-		"message": "内置"
-	},
-	"ai_model_remove": {
-		"message": "移除"
-	},
-	"ai_model_untitled": {
-		"message": "未命名模型"
-	},
-	"ai_model_label": {
-		"message": "名称"
-	},
-	"ai_model_endpoint": {
-		"message": "接口地址"
-	},
-	"ai_model_model": {
-		"message": "模型"
-	},
-	"ai_model_key": {
-		"message": "API Key"
-	},
-	"ai_filter_model": {
-		"message": "Jev 模型"
-	},
-	"ai_filter_model_hint": {
-		"message": "选择用哪个已配置的 Jev 模型复判未命中规则的回复。"
-	},
-	"ai_filter_endpoint_required": {
-		"message": "请先在「AI 模型」页面为选中的 Jev 模型填写接口地址。"
-	},
-	"ai_model_edit": {
-		"message": "编辑"
-	},
-	"ai_model_edit_title": {
-		"message": "编辑模型"
-	},
-	"ai_model_save": {
-		"message": "保存"
-	},
-	"ai_model_key_set": {
-		"message": "已设置 API Key"
-	},
-	"ai_model_key_unset": {
-		"message": "未设置 API Key"
-	},
-	"ai_model_dialog_hint": {
-		"message": "仅保存在本机。API Key 不会被同步，也不会写入规则导出文件。"
-	},
-	"ai_model_test": {
-		"message": "测试"
-	},
-	"ai_model_testing": {
-		"message": "测试中…"
-	},
-	"ai_model_test_ok": {
-		"message": "连接正常"
-	},
-	"ai_model_test_failed": {
-		"message": "连接失败"
-	},
-	"ai_model_test_untested": {
-		"message": "未测试"
-	},
-	"ai_model_test_incomplete": {
-		"message": "请先填写接口地址和模型。"
-	},
-	"ai_llm_group": {
-		"message": "AI 生成内容"
-	},
-	"ai_llm_privacy": {
-		"message": "用对话模型判断未被规则命中的回复是否由 AI 生成。与上面的 Jev 通道相互独立——那个判的是噪音。"
-	},
-	"ai_llm_enable": {
-		"message": "过滤 AI 生成的回复"
-	},
-	"ai_llm_enable_hint": {
-		"message": "用 $1 判断每条未命中回复有多像机器写的。"
-	},
-	"ai_llm_model": {
-		"message": "LLM 模型"
-	},
-	"ai_llm_model_hint": {
-		"message": "用哪个已配置的对话模型判断回复有多像机器写的。"
-	},
-	"ai_llm_preference": {
-		"message": "补充判据（可选）"
-	},
-	"ai_llm_preference_hint": {
-		"message": "在「AI 生成」这个判据之外再收窄范围。适合补上你特别讨厌的内容；留空也照样判 AI 生成。"
-	},
-	"ai_llm_preference_placeholder": {
-		"message": "例如：币圈拉盘、拉人进付费群、只让我去看主页的引流回复"
-	},
-	"ai_llm_no_provider": {
-		"message": "尚未配置 LLM 模型"
-	},
-	"ai_llm_provider_required": {
-		"message": "请先在「AI 模型」页面添加一个 LLM 模型。"
-	},
-	"ai_llm_key_required": {
-		"message": "请先在「AI 模型」页面为选中的 LLM 模型填写 API Key。"
-	},
 	"filter_reason_behavior_burst": {
 		"message": "$2 秒内回复了 $1 个不同账号"
 	},
@@ -852,9 +675,6 @@
 	"behavior_filter_hint": {
 		"message": "标记以机器速度回复大量不同账号的号。用页面里已有的发帖时间在本地判断：不调模型、不联网，记录 24 小时后自动丢弃。"
 	},
-	"filter_reason_ai": {
-		"message": "AI 判定：疑似噪音（$1）"
-	},
 	"debug_badge_filtered": {
 		"message": "已过滤"
 	},
@@ -870,17 +690,11 @@
 	"debug_badge_no_rules": {
 		"message": "无生效规则"
 	},
-	"ai_llm_preset_ai_writing": {
-		"message": "填入 AI 文案判据"
-	},
-	"ai_llm_preset_ai_writing_text": {
-		"message": "AI 生成的文案：通篇是铺垫和感慨，信息密度低；爱用「不是A，而是B」「反直觉的是」「并不意味着」这类转折套式；三句一组的排比；句尾加一句「这…挺…」式的机灵短评；用「拍桌子/掀桌子/扒底裤/拿命死磕」这类夸张动作强调情绪；堆砌生硬比喻；还有「还在被要求签」这种翻译腔。正常人的口语、错字、跳跃和短句不算。"
-	},
 	"status": {
 		"message": "状态"
 	},
 	"status_hint": {
-		"message": "现在哪些来源在生效，以及 AI 通道今天实际做了什么。"
+		"message": "现在哪些来源在生效，以及本地回复农场记录了多少。"
 	},
 	"status_sources": {
 		"message": "生效来源"
@@ -897,12 +711,6 @@
 	"status_account_detail": {
 		"message": "$1 条规则"
 	},
-	"status_jev_source": {
-		"message": "Jev 通道"
-	},
-	"status_llm_source": {
-		"message": "AI 生成通道"
-	},
 	"status_behavior_source": {
 		"message": "机器人农场"
 	},
@@ -917,51 +725,6 @@
 	},
 	"status_partial": {
 		"message": "缺 Key"
-	},
-	"status_no_model": {
-		"message": "尚未选择模型"
-	},
-	"status_no_key": {
-		"message": "该模型没有 API Key"
-	},
-	"status_untested": {
-		"message": "连接从未测试"
-	},
-	"status_tested_ok": {
-		"message": "连接测试通过"
-	},
-	"status_tested_failed": {
-		"message": "上次连接测试失败"
-	},
-	"status_ai_today": {
-		"message": "今日 AI 判定"
-	},
-	"status_ai_today_hint": {
-		"message": "本地统计，每天清零。"
-	},
-	"status_requests": {
-		"message": "发出请求"
-	},
-	"status_replies": {
-		"message": "判定回复"
-	},
-	"status_filtered": {
-		"message": "达到门限"
-	},
-	"status_below": {
-		"message": "低于门限"
-	},
-	"status_below_hint": {
-		"message": "通道跑了，但模型不够确定，因此没有过滤。"
-	},
-	"status_last": {
-		"message": "最近一次判定"
-	},
-	"status_last_value": {
-		"message": "$2 给出 $1%"
-	},
-	"status_never": {
-		"message": "今天还没有请求"
 	},
 	"status_behavior_history": {
 		"message": "机器人农场记录"

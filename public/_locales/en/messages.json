@@ -651,183 +651,6 @@
 	"contextMenu_addToBlacklist": {
 		"message": "Add author to the account blacklist"
 	},
-	"experimental": {
-		"message": "Experimental"
-	},
-	"ai_filter_group": {
-		"message": "Jev second pass"
-	},
-	"ai_filter_enable": {
-		"message": "Filter with Jev"
-	},
-	"ai_filter_enable_hint": {
-		"message": "Send replies no rule matched to $1 and filter the ones it flags. Experimental: it may disagree with you."
-	},
-	"ai_filter_key": {
-		"message": "TypeSafe API key"
-	},
-	"ai_filter_key_hint": {
-		"message": "Your own key, stored only on this device. It is never synced and never included in a rules export."
-	},
-	"ai_filter_key_placeholder": {
-		"message": "ts_…"
-	},
-	"ai_filter_key_show": {
-		"message": "Show API key"
-	},
-	"ai_filter_key_hide": {
-		"message": "Hide API key"
-	},
-	"ai_filter_privacy": {
-		"message": "When this is on, the text of unmatched replies on X pages is sent to $1 to be judged. Nothing is sent while it is off."
-	},
-	"ai_filter_provider": {
-		"message": "Provider: $1 · model $2"
-	},
-	"ai_filter_get_key": {
-		"message": "Get an API key"
-	},
-	"ai_filter_docs": {
-		"message": "How Jev works"
-	},
-	"ai_filter_permission_denied": {
-		"message": "BlueNoise needs permission to reach the Jev API before this can be turned on."
-	},
-	"ai_filter_key_required": {
-		"message": "Add an API key for the selected Jev model on the AI models page before turning this on."
-	},
-	"ai_models": {
-		"message": "AI models"
-	},
-	"ai_models_hint": {
-		"message": "Model endpoints BlueNoise may call. API keys stay on this device: never synced, never included in a rules export."
-	},
-	"ai_models_jev": {
-		"message": "Jev models"
-	},
-	"ai_models_jev_hint": {
-		"message": "Judgment models answer a yes/no question with a probability. The experimental second pass filters with the one selected on the Experimental page."
-	},
-	"ai_models_jev_empty": {
-		"message": "No Jev model configured yet."
-	},
-	"ai_models_llm": {
-		"message": "LLM models"
-	},
-	"ai_models_llm_hint": {
-		"message": "Chat models, kept for features that will ask a model to write rather than score. Nothing uses them yet."
-	},
-	"ai_models_llm_empty": {
-		"message": "No LLM model configured yet."
-	},
-	"ai_model_add_jev": {
-		"message": "Add Jev model"
-	},
-	"ai_model_add_llm": {
-		"message": "Add LLM model"
-	},
-	"ai_model_builtin": {
-		"message": "Built-in"
-	},
-	"ai_model_remove": {
-		"message": "Remove"
-	},
-	"ai_model_untitled": {
-		"message": "Untitled model"
-	},
-	"ai_model_label": {
-		"message": "Name"
-	},
-	"ai_model_endpoint": {
-		"message": "Endpoint"
-	},
-	"ai_model_model": {
-		"message": "Model"
-	},
-	"ai_model_key": {
-		"message": "API key"
-	},
-	"ai_filter_model": {
-		"message": "Jev model"
-	},
-	"ai_filter_model_hint": {
-		"message": "Which configured Jev model judges replies no rule matched."
-	},
-	"ai_filter_endpoint_required": {
-		"message": "Add an endpoint for the selected Jev model on the AI models page first."
-	},
-	"ai_model_edit": {
-		"message": "Edit"
-	},
-	"ai_model_edit_title": {
-		"message": "Edit model"
-	},
-	"ai_model_save": {
-		"message": "Save"
-	},
-	"ai_model_key_set": {
-		"message": "API key set"
-	},
-	"ai_model_key_unset": {
-		"message": "No API key"
-	},
-	"ai_model_dialog_hint": {
-		"message": "Saved on this device only. The API key is never synced or exported."
-	},
-	"ai_model_test": {
-		"message": "Test"
-	},
-	"ai_model_testing": {
-		"message": "Testing…"
-	},
-	"ai_model_test_ok": {
-		"message": "Connection works"
-	},
-	"ai_model_test_failed": {
-		"message": "Connection failed"
-	},
-	"ai_model_test_untested": {
-		"message": "Not tested"
-	},
-	"ai_model_test_incomplete": {
-		"message": "Fill in the endpoint and model first."
-	},
-	"ai_llm_group": {
-		"message": "AI-written content"
-	},
-	"ai_llm_privacy": {
-		"message": "Uses a chat model to judge replies no rule matched for machine-written prose. Independent of the Jev pass above, which judges noise."
-	},
-	"ai_llm_enable": {
-		"message": "Filter AI-written replies"
-	},
-	"ai_llm_enable_hint": {
-		"message": "Judges how machine-written each unmatched reply reads, using $1."
-	},
-	"ai_llm_model": {
-		"message": "LLM model"
-	},
-	"ai_llm_model_hint": {
-		"message": "Which configured chat model judges how machine-written a reply reads."
-	},
-	"ai_llm_preference": {
-		"message": "Extra criterion (optional)"
-	},
-	"ai_llm_preference_hint": {
-		"message": "Narrows the machine-writing criterion. Use it for something you specifically dislike; leaving it empty still filters AI-written prose."
-	},
-	"ai_llm_preference_placeholder": {
-		"message": "e.g. crypto shilling, recruiting for paid groups, replies that only ask me to check a profile"
-	},
-	"ai_llm_no_provider": {
-		"message": "No LLM model configured"
-	},
-	"ai_llm_provider_required": {
-		"message": "Add an LLM model on the AI models page first."
-	},
-	"ai_llm_key_required": {
-		"message": "Add an API key for the selected LLM model on the AI models page."
-	},
 	"filter_reason_behavior_burst": {
 		"message": "Replied to $1 accounts in $2s"
 	},
@@ -852,9 +675,6 @@
 	"behavior_filter_hint": {
 		"message": "Flag accounts that reply to many different people at machine speed. Judged locally from post times already in the page: no model, no network, and the history is discarded after 24 hours."
 	},
-	"filter_reason_ai": {
-		"message": "AI-matched: likely noise ($1)"
-	},
 	"debug_badge_filtered": {
 		"message": "filtered"
 	},
@@ -870,17 +690,11 @@
 	"debug_badge_no_rules": {
 		"message": "no active rules"
 	},
-	"ai_llm_preset_ai_writing": {
-		"message": "Fill in the AI-writing criterion"
-	},
-	"ai_llm_preset_ai_writing_text": {
-		"message": "Machine-written copy: padding that restates the same point with added drama, low information density; contrast frames like \"not A, but B\", \"counter-intuitively\", \"does not mean\"; triads of three parallel clauses; a glib \"this is quite X\" remark bolted on the end; inflated action metaphors (\"flip the table\"); strained metaphors; and translationese. Ordinary speech, typos, jumps and short replies do not count."
-	},
 	"status": {
 		"message": "Status"
 	},
 	"status_hint": {
-		"message": "What is switched on right now, and what the AI passes have actually done today."
+		"message": "What is switched on right now, and what the local behavior source is remembering."
 	},
 	"status_sources": {
 		"message": "Active sources"
@@ -897,12 +711,6 @@
 	"status_account_detail": {
 		"message": "$1 rules"
 	},
-	"status_jev_source": {
-		"message": "Jev pass"
-	},
-	"status_llm_source": {
-		"message": "AI-written pass"
-	},
 	"status_behavior_source": {
 		"message": "Reply farms"
 	},
@@ -917,51 +725,6 @@
 	},
 	"status_partial": {
 		"message": "needs a key"
-	},
-	"status_no_model": {
-		"message": "no model selected"
-	},
-	"status_no_key": {
-		"message": "no API key for this model"
-	},
-	"status_untested": {
-		"message": "connection never tested"
-	},
-	"status_tested_ok": {
-		"message": "connection tested OK"
-	},
-	"status_tested_failed": {
-		"message": "last connection test failed"
-	},
-	"status_ai_today": {
-		"message": "AI passes today"
-	},
-	"status_ai_today_hint": {
-		"message": "Counted locally, reset every day."
-	},
-	"status_requests": {
-		"message": "Requests sent"
-	},
-	"status_replies": {
-		"message": "Replies judged"
-	},
-	"status_filtered": {
-		"message": "Above the threshold"
-	},
-	"status_below": {
-		"message": "Below the threshold"
-	},
-	"status_below_hint": {
-		"message": "The pass ran, but the model was not confident enough to filter."
-	},
-	"status_last": {
-		"message": "Last verdict"
-	},
-	"status_last_value": {
-		"message": "$1% from $2"
-	},
-	"status_never": {
-		"message": "no request yet today"
 	},
 	"status_behavior_history": {
 		"message": "Reply-farm history"

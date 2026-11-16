@@ -5,8 +5,8 @@
  * point, entangled with module-level mutable state, so the only way to test a
  * filtering rule was to load the whole extension. This module keeps the same
  * behaviour but takes everything it needs through `options`, which makes the
- * interesting cases (main-tweet exemption, cache reuse, preset changes, the
- * Jev hand-off) testable against a plain DOM.
+ * interesting cases (main-tweet exemption, cache reuse, preset changes) testable
+ * against a plain DOM.
  *
  * Two caches exist and they answer different questions:
  *  - `canReuseFastEvaluation` (evaluation-cache.ts) is the cheap "nothing that
@@ -35,7 +35,6 @@ import {
 } from "@/src/content/selectors";
 import type { AppConfig, Matchers, RuleView } from "@/src/contracts/config";
 import type { AccountListIndex } from "@/src/domain/account-list";
-import { resolveActiveSources } from "@/src/domain/active-sources";
 
 /** Separator between signature fields; must not appear in tweet text. */
 const SEP = "\u001f";
@@ -76,19 +75,6 @@ export interface ArticleEvaluator {
 	markTextDirty(article: Element): void;
 	/** Mark an article's preset markers as changed since the last pass. */
 	markStructureDirty(article: Element): void;
-	/**
-	 * Apply a verdict that came from outside the rule engine (Jev) to an already
-	 * cached article. Returns false when there is nothing to update.
-	 *
-	 * The cached signature is preserved deliberately: rewriting it would make the
-	 * next scan treat the article as stale, re-evaluate it, and queue it again —
-	 * an endless loop of paid requests.
-	 */
-	applyExternalHit(
-		article: Element,
-		hit: string,
-		reason: FilterReason,
-	): boolean;
 }
 
 export interface ArticleEvaluatorOptions {
@@ -111,11 +97,6 @@ export interface ArticleEvaluatorOptions {
 		hit: string | null,
 		reason: FilterReason | null,
 	): void;
-	/**
-	 * Hand an unmatched reply to the AI second passes. Only the text travels — the
-	 * author is not part of the request (see the privacy policy).
-	 */
-	queueForAi?(article: Element, text: string): void;
 	/**
 	 * Label the tweet with the verdict, including when it passed. Debug only —
 	 * the caller decides whether the switch is on.
@@ -313,16 +294,6 @@ export function createArticleEvaluator(
 			whitelisted: Boolean(decision.whitelisted),
 			noActiveRules: !hasActiveRules,
 		});
-		// AI passes only ever see replies that no local rule matched, and never one
-		// the user explicitly whitelisted: they are a second opinion, not a
-		// replacement for the keyword and account lists.
-		if (
-			resolveActiveSources(cfg).ai &&
-			!mainTweet &&
-			!finalDecision.hit &&
-			!decision.whitelisted
-		)
-			options.queueForAi?.(article, text);
 
 		return {
 			fresh: true,
@@ -348,24 +319,11 @@ export function createArticleEvaluator(
 		state.delete(article);
 	}
 
-	function applyExternalHit(
-		article: Element,
-		hit: string,
-		reason: FilterReason,
-	): boolean {
-		const cached = state.get(article);
-		if (!cached || cached.hit) return false;
-		state.set(article, { ...cached, hit, reason, log: null });
-		options.applyMark(article, hit, reason);
-		return true;
-	}
-
 	return {
 		evaluate,
 		cachedMark,
 		forget,
 		markTextDirty,
 		markStructureDirty,
-		applyExternalHit,
 	};
 }

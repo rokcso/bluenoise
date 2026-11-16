@@ -8,13 +8,10 @@ import { setLanguage, t } from "@/lib/i18n";
 import {
 	DatabaseIcon,
 	DiagnosticsIcon,
-	ExperimentalFillIcon,
-	ExperimentalIcon,
 	FilterFillIcon,
 	FilterIcon,
 	InformationFillIcon,
 	InformationIcon,
-	KeyIcon,
 	ListFilterFillIcon,
 	ListFilterIcon,
 	MenuIcon,
@@ -70,22 +67,10 @@ const navigation: {
 		fillIcon: DiagnosticsIcon,
 	},
 	{
-		id: "ai-models",
-		label: "ai_models",
-		lineIcon: KeyIcon,
-		fillIcon: KeyIcon,
-	},
-	{
 		id: "advanced",
 		label: "advanced",
 		lineIcon: SlidersIcon,
 		fillIcon: SlidersIcon,
-	},
-	{
-		id: "experimental",
-		label: "experimental",
-		lineIcon: ExperimentalIcon,
-		fillIcon: ExperimentalFillIcon,
 	},
 	{
 		id: "makeover",

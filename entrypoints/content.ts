@@ -1,10 +1,5 @@
 import "../src/content/content.css";
 import { setLanguage, t } from "@/lib/i18n";
-import {
-	AI_HIT,
-	aiVerdictReason,
-	createAiSecondPass,
-} from "@/src/content/ai-second-pass";
 import type { FilteredLog } from "@/src/content/article-classifier";
 import { createBehaviorSource } from "@/src/content/behavior-source";
 import {
@@ -54,7 +49,6 @@ import {
 	USER_NAME_SEL,
 } from "@/src/content/selectors";
 import { drainWithinBudget, type ScanTrigger } from "@/src/content/work-budget";
-import type { AiEvaluateResponse } from "@/src/contracts/ai";
 import { BEHAVIOR_HISTORY_KEY } from "@/src/contracts/behavior";
 import type {
 	AppConfig,
@@ -76,7 +70,6 @@ import {
 	DEFAULT_ACCOUNT_LIST_SOURCES,
 	mergeAccountListSnapshots,
 } from "@/src/domain/account-list";
-import { resolveActiveSources } from "@/src/domain/active-sources";
 import {
 	defaultConfig,
 	defaultRuleData,
@@ -230,8 +223,6 @@ function debugConfigSnapshot(
 		mode: cfg.mode,
 		dimOpacity: cfg.dimOpacity,
 		filters: {
-			// Either pass may be on: the two are independent switches.
-			aiSecondPass: cfg.aiFilterEnabled || cfg.aiLlmEnabled,
 			mediaAds: cfg.filterMediaAds,
 			cardAds: cfg.filterCardAds,
 			parodyAccounts: cfg.filterParodyAccounts,
@@ -315,13 +306,6 @@ async function sendToBackgroundAsync<T>(message: unknown): Promise<T | null> {
 	}
 }
 
-/** On a status page the post under discussion is context a keyword rule cannot see. */
-function aiParentText(): string {
-	if (!isStatusPage()) return "";
-	const first = document.querySelector(ARTICLE_SEL);
-	return first ? readTextContent(first.querySelector(TWEET_TEXT_SEL)) : "";
-}
-
 /**
  * Records every reply's post time per account and flags machine-speed replies.
  * Local only: the history never leaves the browser.
@@ -386,35 +370,6 @@ const behaviorSource = createBehaviorSource({
 	log: (event, details) => debugLog(event, details),
 });
 
-const aiSecondPass = createAiSecondPass({
-	isDead: () => dead,
-	isActive: () => resolveActiveSources(cfg).ai && cfg.enabled && active,
-	readParentText: aiParentText,
-	getGeneration: () => generation,
-	send: (message) => sendToBackgroundAsync<AiEvaluateResponse>(message),
-	log: (event, details, level) => debugLog(event, details, level),
-	verdictHit: AI_HIT,
-	reportVerdict: (article, probability, threshold, applied, sources) => {
-		debugLog("ai.verdict", {
-			probability: Math.round(probability * 100) / 100,
-			threshold,
-			applied,
-			sources: sources?.length ? sources.join("+") : "cached",
-		});
-		// Only when the switch is on; the annotator is a diagnostic overlay.
-		if (cfg.debugLogging)
-			debugAnnotator.annotateAi(article, probability, threshold, applied);
-	},
-	applyVerdict: (article, probability) => {
-		// Turn the verdict into an ordinary filter hit, so presentation modes,
-		// filter reasons, collapsing, and the toolbar count all work unchanged.
-		if (
-			evaluator.applyExternalHit(article, AI_HIT, aiVerdictReason(probability))
-		)
-			scheduleBadge();
-	},
-});
-
 const debugAnnotator = createDebugAnnotator();
 
 const evaluator = createArticleEvaluator({
@@ -427,12 +382,11 @@ const evaluator = createArticleEvaluator({
 	getAccountListVersion: () => accountListVersion,
 	isMainTweet,
 	applyMark: (article, hit, reason) => marker.applyMark(article, hit, reason),
-	queueForAi: (article, text) => aiSecondPass.queue(article, text),
 	annotateVerdict: (article, verdict) => {
 		freeDebugAnnotation(article, verdict);
 	},
 	judgeBehavior: ({ article, text, handle }) => {
-		if (!resolveActiveSources(cfg).behavior || !cfg.enabled) return null;
+		if (!cfg.behaviorFilterEnabled || !cfg.enabled) return null;
 		if (!handle) return null;
 		const at = postedAtFromStatusId(tweetIdOf(article));
 		if (!at) return null;
@@ -1029,7 +983,6 @@ function stop(): void {
 	pending.clear();
 	scheduledScanTriggers.clear();
 	scheduledScanId = 0;
-	aiSecondPass.clear();
 	marker.clearAll();
 	debugAnnotator.clearAll();
 	resetMainTweetCache();
@@ -1058,7 +1011,6 @@ function teardown(): void {
 	scheduledScanId = 0;
 	if (badgeTimer) clearTimeout(badgeTimer);
 	badgeTimer = 0;
-	aiSecondPass.clear();
 	observer?.disconnect();
 	observer = null;
 	unhookTweetMenu();
@@ -1217,12 +1169,6 @@ async function readStoredState(): Promise<{ cfg: AppConfig; rules: RuleData }> {
 const MATCH_KEYS = [
 	"enabled",
 	"behaviorFilterEnabled",
-	"aiFilterEnabled",
-	"aiLlmEnabled",
-	// The preference is deliberately absent: it changes what the next request asks,
-	// not whether a rendered reply matches. The worker partitions its verdict cache
-	// by the preference, so editing it cannot reuse an answer asked under the old
-	// wording — and the page does not need re-scanning for it.
 	"filterMediaAds",
 	"filterCardAds",
 	"filterParodyAccounts",

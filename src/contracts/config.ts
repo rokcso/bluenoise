@@ -60,30 +60,10 @@ export interface AppConfig {
 	/** Emit local diagnostic messages in the page DevTools console. */
 	debugLogging: boolean;
 	/**
-	 * Experimental: send replies no rule matched to Jev for a second opinion.
-	 * Off by default; the model is one of the providers in `aiProviders`, and its
-	 * API key lives in `storage.local`, never synced or exported.
-	 */
-	aiFilterEnabled: boolean;
-	/**
 	 * Experimental: flag replies from accounts that post at machine speed across
 	 * different threads. Purely local — no model, no network, no tokens.
 	 */
 	behaviorFilterEnabled: boolean;
-	/** Configured AI providers. No credentials: those stay in `storage.local`. */
-	aiProviders: import("@/src/contracts/ai-providers").AiProviderConfig[];
-	/** Which `jev` provider the second pass calls. */
-	aiFilterProviderId: string;
-	/**
-	 * Experimental: run replies no rule matched past a chat model as well, using
-	 * the user's own free-text filtering preference as the criterion.
-	 * Independent of `aiFilterEnabled`: either pass may run alone.
-	 */
-	aiLlmEnabled: boolean;
-	/** Which `llm` provider the preference pass calls. */
-	aiLlmProviderId: string;
-	/** Extra criterion on top of the AI-writing rubric. Optional. */
-	aiLlmPreference: string;
 	/** Filter promoted posts whose creative contains video or media. */
 	filterMediaAds: boolean;
 	/** Filter promoted posts containing an external website card. */

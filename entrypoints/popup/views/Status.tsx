@@ -1,6 +1,6 @@
 /**
- * The status section: what is switched on, what the AI passes have actually
- * done today, and what the behavior source is remembering.
+ * The status section: what is switched on and what the behavior source is
+ * remembering.
  *
  * Every question this answers was previously answerable only through DevTools.
  * A filter that silently does nothing and a filter that is switched off look
@@ -11,24 +11,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { t } from "@/lib/i18n";
 import {
-	AI_PROVIDER_TEST_KEY,
-	AI_SECRETS_KEY,
-	aiKeyFor,
-	parseAiProviderTests,
-	parseAiSecrets,
-} from "@/src/contracts/ai";
-import { resolveLlmProvider } from "@/src/contracts/ai-providers";
-import {
-	AI_STATS_KEY,
-	type AiStats,
-	parseAiStats,
-} from "@/src/contracts/ai-stats";
-import {
 	BEHAVIOR_HISTORY_KEY,
 	parseBehaviorHistory,
 } from "@/src/contracts/behavior";
 import type { AppConfig, RuleView } from "@/src/contracts/config";
-import { resolveActiveSources } from "@/src/domain/active-sources";
 import { PageHeading, SettingsGroup, SettingsPanel, SettingsRow } from "../ui";
 
 type ViewConfig = AppConfig & RuleView;
@@ -70,44 +56,15 @@ function SourceRow({
 }
 
 export function StatusPage({ config }: { config: ViewConfig }) {
-	const [stats, setStats] = useState<AiStats | null>(null);
-	const [keyed, setKeyed] = useState<Record<string, boolean>>({});
-	const [tested, setTested] = useState<
-		Record<string, { ok: boolean; at: number }>
-	>({});
 	const [behaviorCount, setBehaviorCount] = useState<number | null>(null);
 	const [clearing, setClearing] = useState(false);
 
 	const refresh = useCallback(async () => {
-		const [local] = await Promise.all([
-			chrome.storage.local.get([
-				AI_STATS_KEY,
-				AI_SECRETS_KEY,
-				AI_PROVIDER_TEST_KEY,
-				BEHAVIOR_HISTORY_KEY,
-			]),
-		]);
-		setStats(parseAiStats(local[AI_STATS_KEY], Date.now()));
-		const secrets = parseAiSecrets(local[AI_SECRETS_KEY]);
-		const providerIds = config.aiProviders.map((provider) => provider.id);
-		setKeyed(
-			Object.fromEntries(
-				providerIds.map((id) => [id, Boolean(aiKeyFor(secrets, id))]),
-			),
-		);
-		const tests = parseAiProviderTests(local[AI_PROVIDER_TEST_KEY]);
-		setTested(
-			Object.fromEntries(
-				Object.entries(tests).map(([id, entry]) => [
-					id,
-					{ ok: entry.ok, at: entry.at },
-				]),
-			),
-		);
+		const local = await chrome.storage.local.get([BEHAVIOR_HISTORY_KEY]);
 		setBehaviorCount(
 			Object.keys(parseBehaviorHistory(local[BEHAVIOR_HISTORY_KEY])).length,
 		);
-	}, [config.aiProviders]);
+	}, []);
 
 	useEffect(() => {
 		void refresh();
@@ -120,24 +77,6 @@ export function StatusPage({ config }: { config: ViewConfig }) {
 		chrome.storage.onChanged.addListener(onChange);
 		return () => chrome.storage.onChanged.removeListener(onChange);
 	}, [refresh]);
-
-	const sources = resolveActiveSources(config);
-	const jevProvider = config.aiProviders.find(
-		(provider) => provider.id === config.aiFilterProviderId,
-	);
-	const llmProvider = resolveLlmProvider(
-		config.aiProviders,
-		config.aiLlmProviderId,
-	);
-
-	/** Why a pass is not counting as active, in the user's terms. */
-	function aiDetail(providerId: string | undefined): string {
-		if (!providerId) return t("status_no_model");
-		if (!keyed[providerId]) return t("status_no_key");
-		const test = tested[providerId];
-		if (!test) return t("status_untested");
-		return test.ok ? t("status_tested_ok") : t("status_tested_failed");
-	}
 
 	async function clearBehavior() {
 		setClearing(true);
@@ -170,86 +109,9 @@ export function StatusPage({ config }: { config: ViewConfig }) {
 						detail={t("status_account_detail", String(accountCount))}
 					/>
 					<SourceRow
-						label={t("status_jev_source")}
-						state={
-							sources.jev
-								? keyed[config.aiFilterProviderId]
-									? "on"
-									: "partial"
-								: "off"
-						}
-						detail={aiDetail(config.aiFilterProviderId)}
-					/>
-					<SourceRow
-						label={t("status_llm_source")}
-						state={
-							sources.llm
-								? llmProvider && keyed[llmProvider.id]
-									? "on"
-									: "partial"
-								: "off"
-						}
-						detail={aiDetail(llmProvider?.id)}
-					/>
-					<SourceRow
 						label={t("status_behavior_source")}
-						state={sources.behavior ? "on" : "off"}
+						state={config.behaviorFilterEnabled ? "on" : "off"}
 						detail={t("status_behavior_detail", String(behaviorCount ?? 0))}
-					/>
-				</SettingsPanel>
-			</SettingsGroup>
-
-			<SettingsGroup
-				label={t("status_ai_today")}
-				description={t("status_ai_today_hint")}
-			>
-				<SettingsPanel>
-					<SettingsRow
-						label={t("status_requests")}
-						control={
-							<span className="text-xs tabular-nums text-x-fg">
-								{stats?.requests ?? 0}
-							</span>
-						}
-					/>
-					<SettingsRow
-						label={t("status_replies")}
-						control={
-							<span className="text-xs tabular-nums text-x-fg">
-								{stats?.replies ?? 0}
-							</span>
-						}
-					/>
-					<SettingsRow
-						label={t("status_filtered")}
-						control={
-							<span className="text-xs tabular-nums text-x-fg">
-								{stats?.filtered ?? 0}
-							</span>
-						}
-					/>
-					<SettingsRow
-						label={t("status_below")}
-						description={t("status_below_hint")}
-						control={
-							<span className="text-xs tabular-nums text-x-fg">
-								{stats?.belowThreshold ?? 0}
-							</span>
-						}
-					/>
-					<SettingsRow
-						label={t("status_last")}
-						control={
-							<span className="text-xs text-x-muted">
-								{stats?.last
-									? t(
-											"status_last_value",
-											String(Math.round(stats.last.probability * 100)),
-											stats.last.channel,
-										)
-									: t("status_never")}
-							</span>
-						}
 					/>
 				</SettingsPanel>
 			</SettingsGroup>

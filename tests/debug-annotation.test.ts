@@ -40,14 +40,6 @@ describe("debug chip wording", () => {
 		expect(
 			describeVerdict(
 				verdict({
-					hit: "ai:noise",
-					reason: { category: "ai", probability: 0.93 },
-				}),
-			),
-		).toContain("93%");
-		expect(
-			describeVerdict(
-				verdict({
 					hit: "behavior:farm",
 					reason: {
 						category: "behavior",
@@ -71,9 +63,9 @@ describe("debug chip wording", () => {
 	});
 
 	it("prefers the main-tweet explanation over anything else", () => {
-		expect(describeVerdict(verdict({ mainTweet: true, hit: "ai:noise" }))).toBe(
-			describeVerdict(verdict({ mainTweet: true })),
-		);
+		expect(
+			describeVerdict(verdict({ mainTweet: true, hit: "behavior:farm" })),
+		).toBe(describeVerdict(verdict({ mainTweet: true })));
 	});
 });
 
@@ -101,13 +93,18 @@ describe("debug chip DOM", () => {
 		annotator.annotate(
 			tweet,
 			verdict({
-				hit: "ai:noise",
-				reason: { category: "ai", probability: 0.91 },
+				hit: "behavior:farm",
+				reason: {
+					category: "behavior",
+					signal: "burst",
+					replies: 8,
+					windowSeconds: 60,
+				},
 			}),
 		);
 		const chips = document.querySelectorAll(`.${DEBUG_BADGE_CLASS}`);
 		expect(chips).toHaveLength(1);
-		expect(chips[0]?.textContent).toContain("91%");
+		expect(chips[0]?.textContent).toContain("behavior");
 		annotator.clearAll();
 	});
 

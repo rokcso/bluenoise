@@ -1,24 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { t } from "@/lib/i18n";
-import {
-	AI_PROVIDER,
-	AI_PROVIDER_TEST_KEY,
-	AI_SECRETS_KEY,
-	type AiProviderTest,
-	aiKeyFor,
-	parseAiProviderTests,
-	parseAiSecrets,
-} from "@/src/contracts/ai";
-import {
-	type AiProviderConfig,
-	type AiProviderKind,
-	createProviderId,
-	originPatternFor,
-	providersOfKind,
-	resolveJevProvider,
-	resolveLlmProvider,
-} from "@/src/contracts/ai-providers";
 import type {
 	KeywordSubscription,
 	RuleView,
@@ -38,7 +20,6 @@ import {
 	MXGA_DATA_URL,
 	MXGA_REPO_URL,
 } from "@/src/domain/account-list";
-import { buildProviderProbe, judgeProbeResponse } from "@/src/domain/ai-test";
 import {
 	defaultRuleData,
 	MAX_DIM_OPACITY,
@@ -63,11 +44,9 @@ import {
 	DeleteIcon,
 	DiagnosticsIcon,
 	DownloadIcon,
-	ExperimentalIcon,
 	ExternalLinkIcon,
 	EyeIcon,
 	EyeOffIcon,
-	KeyIcon,
 	LayoutIcon,
 	LayoutRightIcon,
 	ListFilterIcon,
@@ -102,7 +81,6 @@ import {
 } from "./ui";
 import { useConfig } from "./useConfig";
 import { useTheme } from "./useTheme";
-import { AiLlmPass, AiModelsPage, AiSecondPass } from "./views/AiModels";
 import { MakeoverPage } from "./views/Makeover";
 import { StatusPage } from "./views/Status";
 
@@ -170,10 +148,8 @@ export type SettingsSection =
 	| "account-rules"
 	| "backup"
 	| "filtering"
-	| "ai-models"
 	| "status"
 	| "advanced"
-	| "experimental"
 	| "makeover"
 	| "about";
 
@@ -503,38 +479,6 @@ export function SettingsApp({
 				{activeSection === "about" && <AboutPage />}
 
 				{activeSection === "status" && <StatusPage config={config} />}
-
-				{activeSection === "ai-models" && (
-					<AiModelsPage config={config} update={update} />
-				)}
-
-				{activeSection === "experimental" && (
-					<>
-						<PageHeading title={t("experimental")} />
-						<SettingsGroup
-							label={t("ai_filter_group")}
-							description={t(
-								"ai_filter_privacy",
-								resolveJevProvider(
-									config.aiProviders,
-									config.aiFilterProviderId,
-								).label,
-							)}
-							icon={ExperimentalIcon}
-							labelClassName="font-normal"
-						>
-							<AiSecondPass config={config} update={update} />
-						</SettingsGroup>
-						<SettingsGroup
-							label={t("ai_llm_group")}
-							description={t("ai_llm_privacy")}
-							icon={MessageIcon}
-							labelClassName="font-normal"
-						>
-							<AiLlmPass config={config} update={update} />
-						</SettingsGroup>
-					</>
-				)}
 			</div>
 		</main>
 	);
