@@ -31,21 +31,18 @@ These are product promises, not preferences:
 
 1. **Only the opened post is exempt; replies are fair game.** `isMainTweetArticle`
    decides this. Never filter the post a user deliberately opened.
-2. **A whitelist always wins.** Account or keyword. The Jev second pass must not
-   see a whitelisted author either.
+2. **A whitelist always wins.** Account or keyword. No later pass may override
+   it, and a whitelisted author never reaches the reply-farm judge either.
 3. **Nothing is hidden without a mark first.** Content is dimmed, collapsed, or
    made inert — never deleted from the DOM, and `⌘Z`-style recovery must keep
    working by turning the feature off.
 4. **No account actions, no background requests to X.** The extension reads what
    the page already loaded. The only extra network traffic is the opt-in
-   community lists and the user's own model endpoint.
+   community lists.
 5. **The scan stays inside its frame budget.** Work is sliced by
    `drainWithinBudget`; a slow rule may not block the page, and one item always
    makes progress.
-6. **A verdict is never paid for twice.** `ai-second-pass.ts` remembers text
-   fingerprints for the session and the worker caches durably. Preserving the
-   cached signature when a verdict lands is what prevents a re-ask loop.
-7. **Teardown is total.** When the context is invalidated, every observer, timer,
+6. **Teardown is total.** When the context is invalidated, every observer, timer,
    and listener goes. A half-dead instance that keeps touching `chrome.*` throws
    on the user's page.
 
@@ -95,7 +92,7 @@ One logical change per commit, in English, imperative mood:
 ```
 refactor(content): extract the evaluator from the content script
 fix(marking): keep collapse placeholder above the post
-feat(settings): request the model origin at runtime
+feat(behavior): remember post times across page loads
 ```
 
 The body should say what a user can observe. `pnpm push`, releases, and store

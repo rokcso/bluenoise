@@ -29,12 +29,6 @@ export default defineConfig({
 			"https://raw.githubusercontent.com/*",
 			"https://x.zuoluo.tv/*",
 		],
-		// AI model endpoints are user-configured, so the grant is declared broadly
-		// but still requested per origin at runtime, from the settings page. A
-		// default install therefore keeps only the two public-list hosts above;
-		// see `originPatternFor`, which narrows this to the endpoint the user
-		// actually selected.
-		optional_host_permissions: ["https://*/*"],
 		icons: {
 			16: "icons/icon-16.png",
 			32: "icons/icon-32.png",
