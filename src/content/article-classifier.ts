@@ -39,8 +39,8 @@ export interface FilterDecision {
 	reason: FilterReason | null;
 	log: FilteredLog | null;
 	/**
-	 * True when an account whitelist is what cleared the item. The experimental
-	 * Jev pass must not override an explicit "leave this author alone".
+	 * True when an account whitelist is what cleared the item, so callers can
+	 * say why nothing was filtered instead of reporting "no rule matched".
 	 */
 	whitelisted?: boolean;
 }

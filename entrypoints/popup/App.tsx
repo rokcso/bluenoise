@@ -1314,8 +1314,6 @@ function TextListEditor({
 
 /* ---------- Advanced ---------- */
 
-/* ---------- Experimental: Jev second pass ---------- */
-
 function Advanced({
 	section,
 	config,
