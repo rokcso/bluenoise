@@ -2,10 +2,6 @@ import "../src/content/content.css";
 import { setLanguage, t } from "@/lib/i18n";
 import type { FilteredLog } from "@/src/content/article-classifier";
 import { createBehaviorSource } from "@/src/content/behavior-source";
-import {
-	createDebugAnnotator,
-	type DebugVerdict,
-} from "@/src/content/debug-annotation";
 import { createArticleEvaluator } from "@/src/content/evaluation";
 import type {
 	BehaviorReasonSignal,
@@ -310,16 +306,6 @@ async function sendToBackgroundAsync<T>(message: unknown): Promise<T | null> {
  * Records every reply's post time per account and flags machine-speed replies.
  * Local only: the history never leaves the browser.
  */
-/**
- * Debug chips follow the debug switch: on, every tweet gets its verdict; off,
- * every chip is removed. Kept as one function so the switch and the evaluator
- * cannot disagree about whether labels should exist.
- */
-function freeDebugAnnotation(article: Element, verdict: DebugVerdict): void {
-	if (!cfg.debugLogging) return;
-	debugAnnotator.annotate(article, verdict);
-}
-
 /** Hit marker for a reply the behavior source flagged. */
 const BEHAVIOR_HIT = "behavior:farm";
 
@@ -370,8 +356,6 @@ const behaviorSource = createBehaviorSource({
 	log: (event, details) => debugLog(event, details),
 });
 
-const debugAnnotator = createDebugAnnotator();
-
 const evaluator = createArticleEvaluator({
 	getConfig: () => cfg,
 	getMatchers: () => matchers,
@@ -382,9 +366,6 @@ const evaluator = createArticleEvaluator({
 	getAccountListVersion: () => accountListVersion,
 	isMainTweet,
 	applyMark: (article, hit, reason) => marker.applyMark(article, hit, reason),
-	annotateVerdict: (article, verdict) => {
-		freeDebugAnnotation(article, verdict);
-	},
 	judgeBehavior: ({ article, text, handle }) => {
 		if (!cfg.behaviorFilterEnabled || !cfg.enabled) return null;
 		if (!handle) return null;
@@ -984,7 +965,6 @@ function stop(): void {
 	scheduledScanTriggers.clear();
 	scheduledScanId = 0;
 	marker.clearAll();
-	debugAnnotator.clearAll();
 	resetMainTweetCache();
 	replyCounts.clearRendered();
 	applyStyleVars();
@@ -1240,10 +1220,6 @@ function watchConfig(): void {
 				if (!cfg.showActualReplyCount) replyCounts.clearRendered();
 				else if (isHomeTimeline()) replyCounts.updateTimeline(true);
 				else replyCounts.updateDetail(true);
-			}
-			if (prev.debugLogging && !cfg.debugLogging) {
-				// Chips are diagnostics, not filter state: drop them immediately.
-				debugAnnotator.clearAll();
 			}
 			if (!prev.debugLogging && cfg.debugLogging) {
 				debugLog("logging.enabled", {

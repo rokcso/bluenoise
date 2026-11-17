@@ -19,7 +19,6 @@ import {
 	classifyArticle,
 	type FilteredLog,
 } from "@/src/content/article-classifier";
-import type { DebugVerdict } from "@/src/content/debug-annotation";
 import type { ArticlePreset } from "@/src/content/evaluation-cache";
 import { canReuseFastEvaluation } from "@/src/content/evaluation-cache";
 import type { FilterReason } from "@/src/content/filter-reason";
@@ -97,11 +96,6 @@ export interface ArticleEvaluatorOptions {
 		hit: string | null,
 		reason: FilterReason | null,
 	): void;
-	/**
-	 * Label the tweet with the verdict, including when it passed. Debug only —
-	 * the caller decides whether the switch is on.
-	 */
-	annotateVerdict?(article: Element, verdict: DebugVerdict): void;
 	/**
 	 * Record the reply for the behavior source and return a verdict when the
 	 * account looks automated. Called for every reply, including the ones that
@@ -285,15 +279,6 @@ export function createArticleEvaluator(
 
 		state.set(article, { sig, preset, ...finalDecision });
 		options.applyMark(article, finalDecision.hit, finalDecision.reason);
-		// Unlike applyMark, this fires for passes too: "nothing happened" is the
-		// state people cannot otherwise tell apart from "the feature is off".
-		options.annotateVerdict?.(article, {
-			mainTweet,
-			hit: finalDecision.hit,
-			reason: finalDecision.reason,
-			whitelisted: Boolean(decision.whitelisted),
-			noActiveRules: !hasActiveRules,
-		});
 
 		return {
 			fresh: true,

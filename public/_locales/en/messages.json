@@ -613,7 +613,7 @@
 		"message": "Debug logging"
 	},
 	"debug_logging_hint": {
-		"message": "Writes a structured log you can open from the settings page. While it is on, every tweet also gets a chip on the page showing what BlueNoise decided about it — including the ones it leaves alone."
+		"message": "Writes a structured log you can open from the settings page. It records what each scan decided, without drawing anything on the page."
 	},
 	"debug_log_title": {
 		"message": "Debug logs"
@@ -674,21 +674,6 @@
 	},
 	"behavior_filter_hint": {
 		"message": "Flag accounts that reply to many different people at machine speed. Judged locally from post times already in the page: no model, no network, and the history is discarded after 24 hours."
-	},
-	"debug_badge_filtered": {
-		"message": "filtered"
-	},
-	"debug_badge_passed": {
-		"message": "not filtered"
-	},
-	"debug_badge_whitelisted": {
-		"message": "allowlisted"
-	},
-	"debug_badge_main_tweet": {
-		"message": "opened post (never filtered)"
-	},
-	"debug_badge_no_rules": {
-		"message": "no active rules"
 	},
 	"status": {
 		"message": "Status"

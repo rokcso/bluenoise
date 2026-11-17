@@ -613,7 +613,7 @@
 		"message": "调试日志"
 	},
 	"debug_logging_hint": {
-		"message": "写入结构化日志，可在设置页查看。开启期间每条帖子和回复上都会显示一个标记，写明 BlueNoise 对它的判断结果——包括没有被过滤的那些。"
+		"message": "写入结构化日志，可在设置页查看。它记录每次扫描的判断结果，不会在页面上画任何东西。"
 	},
 	"debug_log_title": {
 		"message": "调试日志"
@@ -674,21 +674,6 @@
 	},
 	"behavior_filter_hint": {
 		"message": "标记以机器速度回复大量不同账号的号。用页面里已有的发帖时间在本地判断：不调模型、不联网，记录 24 小时后自动丢弃。"
-	},
-	"debug_badge_filtered": {
-		"message": "已过滤"
-	},
-	"debug_badge_passed": {
-		"message": "未过滤"
-	},
-	"debug_badge_whitelisted": {
-		"message": "白名单放行"
-	},
-	"debug_badge_main_tweet": {
-		"message": "这是你打开的帖子（不参与过滤）"
-	},
-	"debug_badge_no_rules": {
-		"message": "无生效规则"
 	},
 	"status": {
 		"message": "状态"
