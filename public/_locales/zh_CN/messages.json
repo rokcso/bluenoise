@@ -713,5 +713,8 @@
 	},
 	"makeover_enable_hint": {
 		"message": "下面所有开关的总闸。打开任意一项也会连带打开它。"
+	},
+	"filter_reason_behavior_thread_reuse": {
+		"message": "同一帖子下 $1 个账号用了相同文案"
 	}
 }

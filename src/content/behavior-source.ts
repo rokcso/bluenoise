@@ -23,6 +23,7 @@ import {
 	evaluateBehavior,
 	recordReply,
 	shouldFilterBehavior,
+	threadReuseOthers,
 } from "@/src/domain/account-behavior";
 
 /** Coalesce writes while a timeline is rendering. */
@@ -119,12 +120,24 @@ export function createBehaviorSource(
 		dirty.add(handle);
 		scheduleSave();
 
-		const verdict = evaluateBehavior(history[handle] ?? []);
+		// The echo check needs the other accounts in this thread, so it is asked
+		// for after this reply is recorded and this account is skipped by handle.
+		const verdict = evaluateBehavior(history[handle] ?? [], {
+			threadReuseOthers: threadReuseOthers(
+				history,
+				handle,
+				input.parent ?? TIMELINE_PARENT,
+				input.text,
+			),
+		});
 		if (!verdict || !shouldFilterBehavior(verdict)) return null;
 		options.log("behavior.hit", {
 			handle,
 			score: Math.round(verdict.score * 100) / 100,
 			signals: verdict.signals.map((signal) => signal.id),
+			...(verdict.threadReuseAccounts
+				? { accounts: verdict.threadReuseAccounts }
+				: {}),
 		});
 		return verdict;
 	}

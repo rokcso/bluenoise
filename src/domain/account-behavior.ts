@@ -77,6 +77,41 @@ export const PHRASE_GRAM = 8;
 export const PHRASE_MIN_OTHERS = 2;
 const PHRASE_WEIGHT = 0.2;
 
+/**
+ * D1: different accounts echoing the same words inside one thread.
+ *
+ * This is the signal that works where the others cannot. Cross-thread evidence
+ * (burst, opening) needs the user to have looked at several threads in one
+ * window, and same-account evidence needs a volume a farm can stay under. Three
+ * unrelated accounts posting the same 8 characters under the same post is not
+ * something people do by accident, and it is visible in a single thread the
+ * user is already reading.
+ *
+ * The weight matches burst and stops short of the threshold on purpose: an
+ * ordinary meme reply can be echoed by three people, so this needs one more
+ * signal (speed or volume) before anything is hidden.
+ */
+export const THREAD_REUSE_MIN_OTHERS = 2;
+
+/**
+ * Weight grows with the number of accounts sharing the wording.
+ *
+ * Three accounts can be a meme spreading; six accounts posting the same
+ * characters under the same post cannot. So the weakest case needs one
+ * corroborating signal, and a wide echo is enough on its own.
+ */
+const THREAD_REUSE_BASE_WEIGHT = 0.45;
+const THREAD_REUSE_STEP = 0.1;
+const THREAD_REUSE_MAX_WEIGHT = 0.75;
+
+export function threadReuseWeight(others: number): number {
+	const extra = Math.max(0, others - THREAD_REUSE_MIN_OTHERS);
+	return Math.min(
+		THREAD_REUSE_MAX_WEIGHT,
+		THREAD_REUSE_BASE_WEIGHT + extra * THREAD_REUSE_STEP,
+	);
+}
+
 /** C3: text that stops exactly at the platform's length ceiling. */
 export const TRUNCATION_MIN_WEIGHTED = 270;
 /** X weighs CJK characters as two, so its 280 ceiling is ~140 CJK characters. */
@@ -94,7 +129,8 @@ export type BehaviorSignalId =
 	| "night"
 	| "opening"
 	| "phrase"
-	| "truncated";
+	| "truncated"
+	| "threadReuse";
 
 export interface BehaviorSignal {
 	id: BehaviorSignalId;
@@ -110,6 +146,8 @@ export interface BehaviorVerdict {
 	windowSeconds: number;
 	/** Median gap between consecutive replies, in seconds, when measurable. */
 	medianGapSeconds?: number;
+	/** Accounts echoing the same wording in this thread, including this one. */
+	threadReuseAccounts?: number;
 }
 
 /** Length as X counts it: CJK characters consume two positions. */
@@ -210,11 +248,51 @@ function openingReuse(records: ReplyRecord[]): {
 }
 
 /**
+ * How many *other* accounts echoed this reply's wording in the same thread.
+ *
+ * Bounded on purpose: the loop walks the account map (capped at 500) but only
+ * builds gram sets for records already known to sit in this thread, so the work
+ * is proportional to the conversation being read, not to the history size.
+ *
+ * The home timeline has no thread identity — every record there shares the
+ * `TIMELINE_PARENT` marker — so comparing by parent would group unrelated posts
+ * and call any two similar tweets a farm.
+ */
+export function threadReuseOthers(
+	history: BehaviorHistory,
+	selfHandle: string,
+	parent: string,
+	text: string,
+): number {
+	if (!parent || parent === TIMELINE_PARENT) return 0;
+	const self = selfHandle.trim().replace(/^@/, "").toLowerCase();
+	const mine = grams(clip(text), PHRASE_GRAM);
+	if (!mine.size) return 0;
+
+	let others = 0;
+	for (const [handle, records] of Object.entries(history)) {
+		if (handle === self) continue;
+		const echoed = records.some((record) => {
+			if (record.parent !== parent) return false;
+			const theirs = grams(clip(record.text), PHRASE_GRAM);
+			for (const gram of mine) if (theirs.has(gram)) return true;
+			return false;
+		});
+		if (echoed) others++;
+	}
+	return others;
+}
+
+/**
  * Score one account's reply given everything seen for it so far. `records` must
  * be ordered oldest to newest and already include the reply being judged.
+ *
+ * `threadReuseOthers` is supplied by the caller because it needs the whole
+ * history, not one account's slice; everything else is derived here.
  */
 export function evaluateBehavior(
 	records: ReplyRecord[],
+	extras: { threadReuseOthers?: number } = {},
 ): BehaviorVerdict | null {
 	const latest = records.at(-1);
 	if (!latest) return null;
@@ -292,6 +370,12 @@ export function evaluateBehavior(
 		signals.push({ id: "truncated", weight: TRUNCATION_WEIGHT });
 	}
 
+	// D1 — other accounts echoing the same words in this thread.
+	const echoed = extras.threadReuseOthers ?? 0;
+	if (echoed >= THREAD_REUSE_MIN_OTHERS) {
+		signals.push({ id: "threadReuse", weight: threadReuseWeight(echoed) });
+	}
+
 	const score = Math.min(
 		1,
 		signals.reduce((sum, signal) => sum + signal.weight, 0),
@@ -303,6 +387,9 @@ export function evaluateBehavior(
 		windowSeconds: Math.round(FLOOD_WINDOW_MS / 1000),
 		...(medianGap !== null
 			? { medianGapSeconds: Math.max(1, Math.round(medianGap / 1000)) }
+			: {}),
+		...(echoed >= THREAD_REUSE_MIN_OTHERS
+			? { threadReuseAccounts: echoed + 1 }
 			: {}),
 	};
 }

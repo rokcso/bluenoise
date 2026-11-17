@@ -326,13 +326,20 @@ function behaviorReason(verdict: BehaviorVerdict): FilterReason {
 		...(verdict.medianGapSeconds !== undefined
 			? { medianGapSeconds: verdict.medianGapSeconds }
 			: {}),
+		...(verdict.threadReuseAccounts !== undefined
+			? { accounts: verdict.threadReuseAccounts }
+			: {}),
 	};
 }
 
 /** Signals the reason text can describe; the rest fall back to the burst wording. */
 function mapBehaviorSignal(
 	id: BehaviorVerdict["signals"][number]["id"] | undefined,
-): Extract<BehaviorReasonSignal, "burst" | "flood" | "opening" | "phrase"> {
+): Extract<
+	BehaviorReasonSignal,
+	"burst" | "flood" | "opening" | "phrase" | "thread_reuse"
+> {
+	if (id === "threadReuse") return "thread_reuse";
 	if (id === "flood" || id === "opening" || id === "phrase") return id;
 	return "burst";
 }

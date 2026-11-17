@@ -13,6 +13,8 @@ import {
 	openingKey,
 	recordReply,
 	shouldFilterBehavior,
+	threadReuseOthers,
+	threadReuseWeight,
 	weightedLength,
 } from "@/src/domain/account-behavior";
 import { postedAtFromStatusId } from "@/src/domain/snowflake";
@@ -214,5 +216,101 @@ describe("helpers", () => {
 		expect(openingKey("说真的，这个观点很好")).toBe("说真的，");
 		expect(openingKey("😂 说真的，这个观点很好")).toBe("说真的，");
 		expect(openingKey("   ")).toBeNull();
+	});
+});
+
+describe("accounts echoing the same words in one thread", () => {
+	const thread = "thread-42";
+	const line = "看我主页有惊喜，绝对真实可靠";
+
+	/** History with one reply from each handle, all under the same thread. */
+	function echoing(handles: string[], parent = thread) {
+		const history: Record<string, ReplyRecord[]> = {};
+		handles.forEach((handle, index) => {
+			history[handle] = [reply(T0 + index * 30_000, parent, line)];
+		});
+		return history;
+	}
+
+	it("counts the other accounts, not itself", () => {
+		const history = echoing(["alpha", "beta", "gamma"]);
+		expect(threadReuseOthers(history, "alpha", thread, line)).toBe(2);
+	});
+
+	it("ignores the same wording posted in a different thread", () => {
+		const history = {
+			alpha: [reply(T0, thread, line)],
+			beta: [reply(T0, "another-thread", line)],
+			gamma: [reply(T0, "another-thread", line)],
+		};
+		expect(threadReuseOthers(history, "alpha", thread, line)).toBe(0);
+	});
+
+	it("stays out of the home timeline, where every post shares one marker", () => {
+		const history = echoing(["alpha", "beta", "gamma"], TIMELINE_PARENT);
+		expect(threadReuseOthers(history, "alpha", TIMELINE_PARENT, line)).toBe(0);
+	});
+
+	it("needs real phrase overlap, not a shared greeting", () => {
+		const history = {
+			alpha: [reply(T0, thread, "先说一下，这个我完全同意")],
+			beta: [reply(T0, thread, "先说一下，我觉得不对")],
+			gamma: [reply(T0, thread, "先说一下，再看看")],
+		};
+		// "先说一下" is 4 characters: too short to be the phrase this signal uses.
+		expect(
+			threadReuseOthers(history, "alpha", thread, "先说一下，这个我完全同意"),
+		).toBe(0);
+	});
+
+	it("does not hide anything on the echo alone", () => {
+		// Three accounts echoing a line is suspicious, not proof: a meme reply
+		// spreads the same way. It has to pair with speed or volume.
+		const verdict = evaluateBehavior([reply(T0, thread, line)], {
+			threadReuseOthers: 2,
+		});
+		expect(verdict?.signals.map((s) => s.id)).toContain("threadReuse");
+		expect(verdict?.threadReuseAccounts).toBe(3);
+		expect(shouldFilterBehavior(verdict)).toBe(false);
+		expect(verdict?.score ?? 1).toBeLessThan(BEHAVIOR_THRESHOLD);
+	});
+
+	it("weighs a wider echo more heavily, and only a wide one hides on its own", () => {
+		// Three accounts can be a meme; six accounts typing the same characters
+		// under one post cannot. The weight grows until it clears the threshold.
+		expect(threadReuseWeight(2)).toBeCloseTo(0.45);
+		expect(threadReuseWeight(4)).toBeCloseTo(0.65);
+		expect(threadReuseWeight(5)).toBeGreaterThanOrEqual(BEHAVIOR_THRESHOLD);
+		expect(threadReuseWeight(40)).toBeLessThanOrEqual(0.75);
+
+		const alone = evaluateBehavior([reply(T0, thread, line)], {
+			threadReuseOthers: 2,
+		});
+		const wide = evaluateBehavior([reply(T0, thread, line)], {
+			threadReuseOthers: 5,
+		});
+		expect(shouldFilterBehavior(alone)).toBe(false);
+		expect(shouldFilterBehavior(wide)).toBe(true);
+	});
+
+	it("never lets the echo weight alone exceed the ceiling", () => {
+		// A hundred accounts still cannot push one signal past the designed
+		// maximum; the verdict stays explainable as a single 0.75 signal.
+		const verdict = evaluateBehavior([reply(T0, thread, line)], {
+			threadReuseOthers: 100,
+		});
+		expect(verdict?.score).toBeCloseTo(0.75);
+	});
+
+	it("hides the reply once the echoes are also fast", () => {
+		// Same account, four replies 8s apart in one thread, echoed by two others.
+		// Echo (0.45) plus impossible typing speed (0.25) clears the threshold.
+		const records = [0, 8_000, 16_000, 24_000].map((d) =>
+			reply(T0 + d, thread, line),
+		);
+		const verdict = evaluateBehavior(records, { threadReuseOthers: 2 });
+		const ids = verdict?.signals.map((s) => s.id) ?? [];
+		expect(ids).toEqual(expect.arrayContaining(["threadReuse", "cadence"]));
+		expect(shouldFilterBehavior(verdict)).toBe(true);
 	});
 });

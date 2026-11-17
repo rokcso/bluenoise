@@ -713,5 +713,8 @@
 	},
 	"makeover_enable_hint": {
 		"message": "One switch for everything below. Turning any of them on turns this on too."
+	},
+	"filter_reason_behavior_thread_reuse": {
+		"message": "Same wording from $1 accounts in this thread"
 	}
 }

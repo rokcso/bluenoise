@@ -5,7 +5,8 @@ export type BehaviorReasonSignal =
 	| "cadence"
 	| "regular"
 	| "opening"
-	| "phrase";
+	| "phrase"
+	| "thread_reuse";
 
 export type FilterReason =
 	| {
@@ -25,6 +26,8 @@ export type FilterReason =
 			windowSeconds: number;
 			/** Median gap in seconds, when the signal is about cadence. */
 			medianGapSeconds?: number;
+			/** Accounts sharing the wording, when the signal is about a thread echo. */
+			accounts?: number;
 	  }
 	| {
 			category: "preset";
@@ -60,6 +63,12 @@ export function formatFilterReason(
 		// 60s" lets the user disagree with the rule instead of trusting a black box.
 		const seconds = String(reason.windowSeconds);
 		const replies = String(reason.replies);
+		if (reason.signal === "thread_reuse") {
+			return translate(
+				"filter_reason_behavior_thread_reuse",
+				String(reason.accounts ?? 0),
+			);
+		}
 		if (reason.signal === "cadence" || reason.signal === "regular") {
 			return translate(
 				`filter_reason_behavior_${reason.signal}`,

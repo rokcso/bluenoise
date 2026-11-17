@@ -44,4 +44,18 @@ describe("filter reason", () => {
 			),
 		).toBe("filter_reason_external_account:BlueNoise");
 	});
+	it("reports a thread echo by how many accounts shared the words", () => {
+		expect(
+			formatFilterReason(
+				{
+					category: "behavior",
+					signal: "thread_reuse",
+					replies: 4,
+					windowSeconds: 600,
+					accounts: 3,
+				},
+				translate,
+			),
+		).toBe("filter_reason_behavior_thread_reuse:3");
+	});
 });
