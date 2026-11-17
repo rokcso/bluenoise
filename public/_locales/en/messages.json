@@ -675,52 +675,37 @@
 	"behavior_filter_hint": {
 		"message": "Flag accounts that reply to many different people at machine speed. Judged locally from post times already in the page: no model, no network, and the history is discarded after 24 hours."
 	},
-	"status": {
-		"message": "Status"
+	"master_switch": {
+		"message": "Master switch"
 	},
-	"status_hint": {
-		"message": "What is switched on right now, and what the local behavior source is remembering."
+	"rules": {
+		"message": "Rules"
 	},
-	"status_sources": {
-		"message": "Active sources"
+	"page_cleanup": {
+		"message": "Page cleanup"
 	},
-	"status_keyword_source": {
-		"message": "Keywords"
+	"external_sources": {
+		"message": "Community lists"
 	},
-	"status_keyword_detail": {
-		"message": "$1 rules"
+	"makeover_enable": {
+		"message": "Clean up X's interface"
 	},
-	"status_account_source": {
-		"message": "Accounts"
+	"filtering_hint": {
+		"message": "What gets filtered, and how a filtered post is shown."
 	},
-	"status_account_detail": {
-		"message": "$1 rules"
+	"rules_hint": {
+		"message": "The lists that decide what is noise: keywords, accounts, and the public lists you subscribe to."
 	},
-	"status_behavior_source": {
-		"message": "Reply farms"
+	"page_cleanup_hint": {
+		"message": "Hide the parts of X you never asked for. Each switch is independent."
 	},
-	"status_behavior_detail": {
-		"message": "$1 accounts remembered"
+	"diagnostics_hint": {
+		"message": "A structured log for reporting a wrong filter. Off by default."
 	},
-	"status_on": {
-		"message": "on"
+	"appearance_hint": {
+		"message": "Theme, language, and how the toolbar icon behaves."
 	},
-	"status_off": {
-		"message": "off"
-	},
-	"status_partial": {
-		"message": "needs a key"
-	},
-	"status_behavior_history": {
-		"message": "Reply-farm history"
-	},
-	"status_behavior_history_hint": {
-		"message": "$1 accounts remembered locally, discarded after 24 hours."
-	},
-	"status_clear_behavior": {
-		"message": "Forget everything remembered"
-	},
-	"status_clear": {
-		"message": "Clear"
+	"theme_language": {
+		"message": "Theme & language"
 	}
 }

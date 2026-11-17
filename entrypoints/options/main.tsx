@@ -2,99 +2,44 @@ import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { SettingsApp, type SettingsSection } from "../popup/App";
 import { useConfig } from "../popup/useConfig";
+import { NAV_SECTIONS, sectionFromSearch } from "./sections";
 import "../popup/style.css";
 import "./style.css";
 import { setLanguage, t } from "@/lib/i18n";
 import {
-	DatabaseIcon,
 	DiagnosticsIcon,
 	FilterFillIcon,
 	FilterIcon,
-	InformationFillIcon,
-	InformationIcon,
 	ListFilterFillIcon,
 	ListFilterIcon,
 	MenuIcon,
 	SettingsFillIcon,
 	SettingsIcon,
-	SlidersIcon,
-	UsersFillIcon,
-	UsersIcon,
 	XFillIcon,
 	XIcon,
 } from "@/src/ui/icons";
 
-const navigation: {
-	id: SettingsSection;
-	label: string;
-	lineIcon: React.ElementType;
-	fillIcon: React.ElementType;
-}[] = [
-	{
-		id: "general",
-		label: "general",
-		lineIcon: SettingsIcon,
-		fillIcon: SettingsFillIcon,
-	},
-	{
-		id: "keyword-rules",
-		label: "keywords",
-		lineIcon: ListFilterIcon,
-		fillIcon: ListFilterFillIcon,
-	},
-	{
-		id: "account-rules",
-		label: "accounts",
-		lineIcon: UsersIcon,
-		fillIcon: UsersFillIcon,
-	},
-	{
-		id: "backup",
-		label: "rule_backup",
-		lineIcon: DatabaseIcon,
-		fillIcon: DatabaseIcon,
-	},
-	{
-		id: "filtering",
-		label: "filtering",
-		lineIcon: FilterIcon,
-		fillIcon: FilterFillIcon,
-	},
-	{
-		id: "status",
-		label: "status",
-		lineIcon: DiagnosticsIcon,
-		fillIcon: DiagnosticsIcon,
-	},
-	{
-		id: "advanced",
-		label: "advanced",
-		lineIcon: SlidersIcon,
-		fillIcon: SlidersIcon,
-	},
-	{
-		id: "makeover",
-		label: "makeover",
-		lineIcon: XFillIcon,
-		fillIcon: XFillIcon,
-	},
-	{
-		id: "about",
-		label: "about",
-		lineIcon: InformationIcon,
-		fillIcon: InformationFillIcon,
-	},
-];
+/** Every nav icon in one place, so `NAV_SECTIONS` stays the only list. */
+const NAV_ICONS: Record<
+	SettingsSection,
+	{ lineIcon: React.ElementType; fillIcon: React.ElementType }
+> = {
+	filtering: { lineIcon: FilterIcon, fillIcon: FilterFillIcon },
+	rules: { lineIcon: ListFilterIcon, fillIcon: ListFilterFillIcon },
+	"page-cleanup": { lineIcon: XFillIcon, fillIcon: XFillIcon },
+	diagnostics: { lineIcon: DiagnosticsIcon, fillIcon: DiagnosticsIcon },
+	appearance: { lineIcon: SettingsIcon, fillIcon: SettingsFillIcon },
+};
 
-function sectionFromUrl(): SettingsSection {
-	const section = new URLSearchParams(window.location.search).get("section");
-	return navigation.some((item) => item.id === section)
-		? (section as SettingsSection)
-		: "general";
-}
+const navigation = NAV_SECTIONS.map((item) => ({
+	...item,
+	...NAV_ICONS[item.id],
+}));
 
 function OptionsPage() {
-	const [section, setSection] = useState<SettingsSection>(sectionFromUrl);
+	const [section, setSection] = useState<SettingsSection>(() =>
+		sectionFromSearch(window.location.search),
+	);
 	const [menuOpen, setMenuOpen] = useState(false);
 	const { config } = useConfig();
 
@@ -106,7 +51,8 @@ function OptionsPage() {
 	}, [config?.language]);
 
 	useEffect(() => {
-		const onPopState = () => setSection(sectionFromUrl());
+		const onPopState = () =>
+			setSection(sectionFromSearch(window.location.search));
 		window.addEventListener("popstate", onPopState);
 		return () => window.removeEventListener("popstate", onPopState);
 	}, []);

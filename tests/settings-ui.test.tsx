@@ -124,7 +124,7 @@ describe("debug log panel", () => {
 
 	it("stays unmounted while debug logging is off", () => {
 		installChromeMock({ sync: { [SETTINGS_KEY]: DEFAULTS } });
-		render(<SettingsApp activeSection="advanced" />);
+		render(<SettingsApp activeSection="diagnostics" />);
 
 		expect(document.querySelector(".debug-log-viewport")).toBeNull();
 	});
@@ -134,7 +134,7 @@ describe("debug log panel", () => {
 			sync: { [SETTINGS_KEY]: { ...DEFAULTS, debugLogging: true } },
 			local: { "debug-log": [] },
 		});
-		render(<SettingsApp activeSection="advanced" />);
+		render(<SettingsApp activeSection="diagnostics" />);
 
 		await waitFor(() =>
 			expect(document.querySelector(".debug-log-viewport")).not.toBeNull(),
@@ -146,7 +146,7 @@ describe("debug log panel", () => {
 			sync: { [SETTINGS_KEY]: { ...DEFAULTS, debugLogging: true } },
 			local: { [DEBUG_LOG_KEY]: [] },
 		});
-		render(<SettingsApp activeSection="advanced" />);
+		render(<SettingsApp activeSection="diagnostics" />);
 
 		const clear = (await screen.findByRole("button", {
 			name: copy("debug_log_clear"),
@@ -170,7 +170,7 @@ describe("debug log panel", () => {
 			sync: { [SETTINGS_KEY]: { ...DEFAULTS, debugLogging: true } },
 			local: { [DEBUG_LOG_KEY]: [entry] },
 		});
-		render(<SettingsApp activeSection="advanced" />);
+		render(<SettingsApp activeSection="diagnostics" />);
 
 		const clear = (await screen.findByRole("button", {
 			name: copy("debug_log_clear"),
@@ -183,6 +183,74 @@ describe("debug log panel", () => {
 			expect(chrome.messages).toContainEqual(
 				expect.objectContaining({ type: "BLUENOISE_DEBUG_CLEAR" }),
 			),
+		);
+	});
+});
+
+describe("reorganized settings pages", () => {
+	beforeEach(() => {
+		document.body.innerHTML = "";
+	});
+
+	it("puts the master switch on the filtering page, where a user looks for it", async () => {
+		const chrome = installChromeMock({
+			sync: { [SETTINGS_KEY]: { ...DEFAULTS, enabled: true } },
+		});
+		render(<SettingsApp activeSection="filtering" />);
+
+		const toggle = await screen.findByRole("switch", {
+			name: copy("enabled_on"),
+		});
+		fireEvent.click(toggle);
+
+		await waitFor(() =>
+			expect(
+				chrome.writes.sync.flatMap((write) => Object.entries(write)),
+			).toContainEqual([
+				SETTINGS_KEY,
+				expect.objectContaining({ enabled: false }),
+			]),
+		);
+	});
+
+	it("keeps keyword and account rules on one page", async () => {
+		installChromeMock({ sync: { [SETTINGS_KEY]: DEFAULTS } });
+		render(<SettingsApp activeSection="rules" />);
+
+		// Four lists that used to live on three pages, plus the transfer tools.
+		for (const label of [
+			copy("my_keywords"),
+			copy("whitelist_title"),
+			copy("account_blacklist_title"),
+			copy("account_whitelist_title"),
+			copy("rule_backup"),
+		]) {
+			expect(await screen.findByText(label)).toBeTruthy();
+		}
+	});
+
+	it("gives page cleanup its own master switch instead of hiding it in the popup", async () => {
+		const chrome = installChromeMock({
+			sync: {
+				[SETTINGS_KEY]: { ...DEFAULTS, pageCleanupEnabled: true },
+			},
+		});
+		render(<SettingsApp activeSection="page-cleanup" />);
+
+		const master = await screen.findByRole("switch", {
+			name: copy("makeover_enable"),
+		});
+		expect(master.getAttribute("aria-checked")).toBe("true");
+
+		fireEvent.click(master);
+
+		await waitFor(() =>
+			expect(
+				chrome.writes.sync.flatMap((write) => Object.entries(write)),
+			).toContainEqual([
+				SETTINGS_KEY,
+				expect.objectContaining({ pageCleanupEnabled: false }),
+			]),
 		);
 	});
 });

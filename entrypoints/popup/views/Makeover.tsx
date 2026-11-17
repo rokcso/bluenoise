@@ -65,12 +65,22 @@ export function MakeoverPage({
 	return (
 		<>
 			<PageHeading
-				title={
-					<>
-						<XPlatformIcon /> {t("makeover")}
-					</>
-				}
+				title={t("page_cleanup")}
+				description={t("page_cleanup_hint")}
 			/>
+			<SettingsGroup
+				label={t("master_switch")}
+				icon={XPlatformIcon}
+				labelClassName="font-normal"
+			>
+				<SettingsPanel>
+					<XToggle
+						label={t("makeover_enable")}
+						checked={config.pageCleanupEnabled}
+						onChange={(v) => update({ pageCleanupEnabled: v })}
+					/>
+				</SettingsPanel>
+			</SettingsGroup>
 			<SettingsGroup
 				label={t("makeover_layout")}
 				icon={LayoutIcon}

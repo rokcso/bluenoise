@@ -675,52 +675,37 @@
 	"behavior_filter_hint": {
 		"message": "标记以机器速度回复大量不同账号的号。用页面里已有的发帖时间在本地判断：不调模型、不联网，记录 24 小时后自动丢弃。"
 	},
-	"status": {
-		"message": "状态"
+	"master_switch": {
+		"message": "总开关"
 	},
-	"status_hint": {
-		"message": "现在哪些来源在生效，以及本地回复农场记录了多少。"
+	"rules": {
+		"message": "规则"
 	},
-	"status_sources": {
-		"message": "生效来源"
+	"page_cleanup": {
+		"message": "界面清理"
 	},
-	"status_keyword_source": {
-		"message": "关键词"
+	"external_sources": {
+		"message": "社区列表"
 	},
-	"status_keyword_detail": {
-		"message": "$1 条规则"
+	"makeover_enable": {
+		"message": "清理 X 界面"
 	},
-	"status_account_source": {
-		"message": "账号"
+	"filtering_hint": {
+		"message": "过滤什么，以及被过滤的帖子怎么显示。"
 	},
-	"status_account_detail": {
-		"message": "$1 条规则"
+	"rules_hint": {
+		"message": "决定什么是噪音的名单：关键词、账号，以及你订阅的公开列表。"
 	},
-	"status_behavior_source": {
-		"message": "机器人农场"
+	"page_cleanup_hint": {
+		"message": "隐藏 X 上你不需要的部分，每个开关独立生效。"
 	},
-	"status_behavior_detail": {
-		"message": "已记录 $1 个账号"
+	"diagnostics_hint": {
+		"message": "用于反馈误杀的结构化日志，默认关闭。"
 	},
-	"status_on": {
-		"message": "生效"
+	"appearance_hint": {
+		"message": "主题、语言，以及工具栏图标的行为。"
 	},
-	"status_off": {
-		"message": "关闭"
-	},
-	"status_partial": {
-		"message": "缺 Key"
-	},
-	"status_behavior_history": {
-		"message": "机器人农场记录"
-	},
-	"status_behavior_history_hint": {
-		"message": "本地记录了 $1 个账号，24 小时后自动丢弃。"
-	},
-	"status_clear_behavior": {
-		"message": "清空全部记录"
-	},
-	"status_clear": {
-		"message": "清空"
+	"theme_language": {
+		"message": "主题与语言"
 	}
 }

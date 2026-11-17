@@ -82,7 +82,6 @@ import {
 import { useConfig } from "./useConfig";
 import { useTheme } from "./useTheme";
 import { MakeoverPage } from "./views/Makeover";
-import { StatusPage } from "./views/Status";
 
 export default function App() {
 	const { config, update } = useConfig();
@@ -111,7 +110,7 @@ export default function App() {
 					aria-label={t("open_settings")}
 					onClick={() =>
 						window.open(
-							chrome.runtime.getURL("options.html?section=general"),
+							chrome.runtime.getURL("options.html?section=appearance"),
 							"_blank",
 							"noopener",
 						)
@@ -143,19 +142,15 @@ export default function App() {
 }
 
 export type SettingsSection =
-	| "general"
-	| "keyword-rules"
-	| "account-rules"
-	| "backup"
 	| "filtering"
-	| "status"
-	| "advanced"
-	| "makeover"
-	| "about";
+	| "rules"
+	| "page-cleanup"
+	| "diagnostics"
+	| "appearance";
 
 /** Full configuration screen rendered from the extension's Options page. */
 export function SettingsApp({
-	activeSection = "keyword-rules",
+	activeSection = "filtering",
 }: {
 	activeSection?: SettingsSection;
 }) {
@@ -178,33 +173,196 @@ export function SettingsApp({
 	return (
 		<main className="bluenoise-options min-h-screen bg-x-bg text-x-fg">
 			<div className="options-workspace" key={activeSection}>
-				{activeSection === "general" && (
+				{activeSection === "filtering" && (
 					<>
-						<PageHeading title={t("general")} />
-						<SettingsGroup
-							label={t("appearance")}
-							icon={AppearanceIcon}
-							labelClassName="font-normal"
-						>
-							<SettingsPanel>
-								<GeneralSettings config={config} update={update} />
-							</SettingsPanel>
-						</SettingsGroup>
-						<SettingsGroup
-							label={t("extension")}
-							icon={ToolbarIcon}
-							labelClassName="font-normal"
-						>
-							<SettingsPanel>
-								<ExtensionSettings config={config} update={update} />
-							</SettingsPanel>
-						</SettingsGroup>
+						<PageHeading
+							title={t("filtering")}
+							description={t("filtering_hint")}
+						/>
+						<div className="options-panel-stack">
+							<SettingsGroup
+								label={t("master_switch")}
+								icon={SlidersIcon}
+								labelClassName="font-normal"
+							>
+								<SettingsPanel>
+									<SettingsRow
+										label={t("filter_status_label")}
+										control={<MasterSwitch config={config} update={update} />}
+									/>
+								</SettingsPanel>
+							</SettingsGroup>
+							<SettingsGroup
+								label={t("content_filters")}
+								icon={SearchIcon}
+								labelClassName="font-normal"
+							>
+								<SettingsPanel>
+									<XToggle
+										label={t("filter_media_ads")}
+										hint={t("filter_media_ads_hint")}
+										checked={config.filterMediaAds}
+										onChange={(v) => update({ filterMediaAds: v })}
+									/>
+									<SettingsDivider />
+									<XToggle
+										label={t("filter_card_ads")}
+										hint={t("filter_card_ads_hint")}
+										checked={config.filterCardAds}
+										onChange={(v) => update({ filterCardAds: v })}
+									/>
+									<SettingsDivider />
+									<XToggle
+										label={t("filter_parody_accounts")}
+										hint={t("filter_parody_accounts_hint")}
+										checked={config.filterParodyAccounts}
+										onChange={(v) => update({ filterParodyAccounts: v })}
+									/>
+									<SettingsDivider />
+									<XToggle
+										label={t("filter_fan_accounts")}
+										hint={t("filter_fan_accounts_hint")}
+										checked={config.filterFanAccounts}
+										onChange={(v) => update({ filterFanAccounts: v })}
+									/>
+									<SettingsDivider />
+									<XToggle
+										label={t("filter_commentary_accounts")}
+										hint={t("filter_commentary_accounts_hint")}
+										checked={config.filterCommentaryAccounts}
+										onChange={(v) => update({ filterCommentaryAccounts: v })}
+									/>
+									<SettingsDivider />
+									<XToggle
+										label={t("filter_automated_accounts")}
+										hint={t("filter_automated_accounts_hint")}
+										checked={config.filterAutomatedAccounts}
+										onChange={(v) => update({ filterAutomatedAccounts: v })}
+									/>
+									<SettingsDivider />
+									<XToggle
+										label={t("behavior_filter")}
+										hint={t("behavior_filter_hint")}
+										checked={config.behaviorFilterEnabled}
+										onChange={(v) => update({ behaviorFilterEnabled: v })}
+									/>
+								</SettingsPanel>
+							</SettingsGroup>
+							<SettingsGroup
+								label={t("matching")}
+								icon={SearchIcon}
+								labelClassName="font-normal"
+							>
+								<SettingsPanel>
+									<XToggle
+										label={t("match_names")}
+										hint={t("match_names_hint")}
+										checked={config.matchNames}
+										onChange={(v) => update({ matchNames: v })}
+									/>
+									<SettingsDivider />
+									<XToggle
+										label={t("ignore_spaces")}
+										hint={t("ignore_spaces_hint")}
+										checked={config.ignoreSpaces}
+										onChange={(v) => update({ ignoreSpaces: v })}
+									/>
+									<SettingsDivider />
+									<XToggle
+										label={t("case_sensitive")}
+										hint={t("case_sensitive_hint")}
+										checked={config.caseSensitive}
+										onChange={(v) => update({ caseSensitive: v })}
+									/>
+								</SettingsPanel>
+							</SettingsGroup>
+							<SettingsGroup
+								label={t("treatment")}
+								icon={SlidersIcon}
+								labelClassName="font-normal"
+							>
+								<SettingsPanel>
+									<EffectSettings
+										config={config}
+										update={update}
+										description={t("filter_effect_hint")}
+									/>
+									{/* Dim opacity is meaningless outside Dim mode. It stays mounted so
+										    the slider keeps its state, and collapses through CSS so the
+										    height animates instead of jumping when the mode changes. */}
+									<div
+										className="settings-reveal"
+										data-open={config.mode === "dim"}
+										inert={config.mode !== "dim"}
+									>
+										<div className="settings-reveal-inner">
+											<SettingsDivider />
+											<SettingsRow
+												label={t("dim_opacity")}
+												description={t("dim_opacity_hint")}
+												control={
+													<div className="flex shrink-0 items-center gap-2">
+														<input
+															type="range"
+															min={MIN_DIM_OPACITY}
+															max={MAX_DIM_OPACITY}
+															step={0.05}
+															value={config.dimOpacity}
+															onChange={(event) =>
+																update({
+																	dimOpacity: Number(event.target.value),
+																})
+															}
+															aria-label={t("dim_opacity")}
+															aria-valuetext={`${Math.round(config.dimOpacity * 100)}%`}
+															className="h-1.5 w-36 cursor-pointer accent-x-accent"
+														/>
+														<span className="w-9 text-right text-xs tabular-nums text-x-muted">
+															{Math.round(config.dimOpacity * 100)}%
+														</span>
+													</div>
+												}
+											/>
+											<DimPreview opacity={config.dimOpacity} />
+										</div>
+									</div>
+									<SettingsDivider />
+									<XToggle
+										label={t("reveal_on_hover")}
+										hint={t("reveal_on_hover_hint")}
+										checked={config.revealOnHover}
+										onChange={(v) => update({ revealOnHover: v })}
+									/>
+								</SettingsPanel>
+							</SettingsGroup>
+							<SettingsGroup
+								label={t("filter_display")}
+								icon={SlidersIcon}
+								labelClassName="font-normal"
+							>
+								<SettingsPanel>
+									<XToggle
+										label={t("show_actual_reply_count")}
+										hint={t("show_actual_reply_count_hint")}
+										checked={config.showActualReplyCount}
+										onChange={(v) => update({ showActualReplyCount: v })}
+									/>
+									<SettingsDivider />
+									<XToggle
+										label={t("show_filter_reason")}
+										hint={t("show_filter_reason_hint")}
+										checked={config.showFilterReason}
+										onChange={(v) => update({ showFilterReason: v })}
+									/>
+								</SettingsPanel>
+							</SettingsGroup>
+						</div>
 					</>
 				)}
 
-				{activeSection === "keyword-rules" && (
+				{activeSection === "rules" && (
 					<>
-						<PageHeading title={t("keywords")} />
+						<PageHeading title={t("rules")} description={t("rules_hint")} />
 						<div className="options-panel-stack">
 							<SettingsGroup
 								label={t("my_keywords")}
@@ -235,240 +393,74 @@ export function SettingsApp({
 								</div>
 							</SettingsGroup>
 							<SettingsGroup
-								label={t("external_keywords")}
+								label={t("account_blacklist_title")}
+								icon={UserSlashIcon}
+								labelClassName="font-normal"
+							>
+								<AccountListSettings
+									section="localBlacklist"
+									config={config}
+									update={update}
+								/>
+							</SettingsGroup>
+							<SettingsGroup
+								label={t("account_whitelist_title")}
+								icon={ShieldCheckIcon}
+								labelClassName="font-normal"
+							>
+								<AccountListSettings
+									section="localWhitelist"
+									config={config}
+									update={update}
+								/>
+							</SettingsGroup>
+							<SettingsGroup
+								label={t("external_sources")}
 								icon={DatabaseIcon}
 								labelClassName="font-normal"
 							>
 								<SettingsPanel>
 									<SourceToggles config={config} update={update} />
+									<SettingsDivider />
+									<AccountListSettings
+										section="source"
+										config={config}
+										update={update}
+									/>
 								</SettingsPanel>
+							</SettingsGroup>
+							<SettingsGroup
+								label={t("rule_backup")}
+								icon={DatabaseIcon}
+								labelClassName="font-normal"
+							>
+								<UserRulesTransfer config={config} update={update} />
 							</SettingsGroup>
 						</div>
 					</>
 				)}
 
-				{activeSection === "account-rules" && (
-					<>
-						<PageHeading title={t("accounts")} />
-						<SettingsGroup
-							label={t("account_blacklist_title")}
-							icon={UserSlashIcon}
-							labelClassName="font-normal"
-						>
-							<AccountListSettings
-								section="localBlacklist"
-								config={config}
-								update={update}
-							/>
-						</SettingsGroup>
-						<SettingsGroup
-							label={t("account_whitelist_title")}
-							icon={ShieldCheckIcon}
-							labelClassName="font-normal"
-						>
-							<AccountListSettings
-								section="localWhitelist"
-								config={config}
-								update={update}
-							/>
-						</SettingsGroup>
-						<SettingsGroup
-							label={t("external_account_sources")}
-							icon={DatabaseIcon}
-							labelClassName="font-normal"
-						>
-							<SettingsPanel>
-								<AccountListSettings
-									section="source"
-									config={config}
-									update={update}
-								/>
-							</SettingsPanel>
-						</SettingsGroup>
-					</>
-				)}
-
-				{activeSection === "backup" && (
-					<>
-						<PageHeading title={t("rule_backup_title")} />
-						<SettingsGroup
-							label={t("rule_backup")}
-							icon={DatabaseIcon}
-							labelClassName="font-normal"
-						>
-							<UserRulesTransfer config={config} update={update} />
-						</SettingsGroup>
-					</>
-				)}
-
-				{activeSection === "makeover" && (
+				{activeSection === "page-cleanup" && (
 					<MakeoverPage config={config} update={update} />
 				)}
 
-				{activeSection === "filtering" && (
+				{activeSection === "diagnostics" && (
 					<>
-						<PageHeading title={t("filtering")} />
+						<PageHeading
+							title={t("diagnostics")}
+							description={t("diagnostics_hint")}
+						/>
 						<SettingsGroup
-							label={t("content_filters")}
-							icon={SlidersIcon}
-							labelClassName="font-normal"
-						>
-							<SettingsPanel>
-								<XToggle
-									label={t("filter_media_ads")}
-									hint={t("filter_media_ads_hint")}
-									checked={config.filterMediaAds}
-									onChange={(v) => update({ filterMediaAds: v })}
-								/>
-								<SettingsDivider />
-								<XToggle
-									label={t("filter_card_ads")}
-									hint={t("filter_card_ads_hint")}
-									checked={config.filterCardAds}
-									onChange={(v) => update({ filterCardAds: v })}
-								/>
-								<SettingsDivider />
-								<XToggle
-									label={t("filter_parody_accounts")}
-									hint={t("filter_parody_accounts_hint")}
-									checked={config.filterParodyAccounts}
-									onChange={(v) => update({ filterParodyAccounts: v })}
-								/>
-								<SettingsDivider />
-								<XToggle
-									label={t("filter_fan_accounts")}
-									hint={t("filter_fan_accounts_hint")}
-									checked={config.filterFanAccounts}
-									onChange={(v) => update({ filterFanAccounts: v })}
-								/>
-								<SettingsDivider />
-								<XToggle
-									label={t("filter_commentary_accounts")}
-									hint={t("filter_commentary_accounts_hint")}
-									checked={config.filterCommentaryAccounts}
-									onChange={(v) => update({ filterCommentaryAccounts: v })}
-								/>
-								<SettingsDivider />
-								<XToggle
-									label={t("filter_automated_accounts")}
-									hint={t("filter_automated_accounts_hint")}
-									checked={config.filterAutomatedAccounts}
-									onChange={(v) => update({ filterAutomatedAccounts: v })}
-								/>
-								<SettingsDivider />
-								<XToggle
-									label={t("behavior_filter")}
-									hint={t("behavior_filter_hint")}
-									checked={config.behaviorFilterEnabled}
-									onChange={(v) => update({ behaviorFilterEnabled: v })}
-								/>
-							</SettingsPanel>
-						</SettingsGroup>
-						<SettingsGroup
-							label={t("treatment")}
-							icon={SlidersIcon}
-							labelClassName="font-normal"
-						>
-							<SettingsPanel>
-								<EffectSettings
-									config={config}
-									update={update}
-									description={t("filter_effect_hint")}
-								/>
-								{/* Dim opacity is meaningless outside Dim mode. It stays mounted so
-								    the slider keeps its state, and collapses through CSS so the
-								    height animates instead of jumping when the mode changes. */}
-								<div
-									className="settings-reveal"
-									data-open={config.mode === "dim"}
-									inert={config.mode !== "dim"}
-								>
-									<div className="settings-reveal-inner">
-										<SettingsDivider />
-										<SettingsRow
-											label={t("dim_opacity")}
-											description={t("dim_opacity_hint")}
-											control={
-												<div className="flex shrink-0 items-center gap-2">
-													<input
-														type="range"
-														min={MIN_DIM_OPACITY}
-														max={MAX_DIM_OPACITY}
-														step={0.05}
-														value={config.dimOpacity}
-														onChange={(event) =>
-															update({
-																dimOpacity: Number(event.target.value),
-															})
-														}
-														aria-label={t("dim_opacity")}
-														aria-valuetext={`${Math.round(config.dimOpacity * 100)}%`}
-														className="h-1.5 w-36 cursor-pointer accent-x-accent"
-													/>
-													<span className="w-9 text-right text-xs tabular-nums text-x-muted">
-														{Math.round(config.dimOpacity * 100)}%
-													</span>
-												</div>
-											}
-										/>
-										<DimPreview opacity={config.dimOpacity} />
-									</div>
-								</div>
-							</SettingsPanel>
-						</SettingsGroup>
-						<SettingsGroup
-							label={t("filter_display")}
-							icon={SlidersIcon}
-							labelClassName="font-normal"
-						>
-							<SettingsPanel>
-								<XToggle
-									label={t("show_actual_reply_count")}
-									hint={t("show_actual_reply_count_hint")}
-									checked={config.showActualReplyCount}
-									onChange={(v) => update({ showActualReplyCount: v })}
-								/>
-								<SettingsDivider />
-								<XToggle
-									label={t("show_filter_reason")}
-									hint={t("show_filter_reason_hint")}
-									checked={config.showFilterReason}
-									onChange={(v) => update({ showFilterReason: v })}
-								/>
-								<SettingsDivider />
-								<XToggle
-									label={t("reveal_on_hover")}
-									hint={t("reveal_on_hover_hint")}
-									checked={config.revealOnHover}
-									onChange={(v) => update({ revealOnHover: v })}
-								/>
-							</SettingsPanel>
-						</SettingsGroup>
-					</>
-				)}
-
-				{activeSection === "advanced" && (
-					<>
-						<PageHeading title={t("advanced")} />
-						<SettingsGroup
-							label={t("matching")}
-							icon={SearchIcon}
-							labelClassName="font-normal"
-						>
-							<SettingsPanel>
-								<Advanced section="matching" config={config} update={update} />
-							</SettingsPanel>
-						</SettingsGroup>
-						<SettingsGroup
-							label={t("diagnostics")}
+							label={t("debug_log_title")}
 							icon={DiagnosticsIcon}
 							labelClassName="font-normal"
 						>
 							<SettingsPanel>
-								<Advanced
-									section="diagnostics"
-									config={config}
-									update={update}
+								<XToggle
+									label={t("debug_logging")}
+									hint={t("debug_logging_hint")}
+									checked={config.debugLogging}
+									onChange={(v) => update({ debugLogging: v })}
 								/>
 							</SettingsPanel>
 							<AnimatedDebugLogPanel visible={config.debugLogging} />
@@ -476,29 +468,59 @@ export function SettingsApp({
 					</>
 				)}
 
-				{activeSection === "about" && <AboutPage />}
-
-				{activeSection === "status" && <StatusPage config={config} />}
+				{activeSection === "appearance" && (
+					<>
+						<PageHeading
+							title={t("appearance")}
+							description={t("appearance_hint")}
+						/>
+						<div className="options-panel-stack">
+							<SettingsGroup
+								label={t("theme_language")}
+								icon={AppearanceIcon}
+								labelClassName="font-normal"
+							>
+								<SettingsPanel>
+									<GeneralSettings config={config} update={update} />
+								</SettingsPanel>
+							</SettingsGroup>
+							<SettingsGroup
+								label={t("extension")}
+								icon={ToolbarIcon}
+								labelClassName="font-normal"
+							>
+								<SettingsPanel>
+									<ExtensionSettings config={config} update={update} />
+								</SettingsPanel>
+							</SettingsGroup>
+							<SettingsGroup
+								label={t("about")}
+								icon={AppearanceIcon}
+								labelClassName="font-normal"
+							>
+								<AboutContent />
+							</SettingsGroup>
+						</div>
+					</>
+				)}
 			</div>
 		</main>
 	);
 }
 
-function AboutPage() {
+/** The About material, rendered at the tail of the appearance page. */
+function AboutContent() {
 	const version = chrome.runtime.getManifest().version;
 
 	return (
 		<>
-			<PageHeading
-				title={t("about")}
-				description={
-					<>
-						{t("about_intro_before_platform")}
-						<XPlatformIcon />
-						{t("about_intro_after_platform")}
-					</>
-				}
-			/>
+			<header className="options-page-heading">
+				<p>
+					{t("about_intro_before_platform")}
+					<XPlatformIcon />
+					{t("about_intro_after_platform")}
+				</p>
+			</header>
 			<section className="about-hero" aria-labelledby="about-idea-title">
 				<div className="about-brand" aria-hidden="true">
 					<img src="/icons/icon-128.png" alt="" />
