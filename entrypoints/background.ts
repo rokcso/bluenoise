@@ -1,6 +1,6 @@
 import { setLanguage, t } from "@/lib/i18n";
+import { clearLegacyAiStorage } from "@/src/background/legacy-storage";
 import {
-	type AppConfig,
 	type KeywordSourceSnapshot,
 	RULE_DATA_KEY,
 	type RuleData,
@@ -108,6 +108,13 @@ export default defineBackground(() => {
 
 	// Public keyword sources change slowly; refresh them twice per day.
 	chrome.runtime.onInstalled.addListener(async (details) => {
+		// Data the removed AI passes left behind: an API key in local storage and
+		// six dead fields in the synced settings. An update is the only event that
+		// can produce that state, so this is the only place it is swept.
+		void clearLegacyAiStorage({
+			local: chrome.storage.local,
+			sync: chrome.storage.sync,
+		});
 		chrome.alarms.create("keyword-sync", {
 			delayInMinutes: 1,
 			periodInMinutes: 720,

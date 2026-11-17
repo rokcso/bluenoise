@@ -88,6 +88,18 @@ export function installChromeMock(options: ChromeMockOptions = {}): ChromeMock {
 		emit(changes, area);
 	}
 
+	function remove(area: StorageArea, keys: string | string[]) {
+		const list = Array.isArray(keys) ? keys : [keys];
+		const changes: Record<string, { oldValue?: unknown; newValue?: unknown }> =
+			{};
+		for (const key of list) {
+			if (!(key in state[area])) continue;
+			changes[key] = { oldValue: state[area][key] };
+			delete state[area][key];
+		}
+		if (Object.keys(changes).length) emit(changes, area);
+	}
+
 	const chromeApi = {
 		storage: {
 			local: {
@@ -97,12 +109,20 @@ export function installChromeMock(options: ChromeMockOptions = {}): ChromeMock {
 					set("local", items);
 					return Promise.resolve();
 				},
+				remove: (keys: string | string[]) => {
+					remove("local", keys);
+					return Promise.resolve();
+				},
 			},
 			sync: {
 				get: (keys?: string | string[] | null) =>
 					Promise.resolve(get("sync", keys)),
 				set: (items: Record<string, unknown>) => {
 					set("sync", items);
+					return Promise.resolve();
+				},
+				remove: (keys: string | string[]) => {
+					remove("sync", keys);
 					return Promise.resolve();
 				},
 			},
