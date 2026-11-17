@@ -1,0 +1,227 @@
+/**
+ * Settings for the AI-flavour detector.
+ *
+ * Two halves, deliberately separated: the detector itself (on/off, what a
+ * verdict does, how strict) belongs with the other filters, while the model
+ * credential and endpoint live behind one dialog — they are configuration, not a
+ * filtering decision, and they are the only part that can cost money.
+ *
+ * The switch refuses to turn on without a usable endpoint and a key, because a
+ * switch that is on while nothing can be detected is the exact failure mode this
+ * feature has to avoid.
+ */
+
+import { useEffect, useState } from "react";
+import { t } from "@/lib/i18n";
+import {
+	AI_SECRETS_KEY,
+	type AiSecrets,
+	parseAiSecrets,
+} from "@/src/contracts/ai";
+import { isUsableEndpoint } from "@/src/domain/ai-prompt";
+import {
+	SettingsDivider,
+	SettingsGroup,
+	SettingsPanel,
+	SettingsRow,
+	XToggle,
+} from "../ui";
+
+export interface AiSettingsProps {
+	config: {
+		aiDetectEnabled: boolean;
+		aiDetectMode: "label" | "filter";
+		aiDetectSensitivity: "strict" | "standard" | "loose";
+		aiEndpoint: string;
+		aiModel: string;
+		aiSendParent: boolean;
+	};
+	update: (patch: Record<string, unknown>) => void;
+}
+
+/** Whether the stored configuration can actually reach a model. */
+export function aiReady(
+	endpoint: string,
+	model: string,
+	apiKey: string,
+): boolean {
+	return (
+		isUsableEndpoint(endpoint) &&
+		Boolean(model.trim()) &&
+		Boolean(apiKey.trim())
+	);
+}
+
+export function AiDetectSettings({ config, update }: AiSettingsProps) {
+	const [dialogOpen, setDialogOpen] = useState(false);
+	const [apiKey, setApiKey] = useState("");
+	const [saved, setSaved] = useState(false);
+
+	useEffect(() => {
+		void chrome.storage.local.get(AI_SECRETS_KEY).then((stored) => {
+			setApiKey(parseAiSecrets(stored[AI_SECRETS_KEY]).apiKey);
+		});
+	}, []);
+
+	const ready = aiReady(config.aiEndpoint, config.aiModel, apiKey);
+
+	async function saveKey(next: string) {
+		setApiKey(next);
+		setSaved(true);
+		await chrome.storage.local.set({
+			[AI_SECRETS_KEY]: { apiKey: next } satisfies AiSecrets,
+		});
+	}
+
+	const sensitivityOptions = [
+		{ value: "strict", label: t("ai_sensitivity_strict") },
+		{ value: "standard", label: t("ai_sensitivity_standard") },
+		{ value: "loose", label: t("ai_sensitivity_loose") },
+	] as const;
+
+	return (
+		<>
+			<SettingsGroup
+				label={t("ai_detect_group")}
+				description={t("ai_detect_group_hint")}
+				action={
+					<button
+						type="button"
+						onClick={() => setDialogOpen((open) => !open)}
+						className="cursor-pointer rounded-full border border-x-border px-3 py-1.5 text-xs text-x-fg transition-colors hover:bg-x-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-x-accent/40"
+					>
+						{t("ai_model_configure")}
+					</button>
+				}
+			>
+				<SettingsPanel>
+					<XToggle
+						label={t("ai_detect_enable")}
+						hint={t("ai_detect_enable_hint")}
+						checked={config.aiDetectEnabled}
+						onChange={(enabled: boolean) => {
+							// Refuse to switch on something that cannot work yet, and say why.
+							if (enabled && !ready) {
+								setDialogOpen(true);
+								return;
+							}
+							update({ aiDetectEnabled: enabled });
+						}}
+					/>
+					{config.aiDetectEnabled && (
+						<>
+							<SettingsDivider />
+							<SettingsRow
+								label={t("ai_detect_mode")}
+								description={t("ai_detect_mode_hint")}
+								control={
+									<select
+										value={config.aiDetectMode}
+										onChange={(event) =>
+											update({ aiDetectMode: event.target.value })
+										}
+										className="cursor-pointer rounded-lg border border-x-border bg-x-bg px-2.5 py-1.5 text-xs text-x-fg outline-none focus-visible:ring-2 focus-visible:ring-x-accent/40"
+									>
+										<option value="label">{t("ai_detect_mode_label")}</option>
+										<option value="filter">{t("ai_detect_mode_filter")}</option>
+									</select>
+								}
+							/>
+							<SettingsDivider />
+							<SettingsRow
+								label={t("ai_detect_sensitivity")}
+								description={t("ai_detect_sensitivity_hint")}
+								control={
+									<select
+										value={config.aiDetectSensitivity}
+										onChange={(event) =>
+											update({ aiDetectSensitivity: event.target.value })
+										}
+										className="cursor-pointer rounded-lg border border-x-border bg-x-bg px-2.5 py-1.5 text-xs text-x-fg outline-none focus-visible:ring-2 focus-visible:ring-x-accent/40"
+									>
+										{sensitivityOptions.map((option) => (
+											<option key={option.value} value={option.value}>
+												{option.label}
+											</option>
+										))}
+									</select>
+								}
+							/>
+						</>
+					)}
+				</SettingsPanel>
+
+				{dialogOpen && (
+					<SettingsPanel>
+						<SettingsRow
+							label={t("ai_endpoint")}
+							description={t("ai_endpoint_hint")}
+							control={
+								<input
+									type="url"
+									value={config.aiEndpoint}
+									placeholder="https://api.example.com/v1"
+									onChange={(event) =>
+										update({ aiEndpoint: event.target.value })
+									}
+									className="w-56 rounded-lg border border-x-border bg-x-bg px-2.5 py-1.5 text-xs text-x-fg outline-none focus-visible:ring-2 focus-visible:ring-x-accent/40"
+								/>
+							}
+						/>
+						<SettingsDivider />
+						<SettingsRow
+							label={t("ai_model_name")}
+							description={t("ai_model_name_hint")}
+							control={
+								<input
+									type="text"
+									value={config.aiModel}
+									placeholder="gpt-4o-mini"
+									onChange={(event) => update({ aiModel: event.target.value })}
+									className="w-56 rounded-lg border border-x-border bg-x-bg px-2.5 py-1.5 text-xs text-x-fg outline-none focus-visible:ring-2 focus-visible:ring-x-accent/40"
+								/>
+							}
+						/>
+						<SettingsDivider />
+						<SettingsRow
+							label={t("ai_api_key")}
+							description={
+								saved && ready ? t("ai_api_key_saved") : t("ai_api_key_hint")
+							}
+							control={
+								<input
+									type="password"
+									value={apiKey}
+									placeholder="sk-…"
+									onChange={(event) => {
+										setSaved(false);
+										setApiKey(event.target.value);
+									}}
+									onBlur={(event) => void saveKey(event.target.value.trim())}
+									className="w-56 rounded-lg border border-x-border bg-x-bg px-2.5 py-1.5 text-xs text-x-fg outline-none focus-visible:ring-2 focus-visible:ring-x-accent/40"
+								/>
+							}
+						/>
+						<SettingsDivider />
+						<XToggle
+							label={t("ai_send_parent")}
+							hint={t("ai_send_parent_hint")}
+							checked={config.aiSendParent}
+							onChange={(v: boolean) => update({ aiSendParent: v })}
+						/>
+						{!ready && (
+							<>
+								<SettingsDivider />
+								<SettingsRow
+									label={t("ai_not_ready")}
+									description={t("ai_not_ready_hint")}
+									control={<span aria-hidden="true" />}
+								/>
+							</>
+						)}
+					</SettingsPanel>
+				)}
+			</SettingsGroup>
+		</>
+	);
+}

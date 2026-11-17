@@ -368,3 +368,26 @@ aside[role="complementary"][aria-label*="Premium"],
 	/* biome-ignore lint/complexity/noImportantStyles: X uses inline and generated layout styles for sidebar labels. */
 	display: none !important;
 }
+
+/* AI note: a quiet line under a reply the detector flagged.
+ * It sits inside the row, not over it: a labelled reply keeps its place, its
+ * text and its interactions, which is what makes label mode safe to leave on. */
+.bluenoise-ai-label {
+	margin: 6px 0 2px 12px;
+	font:
+		500 11px / 1.5 ui-monospace,
+		SFMono-Regular,
+		Menlo,
+		monospace;
+	color: rgb(83 100 113);
+	user-select: none;
+	pointer-events: none;
+}
+.bluenoise-ai-label.is-filtered {
+	color: rgb(244 33 46 / 85%);
+}
+@media (prefers-color-scheme: dark) {
+	.bluenoise-ai-label {
+		color: rgb(150 165 180);
+	}
+}

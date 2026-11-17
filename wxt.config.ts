@@ -25,6 +25,11 @@ export default defineConfig({
 		permissions: ["storage", "unlimitedStorage", "alarms", "contextMenus"],
 		// External keyword lists come from GitHub raw; the community account
 		// blacklist/whitelist (Make X Great Again) is served from x.zuoluo.tv.
+		// The AI-flavour detector calls a model endpoint the user types in, so the
+		// grant is requested per origin at runtime from the settings page. A default
+		// install keeps only the two public-list hosts above, and no endpoint is
+		// contacted until the user configures one and switches the feature on.
+		optional_host_permissions: ["https://*/*"],
 		host_permissions: [
 			"https://raw.githubusercontent.com/*",
 			"https://x.zuoluo.tv/*",

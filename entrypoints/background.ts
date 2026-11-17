@@ -1,5 +1,7 @@
 import { setLanguage, t } from "@/lib/i18n";
+import { createAiJudgeHandler } from "@/src/background/ai-detect";
 import { clearLegacyAiStorage } from "@/src/background/legacy-storage";
+import type { AiJudgeRequest } from "@/src/contracts/ai";
 import {
 	type KeywordSourceSnapshot,
 	RULE_DATA_KEY,
@@ -246,6 +248,28 @@ export default defineBackground(() => {
 		}
 	});
 
+	/**
+	 * AI-flavour detection. The request is made here because the key never enters
+	 * the page world, and because the host permission belongs to this origin — the
+	 * content script asks for a verdict, it cannot reach the endpoint itself.
+	 */
+	const judgeWithAi = createAiJudgeHandler({
+		settings: async () => {
+			const { settings } = await readState();
+			return {
+				aiEndpoint: settings.aiEndpoint,
+				aiModel: settings.aiModel,
+				aiSendParent: settings.aiSendParent,
+			};
+		},
+		now: () => Date.now(),
+		fetch: (url, init) => fetch(url, init),
+		storage: {
+			get: (keys) => chrome.storage.local.get(keys),
+			set: (items) => chrome.storage.local.set(items),
+		},
+	});
+
 	// Badge count.
 	chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 		if (message?.type === "BLUENOISE_COUNT") {
@@ -276,6 +300,9 @@ export default defineBackground(() => {
 			// Opening the popup retries a failed first-install download without
 			// replacing a successfully stored snapshot.
 			void syncMissingSubscriptions();
+		} else if (message?.type === "BLUENOISE_AI_JUDGE") {
+			void judgeWithAi(message as AiJudgeRequest).then(sendResponse);
+			return true;
 		} else if (message?.type === "BLUENOISE_SYNC_ACCOUNT_LIST") {
 			const sourceId =
 				typeof message.sourceId === "string" ? message.sourceId : undefined;

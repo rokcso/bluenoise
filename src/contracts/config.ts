@@ -64,6 +64,28 @@ export interface AppConfig {
 	 * different threads. Purely local — no model, no network, no tokens.
 	 */
 	behaviorFilterEnabled: boolean;
+	/**
+	 * Experimental: label replies that read as machine-written.
+	 *
+	 * Off by default. With no model configured this is purely local (the lexical
+	 * tells); with one, the reply text and optionally the post it answers are
+	 * sent to the endpoint the user entered.
+	 */
+	aiDetectEnabled: boolean;
+	/**
+	 * What a verdict does: `label` only marks the reply, `filter` also hides it
+	 * through the ordinary presentation modes. Defaults to `label` so the user
+	 * can judge the detector before letting it act.
+	 */
+	aiDetectMode: "label" | "filter";
+	/** Score at or above which a reply counts as machine-written. */
+	aiDetectSensitivity: import("@/src/contracts/ai").AiSensitivity;
+	/** OpenAI-compatible base URL, e.g. `https://api.example.com/v1`. */
+	aiEndpoint: string;
+	/** Model name passed through to the endpoint. */
+	aiModel: string;
+	/** Send the post under discussion as context. Measurably better, more text. */
+	aiSendParent: boolean;
 	/** Filter promoted posts whose creative contains video or media. */
 	filterMediaAds: boolean;
 	/** Filter promoted posts containing an external website card. */

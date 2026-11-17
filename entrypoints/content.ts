@@ -1,5 +1,7 @@
 import "../src/content/content.css";
 import { setLanguage, t } from "@/lib/i18n";
+import { createAiLabeler } from "@/src/content/ai-label";
+import { createAiSource } from "@/src/content/ai-source";
 import type { FilteredLog } from "@/src/content/article-classifier";
 import { createBehaviorSource } from "@/src/content/behavior-source";
 import { createArticleEvaluator } from "@/src/content/evaluation";
@@ -37,6 +39,7 @@ import {
 	REGION_SEL,
 	readAuthorIdentity,
 	readTextContent,
+	readTweetText,
 	resetMainTweetCache,
 	rowOf,
 	statusIdFromPath,
@@ -45,6 +48,7 @@ import {
 	USER_NAME_SEL,
 } from "@/src/content/selectors";
 import { drainWithinBudget, type ScanTrigger } from "@/src/content/work-budget";
+import type { AiJudgeResponse } from "@/src/contracts/ai";
 import { BEHAVIOR_HISTORY_KEY } from "@/src/contracts/behavior";
 import type {
 	AppConfig,
@@ -58,7 +62,10 @@ import {
 	type DebugLogLevel,
 	serializeDebugError,
 } from "@/src/contracts/debug-log";
-import type { BehaviorVerdict } from "@/src/domain/account-behavior";
+import {
+	type BehaviorVerdict,
+	weightedLength,
+} from "@/src/domain/account-behavior";
 import {
 	type AccountListIndex,
 	type AccountListSnapshot,
@@ -363,6 +370,44 @@ const behaviorSource = createBehaviorSource({
 	log: (event, details) => debugLog(event, details),
 });
 
+const aiLabeler = createAiLabeler();
+
+/** Hit marker for a reply the detector judged machine-written. */
+const AI_HIT = "ai:machine";
+
+/** The reason a filter-mode verdict shows on the row. */
+function aiReason(score: number): FilterReason {
+	return { category: "ai", score };
+}
+
+/**
+ * The detector runs beside the rule engine, not inside it: a verdict either adds
+ * a note (label mode) or an ordinary filter hit (filter mode), so presentation
+ * modes, reasons, collapse and the badge count all keep working unchanged.
+ */
+const aiSource = createAiSource({
+	getConfig: () => ({
+		enabled: cfg.aiDetectEnabled,
+		mode: cfg.aiDetectMode,
+		sensitivity: cfg.aiDetectSensitivity,
+		hasModel: Boolean(cfg.aiEndpoint.trim() && cfg.aiModel.trim()),
+	}),
+	isDead: () => dead,
+	isActive: () => cfg.enabled && active,
+	send: (message) => sendToBackgroundAsync<AiJudgeResponse>(message),
+	log: (event, details, level) =>
+		debugLog(event, details, level as DebugLogLevel | undefined),
+	markLabel: (article, info) => {
+		aiLabeler.mark(article, info);
+		if (info.filtered) scheduleBadge();
+	},
+	applyFilter: (article, score, tells) => {
+		if (evaluator.applyAiHit(article, AI_HIT, aiReason(score))) scheduleBadge();
+		aiLabeler.mark(article, { score, tells, filtered: true });
+	},
+	weightedLength: (text) => weightedLength(text),
+});
+
 const evaluator = createArticleEvaluator({
 	getConfig: () => cfg,
 	getMatchers: () => matchers,
@@ -474,6 +519,11 @@ function flush(): void {
 				const evaluation = evaluator.evaluate(article);
 				if (evaluation.fresh) evaluatedCount++;
 				if (evaluation.log) logs.push(evaluation.log);
+				// The detector sees only replies the rule engine left alone: a reply
+				// already filtered needs no second opinion, and asking would spend a
+				// request to label something the user cannot see.
+				if (evaluation.outcome === "no-match")
+					aiSource.consider(article, readTweetText(article));
 				switch (evaluation.outcome) {
 					case "cache-hit":
 						cacheHitCount++;
@@ -1006,6 +1056,8 @@ function teardown(): void {
 	if (cleanupFrame) cancelAnimationFrame(cleanupFrame);
 	cleanupFrame = 0;
 	revealController.stop();
+	aiSource.clear();
+	aiLabeler.clearAll();
 	void behaviorSource.flush();
 	unhookHistory();
 	window.removeEventListener("popstate", onUrlChange);

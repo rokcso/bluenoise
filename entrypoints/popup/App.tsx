@@ -81,6 +81,7 @@ import {
 } from "./ui";
 import { useConfig } from "./useConfig";
 import { useTheme } from "./useTheme";
+import { AiDetectSettings } from "./views/AiDetect";
 import { MakeoverPage } from "./views/Makeover";
 
 export default function App() {
@@ -249,6 +250,7 @@ export function SettingsApp({
 									/>
 								</SettingsPanel>
 							</SettingsGroup>
+							<AiDetectSettings config={config} update={update} />
 							<SettingsGroup
 								label={t("matching")}
 								icon={SearchIcon}

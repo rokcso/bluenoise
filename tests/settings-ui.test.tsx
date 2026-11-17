@@ -306,3 +306,66 @@ describe("every setting explains itself", () => {
 		}
 	});
 });
+
+describe("ai flavour detection", () => {
+	beforeEach(() => {
+		document.body.innerHTML = "";
+	});
+
+	it("refuses to switch on before a model is configured, and says so", async () => {
+		const chrome = installChromeMock({ sync: { [SETTINGS_KEY]: DEFAULTS } });
+		render(<SettingsApp activeSection="filtering" />);
+
+		const toggle = await screen.findByRole("switch", {
+			name: copy("ai_detect_enable"),
+		});
+		fireEvent.click(toggle);
+
+		// Nothing was enabled, and the configuration panel opened instead.
+		expect(
+			chrome.writes.sync.flatMap((write) => Object.entries(write)),
+		).not.toContainEqual([
+			SETTINGS_KEY,
+			expect.objectContaining({ aiDetectEnabled: true }),
+		]);
+		expect(await screen.findByText(copy("ai_not_ready"))).toBeTruthy();
+	});
+
+	it("turns on once an endpoint, a model and a key exist", async () => {
+		const chrome = installChromeMock({
+			sync: {
+				[SETTINGS_KEY]: {
+					...DEFAULTS,
+					aiEndpoint: "https://api.example.com/v1",
+					aiModel: "gpt-4o-mini",
+				},
+			},
+			local: { "ai-detect-secrets": { apiKey: "sk-test" } },
+		});
+		render(<SettingsApp activeSection="filtering" />);
+
+		const toggle = await screen.findByRole("switch", {
+			name: copy("ai_detect_enable"),
+		});
+		await waitFor(() =>
+			expect(toggle.getAttribute("aria-checked")).toBe("false"),
+		);
+		fireEvent.click(toggle);
+
+		await waitFor(() =>
+			expect(
+				chrome.writes.sync.flatMap((write) => Object.entries(write)),
+			).toContainEqual([
+				SETTINGS_KEY,
+				expect.objectContaining({ aiDetectEnabled: true }),
+			]),
+		);
+	});
+
+	it("defaults to labelling only, never to hiding", async () => {
+		// The detector has to earn the right to remove something from the feed.
+		expect(DEFAULTS.aiDetectMode).toBe("label");
+		expect(DEFAULTS.aiDetectEnabled).toBe(false);
+		expect(DEFAULTS.aiSendParent).toBe(true);
+	});
+});

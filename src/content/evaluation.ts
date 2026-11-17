@@ -74,6 +74,15 @@ export interface ArticleEvaluator {
 	markTextDirty(article: Element): void;
 	/** Mark an article's preset markers as changed since the last pass. */
 	markStructureDirty(article: Element): void;
+	/**
+	 * Apply a verdict that arrived after evaluation — from the AI detector — to an
+	 * already cached article. Returns false when there is nothing to update.
+	 *
+	 * The cached signature is kept on purpose: rewriting it would make the next
+	 * scan treat the article as stale, re-evaluate it and ask the model again,
+	 * which is a paid loop.
+	 */
+	applyAiHit(article: Element, hit: string, reason: FilterReason): boolean;
 }
 
 export interface ArticleEvaluatorOptions {
@@ -300,6 +309,18 @@ export function createArticleEvaluator(
 		return cached ? { hit: cached.hit, reason: cached.reason } : null;
 	}
 
+	function applyAiHit(
+		article: Element,
+		hit: string,
+		reason: FilterReason,
+	): boolean {
+		const cached = state.get(article);
+		if (!cached || cached.hit) return false;
+		state.set(article, { ...cached, hit, reason, log: null });
+		options.applyMark(article, hit, reason);
+		return true;
+	}
+
 	function forget(article: Element): void {
 		state.delete(article);
 	}
@@ -310,5 +331,6 @@ export function createArticleEvaluator(
 		forget,
 		markTextDirty,
 		markStructureDirty,
+		applyAiHit,
 	};
 }

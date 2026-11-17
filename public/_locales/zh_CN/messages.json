@@ -716,5 +716,116 @@
 	},
 	"filter_reason_behavior_thread_reuse": {
 		"message": "同一帖子下 $1 个账号用了相同文案"
+	},
+	"ai_label": {
+		"message": "可能为 AI 生成 · $1"
+	},
+	"ai_label_local": {
+		"message": "可能为 AI 生成"
+	},
+	"ai_label_between": {
+		"message": " · "
+	},
+	"ai_tell_separator": {
+		"message": "、"
+	},
+	"ai_tell_contrast": {
+		"message": "对比句式"
+	},
+	"ai_tell_triad": {
+		"message": "三段排比"
+	},
+	"ai_tell_closingRemark": {
+		"message": "套话收尾"
+	},
+	"ai_tell_inflatedAction": {
+		"message": "夸张动词"
+	},
+	"ai_tell_oddMetaphor": {
+		"message": "生硬比喻"
+	},
+	"ai_tell_translationese": {
+		"message": "翻译腔"
+	},
+	"ai_tell_stockOpening": {
+		"message": "口头套话"
+	},
+	"filter_reason_ai": {
+		"message": "疑似 AI 生成 · $1 分"
+	},
+	"ai_detect_group": {
+		"message": "AI 味文本"
+	},
+	"ai_detect_group_hint": {
+		"message": "给读起来像机器写的回复加标注。模型用你自己的接口，没配置之前不会发送任何内容。"
+	},
+	"ai_detect_enable": {
+		"message": "识别 AI 味文本"
+	},
+	"ai_detect_enable_hint": {
+		"message": "先跑本地：找到的写作特征直接显示为标注。配置模型后才有打分判定。"
+	},
+	"ai_detect_mode": {
+		"message": "命中后怎么处理"
+	},
+	"ai_detect_mode_hint": {
+		"message": "「只标注」保留回复、只加一行说明，方便你先判断准不准再决定是否拦截。"
+	},
+	"ai_detect_mode_label": {
+		"message": "只标注"
+	},
+	"ai_detect_mode_filter": {
+		"message": "标注并过滤"
+	},
+	"ai_detect_sensitivity": {
+		"message": "灵敏度"
+	},
+	"ai_detect_sensitivity_hint": {
+		"message": "要多确定才算机器写的，门槛越高越保守。"
+	},
+	"ai_sensitivity_strict": {
+		"message": "严格（80 分以上）"
+	},
+	"ai_sensitivity_standard": {
+		"message": "标准（70 分以上）"
+	},
+	"ai_sensitivity_loose": {
+		"message": "宽松（55 分以上）"
+	},
+	"ai_model_configure": {
+		"message": "配置模型"
+	},
+	"ai_endpoint": {
+		"message": "接口地址"
+	},
+	"ai_endpoint_hint": {
+		"message": "OpenAI 兼容的 base URL。只有跑在本机的模型才允许用 http。"
+	},
+	"ai_model_name": {
+		"message": "模型名"
+	},
+	"ai_model_name_hint": {
+		"message": "按你的接口要求的写法填写。"
+	},
+	"ai_api_key": {
+		"message": "API Key"
+	},
+	"ai_api_key_hint": {
+		"message": "只存在本机：不同步、不写入规则导出、不进日志。"
+	},
+	"ai_api_key_saved": {
+		"message": "已保存在本机。"
+	},
+	"ai_send_parent": {
+		"message": "同时发送被回复的原帖"
+	},
+	"ai_send_parent_hint": {
+		"message": "带上文判断会准很多，代价是发送的文字更多。"
+	},
+	"ai_not_ready": {
+		"message": "尚未接通模型"
+	},
+	"ai_not_ready_hint": {
+		"message": "填好接口、模型和 Key 才会有打分判定；在此之前标注只反映本机找到的写作特征。"
 	}
 }

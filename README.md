@@ -27,11 +27,12 @@ Install BlueNoise from the Chrome Web Store or Microsoft Edge Add-ons, or downlo
 - Optionally filter promoted posts, media or card ads, and accounts labeled by X as parody, fan, commentary, or automated.
 - Import and export personal rules, or add allow/block rules from the right-click menu.
 - Independently clean up X's interface by hiding selected recommendations, promotions, counters, and navigation elements.
+- **Experimental, off by default:** label replies that read as machine-written Chinese. Works locally first (writing patterns only, nothing leaves the browser); add your own OpenAI-compatible endpoint to get a judged score, and choose whether a match is only labelled or also filtered.
 - **Local reply-farm detection:** flag accounts from posting behavior — replies to several different accounts within a minute, machine-regular cadence, one opening line reused across threads. No model and no network: the evidence is the post times already in the page.
 
 ## Privacy and permissions
 
-BlueNoise collects no telemetry or analytics. It does not read cookies, access account credentials, call X APIs, or take account actions such as blocking, muting, following, or posting. Settings and rules are stored through the browser; network access is used only to update enabled public rule lists.
+BlueNoise collects no telemetry or analytics. It does not read cookies, access account credentials, call X APIs, or take account actions such as blocking, muting, following, or posting. Settings and rules are stored through the browser; network access is used only to update enabled public rule lists, plus the model endpoint you configure yourself.
 
 Read the full [Privacy Policy](./docs/privacy-policy.md).
 
