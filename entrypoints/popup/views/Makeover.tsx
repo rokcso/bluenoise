@@ -76,6 +76,7 @@ export function MakeoverPage({
 				<SettingsPanel>
 					<XToggle
 						label={t("makeover_enable")}
+						hint={t("makeover_enable_hint")}
 						checked={config.pageCleanupEnabled}
 						onChange={(v) => update({ pageCleanupEnabled: v })}
 					/>

@@ -132,7 +132,7 @@ export default function App() {
 				<div className="flex items-center justify-between gap-4">
 					<span className="flex items-center gap-1.5 text-sm font-medium text-x-fg">
 						<XFillIcon aria-label={t("x_platform")} className="h-4 w-4" />
-						{t("makeover")}
+						{t("page_cleanup")}
 					</span>
 					<PageCleanupSwitch config={config} update={update} />
 				</div>
@@ -188,6 +188,7 @@ export function SettingsApp({
 								<SettingsPanel>
 									<SettingsRow
 										label={t("filter_status_label")}
+										description={t("filter_status_hint")}
 										control={<MasterSwitch config={config} update={update} />}
 									/>
 								</SettingsPanel>
@@ -416,6 +417,7 @@ export function SettingsApp({
 							</SettingsGroup>
 							<SettingsGroup
 								label={t("external_sources")}
+								description={t("external_sources_hint")}
 								icon={DatabaseIcon}
 								labelClassName="font-normal"
 							>
@@ -1331,54 +1333,6 @@ function TextListEditor({
 				className="keyword-editor-input w-full resize-y rounded-lg border border-x-border bg-x-bg p-3 font-mono text-xs text-x-fg outline-none focus:border-x-accent focus-visible:ring-2 focus-visible:ring-x-accent/30"
 			/>
 		</label>
-	);
-}
-
-/* ---------- Advanced ---------- */
-
-function Advanced({
-	section,
-	config,
-	update,
-}: {
-	section: "matching" | "diagnostics";
-	config: AppConfig;
-	update: (p: Partial<AppConfig>) => void;
-}) {
-	return (
-		<div className="flex flex-col">
-			{section === "matching" ? (
-				<>
-					<XToggle
-						label={t("match_names")}
-						hint={t("match_names_hint")}
-						checked={config.matchNames}
-						onChange={(v) => update({ matchNames: v })}
-					/>
-					<SettingsDivider />
-					<XToggle
-						label={t("ignore_spaces")}
-						hint={t("ignore_spaces_hint")}
-						checked={config.ignoreSpaces}
-						onChange={(v) => update({ ignoreSpaces: v })}
-					/>
-					<SettingsDivider />
-					<XToggle
-						label={t("case_sensitive")}
-						hint={t("case_sensitive_hint")}
-						checked={config.caseSensitive}
-						onChange={(v) => update({ caseSensitive: v })}
-					/>
-				</>
-			) : (
-				<XToggle
-					label={t("debug_logging")}
-					hint={t("debug_logging_hint")}
-					checked={config.debugLogging}
-					onChange={(v) => update({ debugLogging: v })}
-				/>
-			)}
-		</div>
 	);
 }
 

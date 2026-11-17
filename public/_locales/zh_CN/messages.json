@@ -3,7 +3,7 @@
 		"message": "BlueNoise - 让 X 重新值得阅读"
 	},
 	"extDescription": {
-		"message": "让 X 更清爽：在本地淡化或隐藏嘈杂回复、时间线推文和广告，并可通过界面改造清理页面；不读取 Cookie，也不修改账号。"
+		"message": "让 X 更清爽：在本地淡化或隐藏嘈杂的回复、时间线帖子和广告，也能顺手清理 X 界面；不读取 Cookie，也不改账号。"
 	},
 	"loading": {
 		"message": "加载中…"
@@ -30,13 +30,13 @@
 		"message": "在 X 上关注 @rokcso"
 	},
 	"filter_status_label": {
-		"message": "过滤回复与时间线噪音"
+		"message": "过滤回复与时间线帖子"
 	},
 	"filter_effect": {
-		"message": "命中帖子"
+		"message": "命中的帖子"
 	},
 	"filter_effect_hint": {
-		"message": "选择命中规则的回复或推文是淡化显示、折叠还是直接隐藏。"
+		"message": "淡化、折叠，还是直接隐藏。"
 	},
 	"enabled_on": {
 		"message": "过滤已开启"
@@ -48,13 +48,10 @@
 		"message": "X 界面改造"
 	},
 	"x_makeover_on": {
-		"message": "X 界面改造已开启"
+		"message": "界面清理已开启"
 	},
 	"x_makeover_off": {
-		"message": "X 界面改造已关闭"
-	},
-	"makeover": {
-		"message": "界面改造"
+		"message": "界面清理已关闭"
 	},
 	"mode_dim": {
 		"message": "淡化"
@@ -66,19 +63,19 @@
 		"message": "隐藏"
 	},
 	"dim_opacity": {
-		"message": "淡化不透明度"
+		"message": "淡化强度"
 	},
 	"dim_opacity_hint": {
-		"message": "被过滤内容在淡化模式下的不透明度，越低越隐蔽。仅对淡化模式生效。"
+		"message": "数值越低，被过滤的内容越淡。"
 	},
 	"dim_opacity_preview": {
-		"message": "效果预览"
+		"message": "预览"
 	},
 	"dim_opacity_preview_text": {
-		"message": "这是一条被过滤的示例帖子，用来预览淡化强度。"
+		"message": "一条示例帖子，用来看清淡化后的效果。"
 	},
 	"collapse_filtered": {
-		"message": "已过滤帖子"
+		"message": "已过滤的帖子"
 	},
 	"collapse_filtered_reason": {
 		"message": "已过滤：$1"
@@ -126,13 +123,13 @@
 		"message": "查看公开数据与审计历史"
 	},
 	"account_blacklist_hint": {
-		"message": "本地账号黑名单。每行填写一个 X 数字 ID 或 @用户名。"
+		"message": "每行一个数字 ID 或 @用户名。"
 	},
 	"account_blacklist_placeholder": {
 		"message": "123456789\n@spam_account"
 	},
 	"account_whitelist_hint": {
-		"message": "本地账号白名单，优先级高于所有黑名单。"
+		"message": "优先级高于所有黑名单和回复农场判断。"
 	},
 	"account_whitelist_placeholder": {
 		"message": "987654321\n@trusted_account"
@@ -196,19 +193,19 @@
 		"message": "规则备份"
 	},
 	"rule_export_title": {
-		"message": "导出用户规则"
+		"message": "导出规则"
 	},
 	"rule_export_description": {
-		"message": "将自定义的关键词和账号规则下载为备份文件。"
+		"message": "把关键词和账号规则存成一个以后能再导入的文件。"
 	},
 	"rule_export_action": {
 		"message": "导出"
 	},
 	"rule_import_title": {
-		"message": "导入用户规则"
+		"message": "导入规则"
 	},
 	"rule_import_description": {
-		"message": "从 BlueNoise 备份文件恢复自定义的关键词和账号规则。"
+		"message": "从 BlueNoise 备份文件恢复关键词和账号规则。"
 	},
 	"rule_import_action": {
 		"message": "导入"
@@ -253,19 +250,19 @@
 		"message": "取消"
 	},
 	"my_keywords": {
-		"message": "我的关键词黑名单"
+		"message": "关键词黑名单"
 	},
 	"my_keywords_hint": {
-		"message": "添加要触发过滤的关键词或正则表达式，每行一条。"
+		"message": "每行一个词或 /正则/，命中即过滤。"
 	},
 	"my_keywords_placeholder": {
 		"message": "推广\n/关键词/i"
 	},
 	"whitelist_title": {
-		"message": "我的关键词白名单"
+		"message": "关键词白名单"
 	},
 	"whitelist_hint": {
-		"message": "命中这些规则的回复或推文不会被过滤，每行一条。"
+		"message": "命中就保留，优先级最高。"
 	},
 	"whitelist_placeholder": {
 		"message": "始终保留的短语\n/可放心显示/i"
@@ -274,7 +271,7 @@
 		"message": "主题"
 	},
 	"theme_hint": {
-		"message": "选择扩展在浅色和深色环境下的显示方式。"
+		"message": "跟随系统，也可以固定浅色或深色。"
 	},
 	"theme_auto": {
 		"message": "自动"
@@ -316,10 +313,10 @@
 		"message": "外部账号黑名单"
 	},
 	"account_blacklist_title": {
-		"message": "我的账号黑名单"
+		"message": "账号黑名单"
 	},
 	"account_whitelist_title": {
-		"message": "我的账号白名单"
+		"message": "账号白名单"
 	},
 	"about": {
 		"message": "关于"
@@ -406,151 +403,151 @@
 		"message": "广告"
 	},
 	"filter_media_ads": {
-		"message": "过滤媒体广告"
+		"message": "带图或视频的推广帖"
 	},
 	"filter_media_ads_hint": {
-		"message": "淡化或隐藏包含视频或图片媒体的推广推文。"
+		"message": "过滤主体是视频或图片的推广帖。"
 	},
 	"filter_card_ads": {
-		"message": "过滤网站卡片广告"
+		"message": "带链接卡片的推广帖"
 	},
 	"filter_card_ads_hint": {
-		"message": "淡化或隐藏包含网站卡片的推广推文。"
+		"message": "过滤主体是外链卡片的推广帖。"
 	},
 	"filter_parody_accounts": {
-		"message": "过滤戏仿账号"
+		"message": "戏仿账号"
 	},
 	"filter_parody_accounts_hint": {
-		"message": "按照当前选择的过滤模式淡化或隐藏被 X 标记为戏仿账号的推文。"
+		"message": "过滤 X 标注为戏仿的账号发的帖子。"
 	},
 	"filter_fan_accounts": {
-		"message": "过滤粉丝账号"
+		"message": "粉丝账号"
 	},
 	"filter_fan_accounts_hint": {
-		"message": "按照当前选择的过滤模式淡化或隐藏被 X 标记为粉丝账号的推文。"
+		"message": "过滤 X 标注为粉丝的账号发的帖子。"
 	},
 	"filter_commentary_accounts": {
-		"message": "过滤评论账号"
+		"message": "评论账号"
 	},
 	"filter_commentary_accounts_hint": {
-		"message": "按照当前选择的过滤模式淡化或隐藏被 X 标记为评论账号的推文。"
+		"message": "过滤 X 标注为评论账号的帖子。"
 	},
 	"filter_automated_accounts": {
-		"message": "过滤自动发推账号"
+		"message": "自动化账号"
 	},
 	"filter_automated_accounts_hint": {
-		"message": "按照当前选择的过滤模式淡化或隐藏被 X 标记为自动发推的账号。"
+		"message": "过滤 X 标注为自动化（通常是机器人）的账号发的帖子。"
 	},
 	"hide_premium_promo": {
-		"message": "隐藏 Premium 订阅广告"
+		"message": "隐藏 X Premium 广告"
 	},
 	"hide_premium_promo_before_platform": {
-		"message": "隐藏"
+		"message": "隐藏 "
 	},
 	"hide_premium_promo_after_platform": {
-		"message": "Premium 订阅广告"
+		"message": "Premium 广告"
 	},
 	"hide_premium_promo_hint": {
-		"message": "从你的时间线中移除「订阅 Premium」卡片。"
+		"message": "去掉 X 插进时间线里的 Premium 广告。"
 	},
 	"hide_premium_feature_prompt": {
-		"message": "隐藏 Premium 功能提示"
+		"message": "不显示 Premium 功能推介"
 	},
 	"hide_premium_feature_prompt_hint": {
-		"message": "移除时间线中的「你已解锁 20 多项 Premium 功能」提示卡片。"
+		"message": "去掉推介 Premium 功能的那张卡片。"
 	},
 	"layout": {
 		"message": "布局"
 	},
 	"hide_follow_suggestions": {
-		"message": "隐藏推荐关注"
+		"message": "不显示推荐关注"
 	},
 	"hide_follow_suggestions_hint": {
-		"message": "移除侧边栏中的「推荐关注」面板。"
+		"message": "去掉侧栏的推荐关注面板。"
 	},
 	"hide_timeline_follow_suggestions": {
-		"message": "隐藏时间线推荐关注"
+		"message": "时间线里不推荐关注"
 	},
 	"hide_timeline_follow_suggestions_hint": {
-		"message": "移除时间线中的「推荐关注」推荐模块。"
+		"message": "去掉夹在帖子之间的推荐关注模块。"
 	},
 	"hide_discover_more": {
-		"message": "隐藏发现更多"
+		"message": "不显示「发现更多」"
 	},
 	"hide_discover_more_hint": {
-		"message": "移除帖子详情页评论区底部的「发现更多」推荐模块。"
+		"message": "去掉帖子回复末尾的推荐模块。"
 	},
 	"hide_live_streams": {
-		"message": "隐藏 X 上的直播"
+		"message": "不显示直播卡片"
 	},
 	"hide_live_streams_hint": {
-		"message": "从时间线中移除「X 上的直播」直播卡片。"
+		"message": "去掉 X 塞进时间线里的直播卡片。"
 	},
 	"hide_sports_scores": {
-		"message": "隐藏赛事比分"
+		"message": "不显示赛事比分"
 	},
 	"hide_sports_scores_hint": {
-		"message": "移除侧边栏中的赛事比分卡片（如 NFL）。"
+		"message": "去掉侧栏里的赛事比分卡。"
 	},
 	"hide_trends": {
-		"message": "隐藏当前趋势"
+		"message": "不显示趋势面板"
 	},
 	"hide_trends_hint": {
-		"message": "移除侧边栏中的「当前趋势」面板。"
+		"message": "去掉侧栏的「正在发生」。"
 	},
 	"hide_footer": {
-		"message": "隐藏页脚"
+		"message": "不显示页脚"
 	},
 	"hide_footer_hint": {
-		"message": "移除侧边栏中的「条款 / 隐私 / Cookie」页脚。"
+		"message": "去掉侧栏底部条款、隐私、Cookie 那几个链接。"
 	},
 	"use_blue_bird": {
 		"message": "使用经典蓝鸟 logo"
 	},
 	"use_blue_bird_hint_before": {
-		"message": "将"
+		"message": "把 "
 	},
 	"use_blue_bird_hint_between": {
-		"message": "的 logo 替换为经典的"
+		"message": " 的 logo 换成经典的 "
 	},
 	"use_blue_bird_hint_after": {
-		"message": "蓝鸟。"
+		"message": " 蓝鸟。"
 	},
 	"hide_title_count": {
-		"message": "隐藏 Tab 未读数字"
+		"message": "标签页不显示未读"
 	},
 	"hide_title_count_hint": {
-		"message": "移除浏览器标签页标题和图标上的未读数字。"
+		"message": "去掉标签页标题和图标上的未读数字。"
 	},
 	"hide_notification_badges": {
-		"message": "隐藏通知红点"
+		"message": "不显示通知红点"
 	},
 	"hide_notification_badges_hint": {
-		"message": "移除导航栏上的彩色通知圆点和数字。"
+		"message": "去掉导航图标上的红点和数字。"
 	},
 	"hide_new_posts_prompt": {
-		"message": "隐藏新帖提示"
+		"message": "不显示新帖提示条"
 	},
 	"hide_new_posts_prompt_hint": {
-		"message": "移除时间线顶部的新帖提示。"
+		"message": "去掉时间线顶部的新帖提示。"
 	},
 	"hide_grok_button": {
-		"message": "隐藏 Grok 浮层按钮"
+		"message": "不显示 Grok 按钮"
 	},
 	"hide_grok_button_hint": {
-		"message": "移除页面右下角悬浮的 Grok 抽屉按钮。"
+		"message": "去掉右下角悬浮的 Grok 按钮。"
 	},
 	"hide_message_button": {
-		"message": "隐藏消息浮层按钮"
+		"message": "不显示消息按钮"
 	},
 	"hide_message_button_hint": {
-		"message": "移除页面右下角悬浮的消息抽屉按钮。"
+		"message": "去掉右下角悬浮的消息按钮。"
 	},
 	"language": {
 		"message": "语言"
 	},
 	"language_hint": {
-		"message": "选择 BlueNoise 使用的语言。"
+		"message": "扩展界面的语言。「跟随浏览器」使用浏览器语言。"
 	},
 	"language_auto": {
 		"message": "跟随浏览器"
@@ -562,58 +559,58 @@
 		"message": "English"
 	},
 	"show_badge_count": {
-		"message": "显示工具栏计数"
+		"message": "图标上显示计数"
 	},
 	"show_badge_count_hint": {
-		"message": "在 BlueNoise 工具栏图标上显示当前已过滤的回复与推文数量。"
+		"message": "在工具栏图标上显示当前标签页过滤了多少条。"
 	},
 	"show_actual_reply_count": {
-		"message": "显示实际评论数量"
+		"message": "真实回复数"
 	},
 	"show_actual_reply_count_hint": {
-		"message": "在帖子详情页中，用当前已加载且过滤后保留的评论数替换 X 的总回复数。"
+		"message": "用已加载且未被过滤的回复数替换 X 的计数，帖子页和时间线都生效。"
 	},
 	"collapse_sidebar": {
-		"message": "折叠导航侧边栏"
+		"message": "窄侧栏"
 	},
 	"collapse_sidebar_hint": {
-		"message": "始终使用 X 的紧凑图标侧边栏，包括没有折叠按钮的页面。"
+		"message": "始终使用图标版导航，包括 X 没有折叠按钮的页面。"
 	},
 	"reveal_on_hover": {
-		"message": "在光标附近显示内容"
+		"message": "悬停时局部看清"
 	},
 	"reveal_on_hover_hint": {
-		"message": "以光标为中心显示清晰区域，仅在淡化模式下生效。"
+		"message": "鼠标停在被淡化的帖子上时，光标附近恢复清晰。"
 	},
 	"show_filter_reason": {
-		"message": "显示过滤原因"
+		"message": "显示命中原因"
 	},
 	"show_filter_reason_hint": {
-		"message": "在被过滤的帖子和评论中显示具体命中的规则，仅在淡化和折叠模式下生效。"
+		"message": "在被过滤的帖子上标出命中了哪条规则。"
 	},
 	"match_names": {
-		"message": "匹配昵称和 @用户名"
+		"message": "同时匹配昵称"
 	},
 	"match_names_hint": {
-		"message": "匹配关键词时，同时检查作者的显示名称和 @用户名。"
+		"message": "除正文外，也检查作者的显示昵称和 @用户名。"
 	},
 	"ignore_spaces": {
-		"message": "忽略空格与隐藏字符"
+		"message": "忽略插入的空格"
 	},
 	"ignore_spaces_hint": {
-		"message": "即使关键词中插入空格或隐藏字符，也能正常匹配。"
+		"message": "关键词被空格或零宽字符拆开时，仍然命中。"
 	},
 	"case_sensitive": {
-		"message": "普通关键词区分大小写"
+		"message": "关键词区分大小写"
 	},
 	"case_sensitive_hint": {
-		"message": "严格区分普通关键词的大小写；自定义正则规则使用各自的正则修饰符。"
+		"message": "普通关键词严格区分大小写；正则规则使用各自修饰符。"
 	},
 	"debug_logging": {
 		"message": "调试日志"
 	},
 	"debug_logging_hint": {
-		"message": "写入结构化日志，可在设置页查看。它记录每次扫描的判断结果，不会在页面上画任何东西。"
+		"message": "在本页记录一份可下载的日志，反馈误杀时附上它。"
 	},
 	"debug_log_title": {
 		"message": "调试日志"
@@ -622,10 +619,10 @@
 		"message": "正在记录"
 	},
 	"debug_log_empty": {
-		"message": "等待 X 上的过滤活动…"
+		"message": "还没有记录。X 上出现过滤活动后会显示在这里。"
 	},
 	"debug_log_privacy": {
-		"message": "仅存储在此设备上。可能含帖子文本、账号 ID 和命中规则，分享前请检查。"
+		"message": "只存在本机。可能包含帖子正文、账号 ID 和命中规则，分享前先看一眼。"
 	},
 	"debug_log_clear": {
 		"message": "清空"
@@ -670,10 +667,10 @@
 		"message": "$1 条回复复用同一段措辞"
 	},
 	"behavior_filter": {
-		"message": "识别机器人回复农场"
+		"message": "回复农场"
 	},
 	"behavior_filter_hint": {
-		"message": "标记以机器速度回复大量不同账号的号。用页面里已有的发帖时间在本地判断：不调模型、不联网，记录 24 小时后自动丢弃。"
+		"message": "标记短时间内跨多个帖子机械刷回复的账号。只用页面里已有的发帖时间在本地判断。"
 	},
 	"master_switch": {
 		"message": "总开关"
@@ -707,5 +704,14 @@
 	},
 	"theme_language": {
 		"message": "主题与语言"
+	},
+	"filter_status_hint": {
+		"message": "整个扩展的总闸。关掉后规则仍然保留。"
+	},
+	"external_sources_hint": {
+		"message": "其他项目维护的公开名单，默认关闭；只有打开时才会下载。"
+	},
+	"makeover_enable_hint": {
+		"message": "下面所有开关的总闸。打开任意一项也会连带打开它。"
 	}
 }

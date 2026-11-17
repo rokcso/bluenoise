@@ -254,3 +254,55 @@ describe("reorganized settings pages", () => {
 		);
 	});
 });
+
+describe("every setting explains itself", () => {
+	beforeEach(() => {
+		document.body.innerHTML = "";
+	});
+
+	// A row with a control but no description is a setting the user has to
+	// guess at. Rendering each page and reading the DOM keeps that promise
+	// honest as rows are added or moved.
+	const pages = [
+		["filtering"],
+		["rules"],
+		["page-cleanup"],
+		["diagnostics"],
+		["appearance"],
+	] as const;
+
+	for (const [page] of pages) {
+		it(`describes every control on the ${page} page`, async () => {
+			installChromeMock({ sync: { [SETTINGS_KEY]: DEFAULTS } });
+			render(<SettingsApp activeSection={page} />);
+
+			await screen.findByRole("heading", { level: 1 });
+
+			const rows = [...document.querySelectorAll(".settings-row")];
+			expect(rows.length).toBeGreaterThan(0);
+			const naked = rows.filter(
+				(row) => !row.querySelector(".settings-row-description"),
+			);
+			expect(naked.map((row) => row.textContent?.slice(0, 40) ?? "?")).toEqual(
+				[],
+			);
+		});
+	}
+
+	it("describes every rule list, not just the switch rows", async () => {
+		installChromeMock({ sync: { [SETTINGS_KEY]: DEFAULTS } });
+		render(<SettingsApp activeSection="rules" />);
+		await screen.findByRole("heading", { level: 1 });
+
+		// The four list editors are textareas, not switch rows, so they carry
+		// their own hint line. Each must be there before the list itself.
+		for (const hint of [
+			copy("my_keywords_hint"),
+			copy("whitelist_hint"),
+			copy("account_blacklist_hint"),
+			copy("account_whitelist_hint"),
+		]) {
+			expect(await screen.findByText(hint)).toBeTruthy();
+		}
+	});
+});

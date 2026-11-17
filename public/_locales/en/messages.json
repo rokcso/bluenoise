@@ -30,13 +30,13 @@
 		"message": "Follow @rokcso on X"
 	},
 	"filter_status_label": {
-		"message": "Filter reply & timeline noise"
+		"message": "Filter replies and timeline posts"
 	},
 	"filter_effect": {
 		"message": "Matched posts"
 	},
 	"filter_effect_hint": {
-		"message": "Choose whether matched replies or posts are dimmed, collapsed, or hidden."
+		"message": "Dimmed, collapsed, or hidden."
 	},
 	"enabled_on": {
 		"message": "Filtering on"
@@ -48,13 +48,10 @@
 		"message": "X Makeover"
 	},
 	"x_makeover_on": {
-		"message": "X Makeover on"
+		"message": "Page cleanup on"
 	},
 	"x_makeover_off": {
-		"message": "X Makeover off"
-	},
-	"makeover": {
-		"message": "Makeover"
+		"message": "Page cleanup off"
 	},
 	"mode_dim": {
 		"message": "Dim"
@@ -66,16 +63,16 @@
 		"message": "Hide"
 	},
 	"dim_opacity": {
-		"message": "Dim opacity"
+		"message": "Dim strength"
 	},
 	"dim_opacity_hint": {
-		"message": "Opacity of filtered content in Dim mode; lower hides more. Only applies in Dim mode."
+		"message": "Lower fades the content further."
 	},
 	"dim_opacity_preview": {
 		"message": "Preview"
 	},
 	"dim_opacity_preview_text": {
-		"message": "A sample filtered post, so you can preview how strong the dimming is."
+		"message": "A sample post, so you can see how strong the dimming looks."
 	},
 	"collapse_filtered": {
 		"message": "Filtered post"
@@ -126,13 +123,13 @@
 		"message": "View public data and audit history"
 	},
 	"account_blacklist_hint": {
-		"message": "Local account blacklist. Enter one numeric X ID or @handle per line."
+		"message": "One numeric ID or @handle per line."
 	},
 	"account_blacklist_placeholder": {
 		"message": "123456789\n@spam_account"
 	},
 	"account_whitelist_hint": {
-		"message": "Local account whitelist. It overrides every blacklist."
+		"message": "Wins over every blacklist and over the reply-farm check."
 	},
 	"account_whitelist_placeholder": {
 		"message": "987654321\n@trusted_account"
@@ -196,19 +193,19 @@
 		"message": "Rule backup"
 	},
 	"rule_export_title": {
-		"message": "Export user rules"
+		"message": "Export your rules"
 	},
 	"rule_export_description": {
-		"message": "Download your custom keyword and account rules as a backup file."
+		"message": "Saves your keywords and accounts to a file you can import later."
 	},
 	"rule_export_action": {
 		"message": "Export"
 	},
 	"rule_import_title": {
-		"message": "Import user rules"
+		"message": "Import rules"
 	},
 	"rule_import_description": {
-		"message": "Restore custom keyword and account rules from a BlueNoise backup file."
+		"message": "Restores keywords and accounts from a BlueNoise backup file."
 	},
 	"rule_import_action": {
 		"message": "Import"
@@ -253,19 +250,19 @@
 		"message": "Cancel"
 	},
 	"my_keywords": {
-		"message": "My keyword blacklist"
+		"message": "Keyword blacklist"
 	},
 	"my_keywords_hint": {
-		"message": "Add words or regular expressions that should trigger filtering. Use one rule per line."
+		"message": "One word or /regex/ per line. A match filters the post."
 	},
 	"my_keywords_placeholder": {
 		"message": "spam\n/keyword/i"
 	},
 	"whitelist_title": {
-		"message": "My keyword whitelist"
+		"message": "Keyword whitelist"
 	},
 	"whitelist_hint": {
-		"message": "Replies or posts matching these rules are never filtered. Use one rule per line."
+		"message": "A match always keeps the post, whatever else matched."
 	},
 	"whitelist_placeholder": {
 		"message": "a phrase to always keep\n/fine to show/i"
@@ -274,7 +271,7 @@
 		"message": "Theme"
 	},
 	"theme_hint": {
-		"message": "Choose how the extension looks in light and dark environments."
+		"message": "Follows the system, or pin light or dark."
 	},
 	"theme_auto": {
 		"message": "Auto"
@@ -316,10 +313,10 @@
 		"message": "External account blacklist"
 	},
 	"account_blacklist_title": {
-		"message": "My account blacklist"
+		"message": "Account blacklist"
 	},
 	"account_whitelist_title": {
-		"message": "My account whitelist"
+		"message": "Account whitelist"
 	},
 	"about": {
 		"message": "About"
@@ -406,43 +403,43 @@
 		"message": "Ads"
 	},
 	"filter_media_ads": {
-		"message": "Filter media ads"
+		"message": "Promoted posts with media"
 	},
 	"filter_media_ads_hint": {
-		"message": "Dim or hide promoted posts with video or image media."
+		"message": "Catches promoted posts built around a video or photo."
 	},
 	"filter_card_ads": {
-		"message": "Filter website card ads"
+		"message": "Promoted posts with link cards"
 	},
 	"filter_card_ads_hint": {
-		"message": "Dim or hide promoted posts containing a website card."
+		"message": "Catches promoted posts whose payload is an external link card."
 	},
 	"filter_parody_accounts": {
-		"message": "Filter parody accounts"
+		"message": "Parody accounts"
 	},
 	"filter_parody_accounts_hint": {
-		"message": "Dim or hide posts from accounts marked as parody by X."
+		"message": "Posts from accounts X labels as parody."
 	},
 	"filter_fan_accounts": {
-		"message": "Filter fan accounts"
+		"message": "Fan accounts"
 	},
 	"filter_fan_accounts_hint": {
-		"message": "Dim or hide posts from accounts marked as fan accounts by X."
+		"message": "Posts from accounts X labels as fan accounts."
 	},
 	"filter_commentary_accounts": {
-		"message": "Filter commentary accounts"
+		"message": "Commentary accounts"
 	},
 	"filter_commentary_accounts_hint": {
-		"message": "Dim or hide posts from accounts marked as commentary by X."
+		"message": "Posts from accounts X labels as commentary."
 	},
 	"filter_automated_accounts": {
-		"message": "Filter automated accounts"
+		"message": "Automated accounts"
 	},
 	"filter_automated_accounts_hint": {
-		"message": "Dim or hide posts from accounts marked as automated by X."
+		"message": "Posts from accounts X labels as automated; these are usually bots."
 	},
 	"hide_premium_promo": {
-		"message": "Hide Premium ads"
+		"message": "Hide X Premium ads"
 	},
 	"hide_premium_promo_before_platform": {
 		"message": "Hide "
@@ -451,58 +448,58 @@
 		"message": " Premium ads"
 	},
 	"hide_premium_promo_hint": {
-		"message": "Remove the \"Subscribe to Premium\" card from your timeline."
+		"message": "Removes the Premium ads X inserts into the timeline."
 	},
 	"hide_premium_feature_prompt": {
-		"message": "Hide Premium feature prompts"
+		"message": "No Premium feature prompts"
 	},
 	"hide_premium_feature_prompt_hint": {
-		"message": "Remove timeline cards describing your unlocked Premium features."
+		"message": "Removes the card pitching Premium features."
 	},
 	"layout": {
 		"message": "Layout"
 	},
 	"hide_follow_suggestions": {
-		"message": "Hide follow suggestions"
+		"message": "No follow suggestions"
 	},
 	"hide_follow_suggestions_hint": {
-		"message": "Remove the \"Who to follow\" recommendations panel from the sidebar."
+		"message": "Removes the “Who to follow” panel from the sidebar."
 	},
 	"hide_timeline_follow_suggestions": {
-		"message": "Hide timeline follow suggestions"
+		"message": "No suggestions inside the timeline"
 	},
 	"hide_timeline_follow_suggestions_hint": {
-		"message": "Remove the \"Who to follow\" recommendation block from the timeline."
+		"message": "Removes the “Who to follow” block sitting between posts."
 	},
 	"hide_discover_more": {
-		"message": "Hide Discover more"
+		"message": "No “Discover more”"
 	},
 	"hide_discover_more_hint": {
-		"message": "Remove the Discover more recommendations at the bottom of a post page."
+		"message": "Removes the recommendation block at the end of a post's replies."
 	},
 	"hide_live_streams": {
-		"message": "Hide Live on X"
+		"message": "No live stream cards"
 	},
 	"hide_live_streams_hint": {
-		"message": "Remove the \"Live on X\" live-stream cards from the timeline."
+		"message": "Removes the live streams X puts in the timeline."
 	},
 	"hide_sports_scores": {
-		"message": "Hide sports scores"
+		"message": "No sports scores"
 	},
 	"hide_sports_scores_hint": {
-		"message": "Remove live league score cards (e.g. NFL) from the sidebar."
+		"message": "Removes league score cards from the sidebar."
 	},
 	"hide_trends": {
-		"message": "Hide current trends"
+		"message": "No trends panel"
 	},
 	"hide_trends_hint": {
-		"message": "Remove the \"What's happening\" trends panel from the sidebar."
+		"message": "Removes “What's happening” from the sidebar."
 	},
 	"hide_footer": {
-		"message": "Hide footer"
+		"message": "No footer"
 	},
 	"hide_footer_hint": {
-		"message": "Remove the Terms / Privacy / Cookie footer from the sidebar."
+		"message": "Removes the Terms, Privacy and Cookies links from the sidebar."
 	},
 	"use_blue_bird": {
 		"message": "Use the classic blue bird"
@@ -517,40 +514,40 @@
 		"message": " blue bird."
 	},
 	"hide_title_count": {
-		"message": "Hide tab unread count"
+		"message": "No unread count in the tab"
 	},
 	"hide_title_count_hint": {
-		"message": "Remove the unread number from the browser tab title and favicon."
+		"message": "Removes the number from the tab title and favicon."
 	},
 	"hide_notification_badges": {
-		"message": "Hide notification badges"
+		"message": "No notification badges"
 	},
 	"hide_notification_badges_hint": {
-		"message": "Remove the colored notification dots and numbers from navigation."
+		"message": "Removes the coloured dots and counts on navigation icons."
 	},
 	"hide_new_posts_prompt": {
-		"message": "Hide new posts prompt"
+		"message": "No “new posts” bar"
 	},
 	"hide_new_posts_prompt_hint": {
-		"message": "Remove the new posts prompt at the top of the timeline."
+		"message": "Removes the prompt at the top of the timeline."
 	},
 	"hide_grok_button": {
-		"message": "Hide Grok floating button"
+		"message": "No Grok button"
 	},
 	"hide_grok_button_hint": {
-		"message": "Remove the Grok drawer button floating at the bottom-right of the page."
+		"message": "Removes the floating Grok drawer button."
 	},
 	"hide_message_button": {
-		"message": "Hide message floating button"
+		"message": "No messages button"
 	},
 	"hide_message_button_hint": {
-		"message": "Remove the Messages drawer button floating at the bottom-right of the page."
+		"message": "Removes the floating Messages drawer button."
 	},
 	"language": {
 		"message": "Language"
 	},
 	"language_hint": {
-		"message": "Choose the language used by BlueNoise."
+		"message": "The text inside BlueNoise. “Follow browser” uses your browser's language."
 	},
 	"language_auto": {
 		"message": "Follow browser"
@@ -562,58 +559,58 @@
 		"message": "English"
 	},
 	"show_badge_count": {
-		"message": "Show toolbar count"
+		"message": "Count on the toolbar icon"
 	},
 	"show_badge_count_hint": {
-		"message": "Show the number of filtered replies and posts on the BlueNoise toolbar icon."
+		"message": "Shows how many posts were filtered on this tab."
 	},
 	"show_actual_reply_count": {
-		"message": "Show actual reply count"
+		"message": "Real reply count"
 	},
 	"show_actual_reply_count_hint": {
-		"message": "On post pages, replace X's total with the loaded replies that remain after filtering."
+		"message": "Counts the loaded replies that survived filtering, on post pages and the home timeline."
 	},
 	"collapse_sidebar": {
-		"message": "Collapse navigation sidebar"
+		"message": "Compact sidebar"
 	},
 	"collapse_sidebar_hint": {
-		"message": "Always use X's compact icon-only sidebar, including pages without a collapse button."
+		"message": "Icon-only navigation everywhere, including pages where X hides its collapse button."
 	},
 	"reveal_on_hover": {
-		"message": "Reveal around cursor"
+		"message": "Peek around the cursor"
 	},
 	"reveal_on_hover_hint": {
-		"message": "Show a clear area around the cursor. Only applies in Dim mode."
+		"message": "While hovering a dimmed post, clears a circle around the pointer."
 	},
 	"show_filter_reason": {
-		"message": "Show filter reason"
+		"message": "Show why it was filtered"
 	},
 	"show_filter_reason_hint": {
-		"message": "Show the matched rule on filtered posts and replies. Only applies in Dim and Collapse modes."
+		"message": "Names the rule that matched, right on the post."
 	},
 	"match_names": {
-		"message": "Match names and @handles"
+		"message": "Also match display names"
 	},
 	"match_names_hint": {
-		"message": "Include the author's display name and @handle when matching keywords."
+		"message": "Checks the author's display name and @handle, not just the post text."
 	},
 	"ignore_spaces": {
-		"message": "Ignore spaces and hidden characters"
+		"message": "Ignore inserted spaces"
 	},
 	"ignore_spaces_hint": {
-		"message": "Match keywords even when spaces or hidden characters are inserted between letters."
+		"message": "A keyword still matches when spaces or invisible characters are slipped between its letters."
 	},
 	"case_sensitive": {
-		"message": "Case-sensitive plain keywords"
+		"message": "Case-sensitive keywords"
 	},
 	"case_sensitive_hint": {
-		"message": "Match uppercase and lowercase letters exactly; custom regex rules use their own flags."
+		"message": "Plain keywords must match case exactly. /regex/ rules keep their own flags."
 	},
 	"debug_logging": {
 		"message": "Debug logging"
 	},
 	"debug_logging_hint": {
-		"message": "Writes a structured log you can open from the settings page. It records what each scan decided, without drawing anything on the page."
+		"message": "Records a log you can download from this page. Attach it when reporting a wrong filter."
 	},
 	"debug_log_title": {
 		"message": "Debug logs"
@@ -622,10 +619,10 @@
 		"message": "Recording"
 	},
 	"debug_log_empty": {
-		"message": "Waiting for filtering activity on X…"
+		"message": "Nothing yet. Filtering activity on X shows up here."
 	},
 	"debug_log_privacy": {
-		"message": "Stored on this device. May contain post text, account IDs, and matched rules—review before sharing."
+		"message": "Stored on this device only. May contain post text, account IDs and matched rules, so check it before sharing."
 	},
 	"debug_log_clear": {
 		"message": "Clear"
@@ -670,10 +667,10 @@
 		"message": "Same wording reused across $1 replies"
 	},
 	"behavior_filter": {
-		"message": "Detect reply farms"
+		"message": "Reply farms"
 	},
 	"behavior_filter_hint": {
-		"message": "Flag accounts that reply to many different people at machine speed. Judged locally from post times already in the page: no model, no network, and the history is discarded after 24 hours."
+		"message": "Flags accounts that spray replies across many threads at machine speed, judged only from post times already on the page."
 	},
 	"master_switch": {
 		"message": "Master switch"
@@ -707,5 +704,14 @@
 	},
 	"theme_language": {
 		"message": "Theme & language"
+	},
+	"filter_status_hint": {
+		"message": "One switch for the whole extension. Your rules stay saved while it is off."
+	},
+	"external_sources_hint": {
+		"message": "Public lists kept by other projects. Off by default, and downloaded only when you turn one on."
+	},
+	"makeover_enable_hint": {
+		"message": "One switch for everything below. Turning any of them on turns this on too."
 	}
 }
