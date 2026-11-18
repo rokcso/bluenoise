@@ -1,5 +1,6 @@
 /**
- * The worker half of the AI-flavour detector: cache, quota, and one request.
+ * The worker half of the AI-flavour detector: cache, one request, and a health
+ * check.
  *
  * It lives in the worker for two reasons that matter: the API key never enters
  * the page world, and the host permission is granted to the extension origin, so
@@ -57,7 +58,7 @@ export interface DetectorVerdicts {
 	error?: string;
 }
 
-/** Read the key and quota once per batch rather than per reply. */
+/** Read the key once per batch rather than per reply. */
 async function readSecret(storage: DetectorDeps["storage"]): Promise<string> {
 	const stored = await storage.get(AI_SECRETS_KEY);
 	return parseAiSecrets(stored[AI_SECRETS_KEY]).apiKey;
