@@ -28,7 +28,11 @@ import {
 	parseAiSecrets,
 } from "@/src/contracts/ai";
 import { aiCacheKey } from "@/src/domain/ai-cache";
-import { buildJudgeRequest, parseJudgeResponse } from "@/src/domain/ai-prompt";
+import {
+	buildJudgeRequest,
+	originPatternFor,
+	parseJudgeResponse,
+} from "@/src/domain/ai-prompt";
 import { scanAiTells, type TellHit } from "@/src/domain/ai-tells";
 
 /** Settings the detector needs; passed in so this module stays storage-thin. */
@@ -48,6 +52,14 @@ export interface DetectorDeps {
 		get(keys: string | string[]): Promise<Record<string, unknown>>;
 		set(items: Record<string, unknown>): Promise<void>;
 	};
+	/**
+	 * Whether the extension holds the host permission for an origin.
+	 *
+	 * Without it the browser applies ordinary CORS rules to a worker fetch, the
+	 * preflight fails, and the request never reaches the model. Optional so a test
+	 * can leave it out and behave as if the grant exists.
+	 */
+	hasOrigin?(pattern: string): Promise<boolean>;
 }
 
 export interface DetectorVerdicts {
@@ -62,6 +74,23 @@ export interface DetectorVerdicts {
 async function readSecret(storage: DetectorDeps["storage"]): Promise<string> {
 	const stored = await storage.get(AI_SECRETS_KEY);
 	return parseAiSecrets(stored[AI_SECRETS_KEY]).apiKey;
+}
+
+/**
+ * Whether the request may be made at all.
+ *
+ * Returns the machine-readable reason when it may not, so both the batch path and
+ * the health check say the same thing instead of each inventing a failure.
+ */
+async function permissionError(
+	endpoint: string,
+	deps: DetectorDeps,
+): Promise<string | null> {
+	const pattern = originPatternFor(endpoint);
+	if (!pattern) return "bad-endpoint";
+	if (!deps.hasOrigin) return null;
+	const granted = await deps.hasOrigin(pattern);
+	return granted ? null : "no-permission";
 }
 
 /** Local evidence for one reply, computed before the request is built. */
@@ -107,6 +136,9 @@ export async function judgeBatch(
 	const apiKey = await readSecret(deps.storage);
 	if (!apiKey || !settings.aiEndpoint || !settings.aiModel)
 		return { verdicts, cached: false, error: "not-configured" };
+
+	const denied = await permissionError(settings.aiEndpoint, deps);
+	if (denied) return { verdicts, cached: false, error: denied };
 
 	const probe = buildJudgeRequest({
 		endpoint: settings.aiEndpoint,
@@ -199,6 +231,9 @@ export async function testConnection(
 	const apiKey = await readSecret(deps.storage);
 	if (!apiKey || !settings.aiEndpoint || !settings.aiModel)
 		return { ok: false, error: "not-configured" };
+
+	const denied = await permissionError(settings.aiEndpoint, deps);
+	if (denied) return { ok: false, error: denied };
 
 	const probe = buildJudgeRequest({
 		endpoint: settings.aiEndpoint,

@@ -19,7 +19,7 @@ import {
 	type AiTestResult,
 	parseAiSecrets,
 } from "@/src/contracts/ai";
-import { isUsableEndpoint } from "@/src/domain/ai-prompt";
+import { isUsableEndpoint, originPatternFor } from "@/src/domain/ai-prompt";
 import {
 	SettingsDivider,
 	SettingsGroup,
@@ -71,8 +71,32 @@ export function AiDetectSettings({ config, update }: AiSettingsProps) {
 
 	const ready = aiReady(config.aiEndpoint, config.aiModel, apiKey);
 
+	/**
+	 * Ask for the one origin this endpoint needs.
+	 *
+	 * An extension bypasses CORS only for a host it holds a permission for, and
+	 * that grant has to be requested from a click. Without this call the request
+	 * leaves as a plain cross-origin fetch, the preflight fails, and the user sees
+	 * a CORS error instead of a model answer.
+	 */
+	async function ensureOrigin(): Promise<boolean> {
+		const pattern = originPatternFor(config.aiEndpoint);
+		if (!pattern) return false;
+		try {
+			const granted = await chrome.permissions.contains({ origins: [pattern] });
+			if (granted) return true;
+			return await chrome.permissions.request({ origins: [pattern] });
+		} catch {
+			return false;
+		}
+	}
+
 	async function runTest() {
 		setTest({ state: "testing" });
+		if (!(await ensureOrigin())) {
+			setTest({ state: "done", result: { ok: false, error: "no-permission" } });
+			return;
+		}
 		try {
 			const result = (await chrome.runtime.sendMessage({
 				type: "BLUENOISE_AI_TEST",
@@ -96,6 +120,8 @@ export function AiDetectSettings({ config, update }: AiSettingsProps) {
 			);
 		const error = result.error ?? "network";
 		if (error === "not-configured") return t("ai_test_not_configured");
+		if (error === "no-permission") return t("ai_test_no_permission");
+		if (error === "bad-endpoint") return t("ai_test_not_configured");
 		if (error === "network") return t("ai_test_network");
 		if (error === "unparsable") return t("ai_test_unparsable");
 		if (error.startsWith("http-401") || error.startsWith("http-403"))
@@ -144,7 +170,21 @@ export function AiDetectSettings({ config, update }: AiSettingsProps) {
 								setDialogOpen(true);
 								return;
 							}
-							update({ aiDetectEnabled: enabled });
+							if (enabled) {
+								void ensureOrigin().then((granted) => {
+									if (!granted) {
+										setDialogOpen(true);
+										setTest({
+											state: "done",
+											result: { ok: false, error: "no-permission" },
+										});
+										return;
+									}
+									update({ aiDetectEnabled: true });
+								});
+								return;
+							}
+							update({ aiDetectEnabled: false });
 						}}
 					/>
 					{config.aiDetectEnabled && (

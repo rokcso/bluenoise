@@ -271,6 +271,10 @@ export default defineBackground(() => {
 			get: (keys: string | string[]) => chrome.storage.local.get(keys),
 			set: (items: Record<string, unknown>) => chrome.storage.local.set(items),
 		},
+		// Checked before every request: without the grant the browser applies CORS
+		// to this fetch and the call fails in a way the user cannot act on.
+		hasOrigin: (pattern: string) =>
+			chrome.permissions.contains({ origins: [pattern] }),
 	};
 	const judgeWithAi = createAiJudgeHandler(aiDeps);
 

@@ -860,5 +860,8 @@
 	},
 	"ai_test_http": {
 		"message": "接口返回 HTTP $1。"
+	},
+	"ai_test_no_permission": {
+		"message": "浏览器还没授权访问这个接口。点一次「测试」并在弹窗里允许即可。"
 	}
 }

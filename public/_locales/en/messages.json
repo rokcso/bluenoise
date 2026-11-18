@@ -860,5 +860,8 @@
 	},
 	"ai_test_http": {
 		"message": "The endpoint returned HTTP $1."
+	},
+	"ai_test_no_permission": {
+		"message": "The browser has not granted access to this endpoint yet. Click Test and accept the prompt."
 	}
 }

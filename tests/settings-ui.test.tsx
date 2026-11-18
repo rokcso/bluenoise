@@ -420,3 +420,67 @@ describe("ai connection check", () => {
 		expect(await screen.findByText(copy("ai_test_unparsable"))).toBeTruthy();
 	});
 });
+
+describe("ai endpoint permission", () => {
+	beforeEach(() => {
+		document.body.innerHTML = "";
+	});
+
+	it("asks the browser for the endpoint's origin when the connection is tested", async () => {
+		// The bug this pins: the manifest declared an optional host permission and
+		// nothing ever requested it, so every call died in CORS preflight.
+		const chrome = installChromeMock({
+			sync: {
+				[SETTINGS_KEY]: {
+					...DEFAULTS,
+					aiEndpoint: "https://router.example.com/v1",
+					aiModel: "gpt-4o-mini",
+				},
+			},
+			local: { "ai-detect-secrets": { apiKey: "sk-test" } },
+			messageReplies: {
+				BLUENOISE_AI_TEST: { ok: false, error: "unparsable" },
+			},
+		});
+		render(<SettingsApp activeSection="filtering" />);
+
+		fireEvent.click(
+			await screen.findByRole("button", { name: copy("ai_model_configure") }),
+		);
+		const test = (await screen.findByRole("button", {
+			name: copy("ai_test_button"),
+		})) as HTMLButtonElement;
+		await waitFor(() => expect(test.disabled).toBe(false));
+		fireEvent.click(test);
+
+		await waitFor(() =>
+			expect(chrome.requestedOrigins).toEqual(["https://router.example.com/*"]),
+		);
+	});
+
+	it("explains a refused grant instead of leaving a browser error", async () => {
+		installChromeMock({
+			sync: {
+				[SETTINGS_KEY]: {
+					...DEFAULTS,
+					aiEndpoint: "https://router.example.com/v1",
+					aiModel: "gpt-4o-mini",
+				},
+			},
+			local: { "ai-detect-secrets": { apiKey: "sk-test" } },
+			grantOrigin: false,
+		});
+		render(<SettingsApp activeSection="filtering" />);
+
+		fireEvent.click(
+			await screen.findByRole("button", { name: copy("ai_model_configure") }),
+		);
+		const test = (await screen.findByRole("button", {
+			name: copy("ai_test_button"),
+		})) as HTMLButtonElement;
+		await waitFor(() => expect(test.disabled).toBe(false));
+		fireEvent.click(test);
+
+		expect(await screen.findByText(copy("ai_test_no_permission"))).toBeTruthy();
+	});
+});

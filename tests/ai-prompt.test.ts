@@ -15,6 +15,7 @@ import {
 	buildUserPrompt,
 	chatCompletionsUrl,
 	isUsableEndpoint,
+	originPatternFor,
 	parseJudgeResponse,
 	thresholdFor,
 	verdictHides,
@@ -55,6 +56,31 @@ describe("endpoint validation", () => {
 		expect(
 			chatCompletionsUrl("https://api.example.com/v1/chat/completions"),
 		).toBe("https://api.example.com/v1/chat/completions");
+	});
+});
+
+describe("origin pattern", () => {
+	it("asks for the one host the endpoint lives on, not the whole web", () => {
+		// A worker fetch bypasses CORS only for a host the extension holds. Asking
+		// broadly would prompt the user for "all https sites" to call one endpoint.
+		expect(originPatternFor("https://router.example.com/v1")).toBe(
+			"https://router.example.com/*",
+		);
+	});
+
+	it("keeps the port, because a local model usually runs on one", () => {
+		expect(originPatternFor("http://localhost:11434/v1")).toBe(
+			"http://localhost:11434/*",
+		);
+		expect(originPatternFor("https://api.example.com:8443/v1")).toBe(
+			"https://api.example.com:8443/*",
+		);
+	});
+
+	it("refuses to build a pattern from an endpoint that cannot be used", () => {
+		expect(originPatternFor("http://api.example.com/v1")).toBeNull();
+		expect(originPatternFor("")).toBeNull();
+		expect(originPatternFor("nonsense")).toBeNull();
 	});
 });
 

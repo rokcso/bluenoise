@@ -275,3 +275,54 @@ describe("connection check", () => {
 		expect(storage.state[AI_CACHE_KEY]).toBeUndefined();
 	});
 });
+
+describe("host permission", () => {
+	it("refuses to call an endpoint the browser has not granted", async () => {
+		// Without the grant the fetch leaves under CORS rules and dies in preflight,
+		// which reaches the user as an unexplainable browser error.
+		const { deps, fetchMock } = setup();
+		const result = await judgeBatch(request(), {
+			...deps,
+			hasOrigin: () => Promise.resolve(false),
+		});
+
+		expect(fetchMock).not.toHaveBeenCalled();
+		expect(result.error).toBe("no-permission");
+	});
+
+	it("calls it once the grant exists", async () => {
+		const { deps, fetchMock } = setup();
+		const result = await judgeBatch(request(), {
+			...deps,
+			hasOrigin: () => Promise.resolve(true),
+		});
+
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+		expect(result.verdicts.r1?.score).toBe(88);
+	});
+
+	it("says so in the health check, before spending a round trip", async () => {
+		const { deps, fetchMock } = setup();
+		const result = await testConnection({
+			...deps,
+			hasOrigin: () => Promise.resolve(false),
+		});
+
+		expect(fetchMock).not.toHaveBeenCalled();
+		expect(result.error).toBe("no-permission");
+	});
+
+	it("asks for the endpoint's own origin", async () => {
+		const seen: string[] = [];
+		const { deps } = setup();
+		await testConnection({
+			...deps,
+			hasOrigin: (pattern) => {
+				seen.push(pattern);
+				return Promise.resolve(true);
+			},
+		});
+
+		expect(seen).toEqual(["https://api.example.com/*"]);
+	});
+});

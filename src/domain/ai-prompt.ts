@@ -48,6 +48,21 @@ export function isUsableEndpoint(endpoint: string): boolean {
 	return ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
 }
 
+/**
+ * The origin pattern to ask the browser for, given the endpoint the user typed.
+ *
+ * An extension can only bypass CORS for a host it holds a permission for. The
+ * manifest declares `optional_host_permissions` broadly, and this narrows it to
+ * the one origin actually in use — the user is asked for `router.example.com`,
+ * never for "all https sites".
+ */
+export function originPatternFor(endpoint: string): string | null {
+	if (!isUsableEndpoint(endpoint)) return null;
+	const url = new URL(endpoint.trim());
+	const port = url.port ? `:${url.port}` : "";
+	return `${url.protocol}//${url.hostname}${port}/*`;
+}
+
 /** The chat-completions URL, tolerating a base URL typed without the path. */
 export function chatCompletionsUrl(endpoint: string): string {
 	const trimmed = endpoint.trim().replace(/\/+$/, "");

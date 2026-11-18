@@ -63,6 +63,7 @@ export function installChromeMock(options: ChromeMockOptions = {}): ChromeMock {
 	} = { local: [], sync: [] };
 	const messages: unknown[] = [];
 	const requestedOrigins: string[] = [];
+	const grantedOrigins = new Set<string>();
 	const grantOrigin = options.grantOrigin ?? true;
 	let onChangedInstalled = false;
 
@@ -166,9 +167,16 @@ export function installChromeMock(options: ChromeMockOptions = {}): ChromeMock {
 		permissions: {
 			request: ({ origins }: { origins: string[] }) => {
 				requestedOrigins.push(...origins);
+				// A granted request is remembered, so `contains` answers the way the
+				// real browser would on the next call.
+				if (grantOrigin)
+					for (const origin of origins) grantedOrigins.add(origin);
 				return Promise.resolve(grantOrigin);
 			},
-			contains: () => Promise.resolve(false),
+			contains: ({ origins }: { origins?: string[] }) =>
+				Promise.resolve(
+					(origins ?? []).every((origin) => grantedOrigins.has(origin)),
+				),
 		},
 	};
 
