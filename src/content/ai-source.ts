@@ -39,6 +39,14 @@ export interface AiSourceOptions {
 export interface AiSource {
 	/** Consider one reply. Ignored when the feature is off or the reply is thin. */
 	consider(article: Element, text: string): void;
+	/**
+	 * Forget what is queued for the page being left.
+	 *
+	 * Reputation aside, the requests must describe what the reader is looking at:
+	 * without this, replies queued on one thread were sent after navigating to the
+	 * next, so the model was judging a page that was no longer open.
+	 */
+	dropQueued(): void;
 	/** Send what has accumulated. Safe to call when the queue is empty. */
 	flush(): Promise<void>;
 	/** Drop everything pending and detach. */
@@ -74,12 +82,22 @@ export function createAiSource(options: AiSourceOptions): AiSource {
 	}
 
 	async function flush(): Promise<void> {
-		if (inFlight || options.isDead()) return;
+		if (options.isDead()) return;
+		if (inFlight) {
+			// A queue that accumulated behind a slow request must not sit there until
+			// the next mutation happens to schedule it again.
+			if (queue.length) schedule();
+			return;
+		}
 		const cfg = options.getConfig();
 		if (!cfg.enabled || !options.isActive()) {
 			queue = [];
 			return;
 		}
+		// Drop replies the reader has scrolled away from or navigated past: asking
+		// about a row that is no longer on the page spends a request on text nobody
+		// is looking at, and is why a request could describe a different thread.
+		queue = queue.filter((item) => item.article.isConnected);
 		const batch = queue.slice(0, AI_MAX_BATCH);
 		queue = queue.slice(batch.length);
 		if (!batch.length) return;
@@ -126,6 +144,11 @@ export function createAiSource(options: AiSourceOptions): AiSource {
 	}
 
 	return {
+		dropQueued() {
+			queue = [];
+			if (timer) clearTimeout(timer);
+			timer = undefined;
+		},
 		consider(article, text) {
 			const cfg = options.getConfig();
 			if (!cfg.enabled || options.isDead() || !options.isActive()) return;

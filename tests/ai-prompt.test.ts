@@ -116,13 +116,6 @@ describe("prompt", () => {
 			expect(system, notEvidence).toContain(notEvidence);
 	});
 
-	it("keeps the examples as illustrations, not templates", () => {
-		const system = buildSystemPrompt();
-		expect(system).toContain("not a template to match");
-		// Scores baked into the examples would pin the taxonomy down by example.
-		expect(system).not.toMatch(/→ *\d\d/);
-	});
-
 	it("presents the local signals as hints, not as the definition", () => {
 		expect(buildSystemPrompt()).toContain("hints from a pattern matcher");
 	});

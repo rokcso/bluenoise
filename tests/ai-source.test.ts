@@ -131,6 +131,49 @@ describe("ai source", () => {
 		expect(h.filters).toEqual([]);
 	});
 
+	it("never sends a reply the reader has navigated away from", async () => {
+		// The bug: replies queued on one thread went out after navigating to the
+		// next, so the request described a page that was no longer open.
+		const h = harness();
+		h.source.consider(article(), "不是效率而是信任，这个说法值得展开讲讲");
+		h.source.dropQueued();
+		await h.source.flush();
+
+		expect(h.send).not.toHaveBeenCalled();
+	});
+
+	it("drops replies that were detached before the flush", async () => {
+		const h = harness();
+		const gone = { isConnected: false } as unknown as Element;
+		h.source.consider(gone, "不是效率而是信任，这个说法值得展开讲讲");
+		await h.source.flush();
+
+		expect(h.send).not.toHaveBeenCalled();
+	});
+
+	it("keeps a queue that built up behind a slow request moving", async () => {
+		// `inFlight` used to return early without rescheduling, so anything queued
+		// while a request was outstanding waited for the next unrelated mutation.
+		const h = harness();
+		let release: () => void = () => {};
+		const slow = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		h.send.mockImplementationOnce(async () => {
+			await slow;
+			return { ok: true, verdicts: {} };
+		});
+
+		h.source.consider(article(), "不是效率而是信任，第一条需要判断的回复");
+		const first = h.source.flush();
+		h.source.consider(article(), "不是效率而是信任，第二条需要判断的回复");
+		release();
+		await first;
+		await h.source.flush();
+
+		expect(h.send).toHaveBeenCalledTimes(2);
+	});
+
 	it("batches what accumulated instead of asking per reply", async () => {
 		const h = harness();
 		for (let i = 0; i < 3; i++)

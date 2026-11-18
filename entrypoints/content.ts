@@ -1106,7 +1106,9 @@ function onUrlChange(): void {
 function refreshForUrlChange(): boolean {
 	if (location.href === lastUrl) return false;
 	lastUrl = location.href;
-	// A new route is a new first article.
+	// A new route is a new first article, and a new page for the detector: what
+	// was queued there describes rows the reader has already left.
+	aiSource.dropQueued();
 	resetMainTweetCache();
 	refresh({ trigger: "navigation" });
 	return true;
