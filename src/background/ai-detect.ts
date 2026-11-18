@@ -184,7 +184,7 @@ export async function judgeBatch(
 	for (const item of items) {
 		const entry = cachedMap[aiCacheKey(sendable(item.text), settings.aiModel)];
 		if (entry && deps.now() - entry.at <= AI_CACHE_TTL_MS) {
-			verdicts[item.id] = { score: entry.score, tells: entry.tells };
+			verdicts[item.id] = { score: entry.score };
 		} else {
 			pending.push(item);
 		}
@@ -226,7 +226,6 @@ export async function judgeBatch(
 		if (!item || verdict.score === null) continue;
 		nextCache[aiCacheKey(sendable(item.text), settings.aiModel)] = {
 			score: verdict.score,
-			tells: verdict.tells ?? [],
 			at: deps.now(),
 		};
 	}

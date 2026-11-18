@@ -717,39 +717,6 @@
 	"filter_reason_behavior_thread_reuse": {
 		"message": "同一帖子下 $1 个账号用了相同文案"
 	},
-	"ai_label": {
-		"message": "可能为 AI 生成 · $1"
-	},
-	"ai_label_local": {
-		"message": "可能为 AI 生成"
-	},
-	"ai_label_between": {
-		"message": " · "
-	},
-	"ai_tell_separator": {
-		"message": "、"
-	},
-	"ai_tell_contrast": {
-		"message": "对比句式"
-	},
-	"ai_tell_triad": {
-		"message": "三段排比"
-	},
-	"ai_tell_closingRemark": {
-		"message": "套话收尾"
-	},
-	"ai_tell_inflatedAction": {
-		"message": "夸张动词"
-	},
-	"ai_tell_oddMetaphor": {
-		"message": "生硬比喻"
-	},
-	"ai_tell_translationese": {
-		"message": "翻译腔"
-	},
-	"ai_tell_stockOpening": {
-		"message": "口头套话"
-	},
 	"filter_reason_ai": {
 		"message": "疑似 AI 生成 · $1 分"
 	},
@@ -757,25 +724,13 @@
 		"message": "AI 味文本"
 	},
 	"ai_detect_group_hint": {
-		"message": "给读起来像机器写的回复加标注。模型用你自己的接口，没配置之前不会发送任何内容。"
+		"message": "标记读起来像机器写的回复。命中的回复和其他过滤结果一样隐藏，页面上不会额外画任何东西。"
 	},
 	"ai_detect_enable": {
 		"message": "识别 AI 味文本"
 	},
 	"ai_detect_enable_hint": {
-		"message": "先跑本地：找到的写作特征直接显示为标注。配置模型后才有打分判定。"
-	},
-	"ai_detect_mode": {
-		"message": "命中后怎么处理"
-	},
-	"ai_detect_mode_hint": {
-		"message": "「只标注」保留回复、只加一行说明，方便你先判断准不准再决定是否拦截。"
-	},
-	"ai_detect_mode_label": {
-		"message": "只标注"
-	},
-	"ai_detect_mode_filter": {
-		"message": "标注并过滤"
+		"message": "需要先配置好模型：本机找到的写作特征只是给模型的证据，单独不足以隐藏一条回复。"
 	},
 	"ai_detect_sensitivity": {
 		"message": "灵敏度"
@@ -863,9 +818,6 @@
 	},
 	"ai_test_no_permission": {
 		"message": "浏览器还没授权访问这个接口。点一次「测试」并在弹窗里允许即可。"
-	},
-	"ai_tell_closingMaxim": {
-		"message": "收尾金句"
 	},
 	"ai_test_timeout": {
 		"message": "接口 60 秒内没有回应。可能是模型太慢，或者网关卡住了这次请求。"

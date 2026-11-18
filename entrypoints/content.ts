@@ -1,6 +1,5 @@
 import "../src/content/content.css";
 import { setLanguage, t } from "@/lib/i18n";
-import { createAiLabeler } from "@/src/content/ai-label";
 import { createAiSource } from "@/src/content/ai-source";
 import type { FilteredLog } from "@/src/content/article-classifier";
 import { createBehaviorSource } from "@/src/content/behavior-source";
@@ -370,8 +369,6 @@ const behaviorSource = createBehaviorSource({
 	log: (event, details) => debugLog(event, details),
 });
 
-const aiLabeler = createAiLabeler();
-
 /** Hit marker for a reply the detector judged machine-written. */
 const AI_HIT = "ai:machine";
 
@@ -388,7 +385,6 @@ function aiReason(score: number): FilterReason {
 const aiSource = createAiSource({
 	getConfig: () => ({
 		enabled: cfg.aiDetectEnabled,
-		mode: cfg.aiDetectMode,
 		sensitivity: cfg.aiDetectSensitivity,
 		hasModel: Boolean(cfg.aiEndpoint.trim() && cfg.aiModel.trim()),
 	}),
@@ -397,13 +393,10 @@ const aiSource = createAiSource({
 	send: (message) => sendToBackgroundAsync<AiJudgeResponse>(message),
 	log: (event, details, level) =>
 		debugLog(event, details, level as DebugLogLevel | undefined),
-	markLabel: (article, info) => {
-		aiLabeler.mark(article, info);
-		if (info.filtered) scheduleBadge();
-	},
-	applyFilter: (article, score, tells) => {
+	applyFilter: (article, score) => {
+		// An ordinary filter hit: the row is dimmed, collapsed or hidden by the same
+		// setting that governs every other match, so nothing new appears on the page.
 		if (evaluator.applyAiHit(article, AI_HIT, aiReason(score))) scheduleBadge();
-		aiLabeler.mark(article, { score, tells, filtered: true });
 	},
 	weightedLength: (text) => weightedLength(text),
 });
@@ -1057,7 +1050,6 @@ function teardown(): void {
 	cleanupFrame = 0;
 	revealController.stop();
 	aiSource.clear();
-	aiLabeler.clearAll();
 	void behaviorSource.flush();
 	unhookHistory();
 	window.removeEventListener("popstate", onUrlChange);

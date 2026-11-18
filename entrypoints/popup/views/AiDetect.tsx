@@ -31,7 +31,6 @@ import {
 export interface AiSettingsProps {
 	config: {
 		aiDetectEnabled: boolean;
-		aiDetectMode: "label" | "filter";
 		aiDetectSensitivity: "strict" | "standard" | "loose";
 		aiEndpoint: string;
 		aiModel: string;
@@ -191,23 +190,6 @@ export function AiDetectSettings({ config, update }: AiSettingsProps) {
 					/>
 					{config.aiDetectEnabled && (
 						<>
-							<SettingsDivider />
-							<SettingsRow
-								label={t("ai_detect_mode")}
-								description={t("ai_detect_mode_hint")}
-								control={
-									<select
-										value={config.aiDetectMode}
-										onChange={(event) =>
-											update({ aiDetectMode: event.target.value })
-										}
-										className="cursor-pointer rounded-lg border border-x-border bg-x-bg px-2.5 py-1.5 text-xs text-x-fg outline-none focus-visible:ring-2 focus-visible:ring-x-accent/40"
-									>
-										<option value="label">{t("ai_detect_mode_label")}</option>
-										<option value="filter">{t("ai_detect_mode_filter")}</option>
-									</select>
-								}
-							/>
 							<SettingsDivider />
 							<SettingsRow
 								label={t("ai_detect_sensitivity")}

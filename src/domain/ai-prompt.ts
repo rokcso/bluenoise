@@ -25,7 +25,7 @@ import {
 	type AiSensitivity,
 	type AiVerdict,
 } from "@/src/contracts/ai";
-import { isTellId, type TellHit, tellHint } from "@/src/domain/ai-tells";
+import { type TellHit, tellHint } from "@/src/domain/ai-tells";
 
 /**
  * Bumped whenever the prompt or the parsing changes meaning.
@@ -33,7 +33,7 @@ import { isTellId, type TellHit, tellHint } from "@/src/domain/ai-tells";
  * It is part of every cache key, so an old verdict can never be reused under a
  * question that is no longer being asked.
  */
-export const AI_RUBRIC_VERSION = 3;
+export const AI_RUBRIC_VERSION = 4;
 
 /** Only http(s) endpoints, and plain http only for a model on this machine. */
 export function isUsableEndpoint(endpoint: string): boolean {
@@ -99,7 +99,7 @@ const RUBRIC = [
 	'- "昨天试了三次都不行，最后发现是没开二步验证" — plain, and you know exactly what happened.',
 	"Some replies arrive with `local_signals`: what a lexical scan happened to notice. They are hints from a pattern matcher, not a definition — ignore the ones that do not fit, and do not let their presence or absence decide the score.",
 	'If a reply is too short or too contentless to judge, answer with "abstain": true instead of a score. Removing a real person\'s writing is worse than letting one machine post through, so abstain rather than guess.',
-	'Answer with JSON only, no prose and no code fences: {"verdicts":[{"id":"<reply id>","score":<0-100>,"tells":["<local signal ids you agree with, optional>"]}]}',
+	'Answer with JSON only, no prose and no code fences: {"verdicts":[{"id":"<reply id>","score":<0-100>}]}',
 ].join("\n");
 
 export function buildSystemPrompt(): string {
@@ -206,7 +206,6 @@ export function parseJudgeResponse(
 		const item = entry as {
 			id?: unknown;
 			score?: unknown;
-			tells?: unknown;
 			abstain?: unknown;
 		};
 		if (typeof item.id !== "string" || !asked.has(item.id)) continue;
@@ -224,10 +223,7 @@ export function parseJudgeResponse(
 			item.score > 100
 		)
 			continue;
-		const tells = Array.isArray(item.tells)
-			? item.tells.filter(isTellId).slice(0, 8)
-			: [];
-		verdicts[item.id] = { score: item.score, tells };
+		verdicts[item.id] = { score: item.score };
 	}
 	return verdicts;
 }

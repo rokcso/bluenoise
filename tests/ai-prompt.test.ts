@@ -181,12 +181,12 @@ describe("prompt", () => {
 });
 
 describe("response parsing", () => {
-	it("reads scores and tells back", () => {
+	it("reads the score back", () => {
 		const verdicts = parseJudgeResponse(
-			reply({ verdicts: [{ id: "r1", score: 88, tells: ["contrast"] }] }),
+			reply({ verdicts: [{ id: "r1", score: 88 }] }),
 			["r1"],
 		);
-		expect(verdicts?.r1).toEqual({ score: 88, tells: ["contrast"] });
+		expect(verdicts?.r1).toEqual({ score: 88 });
 	});
 
 	it("tolerates a fenced answer", () => {
@@ -239,14 +239,13 @@ describe("response parsing", () => {
 		expect(verdicts).toEqual({});
 	});
 
-	it("drops tell ids it cannot explain in the interface", () => {
+	it("ignores fields it does not use", () => {
+		// The model used to echo tell ids for a label that no longer exists.
 		const verdicts = parseJudgeResponse(
-			reply({
-				verdicts: [{ id: "r1", score: 80, tells: ["contrast", "made-up"] }],
-			}),
+			reply({ verdicts: [{ id: "r1", score: 80, tells: ["contrast"] }] }),
 			["r1"],
 		);
-		expect(verdicts?.r1?.tells).toEqual(["contrast"]);
+		expect(verdicts?.r1).toEqual({ score: 80 });
 	});
 
 	it("returns null for prose, a missing message, or a broken payload", () => {

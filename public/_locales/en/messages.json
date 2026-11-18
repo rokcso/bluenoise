@@ -717,39 +717,6 @@
 	"filter_reason_behavior_thread_reuse": {
 		"message": "Same wording from $1 accounts in this thread"
 	},
-	"ai_label": {
-		"message": "Possible AI text · $1"
-	},
-	"ai_label_local": {
-		"message": "Possible AI text"
-	},
-	"ai_label_between": {
-		"message": " — "
-	},
-	"ai_tell_separator": {
-		"message": "、"
-	},
-	"ai_tell_contrast": {
-		"message": "contrast framing"
-	},
-	"ai_tell_triad": {
-		"message": "three-part list"
-	},
-	"ai_tell_closingRemark": {
-		"message": "glib closer"
-	},
-	"ai_tell_inflatedAction": {
-		"message": "inflated wording"
-	},
-	"ai_tell_oddMetaphor": {
-		"message": "strained metaphor"
-	},
-	"ai_tell_translationese": {
-		"message": "translationese"
-	},
-	"ai_tell_stockOpening": {
-		"message": "stock phrasing"
-	},
 	"filter_reason_ai": {
 		"message": "Machine-written · score $1"
 	},
@@ -757,25 +724,13 @@
 		"message": "AI-flavour text"
 	},
 	"ai_detect_group_hint": {
-		"message": "Labels replies that read as machine-written. Your own model endpoint; nothing is sent until you configure one."
+		"message": "Flags replies that read as machine-written. A flagged reply is hidden the same way as any other match; nothing extra is drawn on the page."
 	},
 	"ai_detect_enable": {
 		"message": "Detect AI-flavour text"
 	},
 	"ai_detect_enable_hint": {
-		"message": "Works locally first: the writing patterns it finds are shown as a note. Add a model to get a judged score."
-	},
-	"ai_detect_mode": {
-		"message": "What to do with a match"
-	},
-	"ai_detect_mode_hint": {
-		"message": "Label only keeps the reply and adds a note, so you can judge the detector before it acts."
-	},
-	"ai_detect_mode_label": {
-		"message": "Label only"
-	},
-	"ai_detect_mode_filter": {
-		"message": "Label and filter"
+		"message": "Needs a configured model: the writing patterns this finds on your device are evidence for the model, never enough to hide a reply on their own."
 	},
 	"ai_detect_sensitivity": {
 		"message": "Sensitivity"
@@ -863,9 +818,6 @@
 	},
 	"ai_test_no_permission": {
 		"message": "The browser has not granted access to this endpoint yet. Click Test and accept the prompt."
-	},
-	"ai_tell_closingMaxim": {
-		"message": "closing maxim"
 	},
 	"ai_test_timeout": {
 		"message": "The endpoint did not answer within 60 seconds. The model may be slow, or the gateway may be holding the request."

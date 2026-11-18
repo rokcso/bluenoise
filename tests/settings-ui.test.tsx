@@ -362,11 +362,12 @@ describe("ai flavour detection", () => {
 		);
 	});
 
-	it("defaults to labelling only, never to hiding", async () => {
-		// The detector has to earn the right to remove something from the feed.
-		expect(DEFAULTS.aiDetectMode).toBe("label");
+	it("is off by default, and has no presentation setting of its own", async () => {
+		// A verdict is dimmed, collapsed or hidden by the same setting as every
+		// other filtered post, so there is nothing extra to configure.
 		expect(DEFAULTS.aiDetectEnabled).toBe(false);
 		expect(DEFAULTS.aiSendParent).toBe(true);
+		expect(DEFAULTS).not.toHaveProperty("aiDetectMode");
 	});
 });
 

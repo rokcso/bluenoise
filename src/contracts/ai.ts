@@ -74,8 +74,6 @@ export interface AiCandidate {
 export interface AiVerdict {
 	/** 0-100, or null when the model declined to judge. */
 	score: number | null;
-	/** Tell ids it confirmed, for the label's explanation. */
-	tells?: string[];
 }
 
 export interface AiJudgeRequest {
@@ -118,7 +116,6 @@ export interface AiSecrets {
 export interface AiCacheEntry {
 	/** 0-100. */
 	score: number;
-	tells: string[];
 	at: number;
 }
 
@@ -137,8 +134,7 @@ export function isAiCacheEntry(value: unknown): value is AiCacheEntry {
 		Number.isFinite(entry.score) &&
 		entry.score >= 0 &&
 		entry.score <= 100 &&
-		typeof entry.at === "number" &&
-		Array.isArray(entry.tells)
+		typeof entry.at === "number"
 	);
 }
 
@@ -149,13 +145,7 @@ export function parseAiCacheMap(value: unknown, now = Date.now()): AiCacheMap {
 	for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
 		if (!isAiCacheEntry(entry)) continue;
 		if (now - entry.at > AI_CACHE_TTL_MS) continue;
-		cache[key] = {
-			score: entry.score,
-			tells: entry.tells.filter(
-				(tell): tell is string => typeof tell === "string",
-			),
-			at: entry.at,
-		};
+		cache[key] = { score: entry.score, at: entry.at };
 	}
 	const keys = Object.keys(cache);
 	if (keys.length <= AI_CACHE_MAX_ENTRIES) return cache;

@@ -50,7 +50,6 @@ export const DEFAULTS: AppConfig = {
 	debugLogging: false,
 	behaviorFilterEnabled: false,
 	aiDetectEnabled: false,
-	aiDetectMode: "label",
 	aiDetectSensitivity: "standard",
 	aiEndpoint: "",
 	aiModel: "",

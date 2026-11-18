@@ -72,12 +72,6 @@ export interface AppConfig {
 	 * sent to the endpoint the user entered.
 	 */
 	aiDetectEnabled: boolean;
-	/**
-	 * What a verdict does: `label` only marks the reply, `filter` also hides it
-	 * through the ordinary presentation modes. Defaults to `label` so the user
-	 * can judge the detector before letting it act.
-	 */
-	aiDetectMode: "label" | "filter";
 	/** Score at or above which a reply counts as machine-written. */
 	aiDetectSensitivity: import("@/src/contracts/ai").AiSensitivity;
 	/** OpenAI-compatible base URL, e.g. `https://api.example.com/v1`. */
