@@ -28,8 +28,14 @@ export const AI_MAX_BATCH = 20;
 export const AI_TEXT_LIMIT = 400;
 /** Budget for the post under discussion, the context a single reply lacks. */
 export const AI_PARENT_LIMIT = 800;
-/** A request that takes longer than this is abandoned, not retried blindly. */
-export const AI_TIMEOUT_MS = 15_000;
+/**
+ * How long one request may take, headers and body together.
+ *
+ * The first version allowed 15 s, which a gateway plus a model answering about
+ * twenty replies routinely exceeds — every request died as a cancelled fetch and
+ * the interface reported it as an unreachable endpoint.
+ */
+export const AI_TIMEOUT_MS = 60_000;
 
 /** How eager the detector is. Mapped to a score, so the numbers stay in one place. */
 export type AiSensitivity = "strict" | "standard" | "loose";

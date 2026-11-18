@@ -866,5 +866,8 @@
 	},
 	"ai_tell_closingMaxim": {
 		"message": "closing maxim"
+	},
+	"ai_test_timeout": {
+		"message": "The endpoint did not answer within 60 seconds. The model may be slow, or the gateway may be holding the request."
 	}
 }

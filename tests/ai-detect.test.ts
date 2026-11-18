@@ -13,7 +13,11 @@ import {
 	judgeBatch,
 	testConnection,
 } from "@/src/background/ai-detect";
-import { AI_CACHE_KEY, AI_SECRETS_KEY } from "@/src/contracts/ai";
+import {
+	AI_CACHE_KEY,
+	AI_SECRETS_KEY,
+	AI_TIMEOUT_MS,
+} from "@/src/contracts/ai";
 import { aiCacheKey } from "@/src/domain/ai-cache";
 
 const NOW = Date.UTC(2026, 0, 15, 6, 0, 0);
@@ -324,5 +328,35 @@ describe("host permission", () => {
 		});
 
 		expect(seen).toEqual(["https://api.example.com/*"]);
+	});
+});
+
+describe("a slow endpoint", () => {
+	it("is reported as a timeout, not as an unreachable endpoint", async () => {
+		// The bug behind "every completion is reported cancelled": a 15 s budget
+		// aborted requests a gateway plus a model routinely needs longer than, and
+		// the abort was reported as `network`, which points at the wrong thing.
+		const abort = Object.assign(new Error("The operation was aborted."), {
+			name: "AbortError",
+		});
+		const { deps } = setup({ response: () => Promise.reject(abort) });
+
+		expect((await judgeBatch(request(), deps)).error).toBe("timeout");
+		expect((await testConnection(deps)).error).toBe("timeout");
+	});
+
+	it("allows a request that takes far longer than the old 15 s budget", () => {
+		// A model judging twenty replies is not a 200 ms API call.
+		expect(AI_TIMEOUT_MS).toBeGreaterThanOrEqual(60_000);
+	});
+
+	it("reports unreadable JSON separately from an unreadable answer", async () => {
+		const { deps } = setup({
+			response: () =>
+				Promise.resolve(
+					new Response("<html>gateway error</html>", { status: 200 }),
+				),
+		});
+		expect((await judgeBatch(request(), deps)).error).toBe("bad-json");
 	});
 });

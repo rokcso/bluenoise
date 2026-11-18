@@ -93,6 +93,64 @@ async function permissionError(
 	return granted ? null : "no-permission";
 }
 
+/** What one round trip produced, with the failure named honestly. */
+type JsonResponse =
+	| { ok: true; payload: unknown; latencyMs: number }
+	| { ok: false; error: string; latencyMs: number };
+
+/**
+ * One request, with the time budget covering the body as well as the headers.
+ *
+ * A cancelled fetch is reported as `timeout`, not as `network`: the two look
+ * identical to a user and could not be less alike to fix. Reading the body inside
+ * the budget matters too — a gateway can answer 200 immediately and then stall,
+ * which the first version of this code allowed to hang indefinitely.
+ */
+async function requestJson(
+	url: string,
+	init: RequestInit,
+	deps: DetectorDeps,
+): Promise<JsonResponse> {
+	const startedAt = deps.now();
+	const controller = new AbortController();
+	const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
+	try {
+		const response = await deps.fetch(url, {
+			...init,
+			signal: controller.signal,
+		});
+		if (!response.ok) {
+			// Drain so the socket is not held open by an unread body.
+			await response.body?.cancel().catch(() => {});
+			return {
+				ok: false,
+				error: `http-${response.status}`,
+				latencyMs: deps.now() - startedAt,
+			};
+		}
+		let payload: unknown;
+		try {
+			payload = await response.json();
+		} catch {
+			return {
+				ok: false,
+				error: "bad-json",
+				latencyMs: deps.now() - startedAt,
+			};
+		}
+		return { ok: true, payload, latencyMs: deps.now() - startedAt };
+	} catch (error) {
+		const aborted = (error as { name?: string } | null)?.name === "AbortError";
+		return {
+			ok: false,
+			error: aborted ? "timeout" : "network",
+			latencyMs: deps.now() - startedAt,
+		};
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
 /** Local evidence for one reply, computed before the request is built. */
 function tellsFor(text: string): TellHit[] {
 	return scanAiTells(text);
@@ -104,8 +162,8 @@ function sendable(text: string): string {
 }
 
 /**
- * Judge a batch: reuse cached verdicts, refuse to spend past the session limit,
- * and parse what comes back without inventing anything.
+ * Judge a batch: reuse cached verdicts, make one request, and parse what comes
+ * back without inventing anything.
  */
 export async function judgeBatch(
 	request: AiJudgeRequest,
@@ -152,40 +210,11 @@ export async function judgeBatch(
 		})),
 	});
 
-	const controller = new AbortController();
-	const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
-	let response: Response;
-	try {
-		response = await deps.fetch(probe.url, {
-			...probe.init,
-			signal: controller.signal,
-		});
-	} catch {
-		// A dead endpoint must not read as "these replies are fine": the caller
-		// labels from local evidence and asks again next scan.
-		return { verdicts, cached: false, error: "network" };
-	} finally {
-		clearTimeout(timer);
-	}
-
-	if (!response.ok) {
-		// 429 and 5xx deserve another scan; an auth failure needs the user.
-		return {
-			verdicts,
-			cached: false,
-			error: `http-${response.status}`,
-		};
-	}
-
-	let payload: unknown;
-	try {
-		payload = await response.json();
-	} catch {
-		return { verdicts, cached: false, error: "bad-json" };
-	}
+	const round = await requestJson(probe.url, probe.init, deps);
+	if (!round.ok) return { verdicts, cached: false, error: round.error };
 
 	const parsed = parseJudgeResponse(
-		payload,
+		round.payload,
 		pending.map((item) => item.id),
 	);
 	if (!parsed) return { verdicts, cached: false, error: "unparsable" };
@@ -211,9 +240,9 @@ export async function judgeBatch(
 /**
  * The one sentence the connectivity check sends.
  *
- * It is ordinary Chinese, not a canned trick question: the point is to find out
- * whether this endpoint, this model name and this key produce a parseable answer,
- * and a real sentence is the cheapest way to learn that.
+ * Ordinary Chinese, not a canned trick question: the point is to find out whether
+ * this endpoint, this model name and this key produce a parseable answer, and a
+ * real sentence is the cheapest way to learn that.
  */
 const PROBE_TEXT = "这个方案值得再看一遍，细节上还有几处可以推敲。";
 
@@ -243,25 +272,13 @@ export async function testConnection(
 		items: [{ id: "probe", text: PROBE_TEXT, tells: tellsFor(PROBE_TEXT) }],
 	});
 
-	const startedAt = deps.now();
-	const controller = new AbortController();
-	const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
-	try {
-		const response = await deps.fetch(probe.url, {
-			...probe.init,
-			signal: controller.signal,
-		});
-		const latencyMs = deps.now() - startedAt;
-		if (!response.ok)
-			return { ok: false, latencyMs, error: `http-${response.status}` };
-		const parsed = parseJudgeResponse(await response.json(), ["probe"]);
-		if (!parsed?.probe) return { ok: false, latencyMs, error: "unparsable" };
-		return { ok: true, latencyMs, score: parsed.probe.score };
-	} catch {
-		return { ok: false, error: "network" };
-	} finally {
-		clearTimeout(timer);
-	}
+	const round = await requestJson(probe.url, probe.init, deps);
+	if (!round.ok)
+		return { ok: false, latencyMs: round.latencyMs, error: round.error };
+	const parsed = parseJudgeResponse(round.payload, ["probe"]);
+	if (!parsed?.probe)
+		return { ok: false, latencyMs: round.latencyMs, error: "unparsable" };
+	return { ok: true, latencyMs: round.latencyMs, score: parsed.probe.score };
 }
 
 /** Message handler the background entry point registers. */

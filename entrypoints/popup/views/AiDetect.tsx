@@ -121,6 +121,8 @@ export function AiDetectSettings({ config, update }: AiSettingsProps) {
 		const error = result.error ?? "network";
 		if (error === "not-configured") return t("ai_test_not_configured");
 		if (error === "no-permission") return t("ai_test_no_permission");
+		if (error === "timeout") return t("ai_test_timeout");
+		if (error === "bad-json") return t("ai_test_unparsable");
 		if (error === "bad-endpoint") return t("ai_test_not_configured");
 		if (error === "network") return t("ai_test_network");
 		if (error === "unparsable") return t("ai_test_unparsable");

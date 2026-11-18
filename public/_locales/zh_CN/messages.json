@@ -866,5 +866,8 @@
 	},
 	"ai_tell_closingMaxim": {
 		"message": "收尾金句"
+	},
+	"ai_test_timeout": {
+		"message": "接口 60 秒内没有回应。可能是模型太慢，或者网关卡住了这次请求。"
 	}
 }
