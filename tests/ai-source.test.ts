@@ -146,6 +146,37 @@ describe("ai source", () => {
 		expect(h.filters).toEqual([]);
 	});
 
+	it("sends a short reply that carries no local tell", async () => {
+		// The reason the model exists: machine-shaped, nine characters, invisible to
+		// the lexical patterns. Gating on tells used to drop this before it was sent.
+		const h = harness();
+		h.source.consider(article(), "说得很有道理，收藏了");
+		await h.source.flush();
+
+		expect(h.send).toHaveBeenCalledTimes(1);
+	});
+
+	it("still refuses a reply with nothing to judge", async () => {
+		const h = harness();
+		h.source.consider(article(), "确实");
+		await h.source.flush();
+
+		expect(h.send).not.toHaveBeenCalled();
+	});
+
+	it("never labels without evidence when no model is configured", async () => {
+		// A long, clean, human paragraph must stay unlabelled: claiming "possible AI
+		// text" with nothing found is worse than staying quiet.
+		const h = harness({ hasModel: false });
+		h.source.consider(
+			article(),
+			"今天下午三点开会，别忘了带笔记本，会议纪要我晚点发群里",
+		);
+		await h.source.flush();
+
+		expect(h.labels).toEqual([]);
+	});
+
 	it("batches what accumulated instead of asking per reply", async () => {
 		const h = harness();
 		for (let i = 0; i < 3; i++)

@@ -146,41 +146,19 @@ export function isTellId(value: unknown): value is TellId {
 }
 
 /**
- * How much local evidence there is, on the same 0-100 scale the model answers on.
+ * Whether a reply has enough text to be judged at all.
  *
- * Deliberately capped well below every sensitivity threshold: this number is
- * never allowed to hide anything. It sorts replies (is this worth a paid
- * request?) and, with no model configured, it decides whether a label is worth
- * showing at all.
- */
-export function localAiScore(text: string): number {
-	const hits = scanAiTells(text);
-	if (!hits.length) return 0;
-	// Two tells is where a reader starts to notice; each extra one compounds.
-	const base =
-		hits.length === 1
-			? 25
-			: hits.length === 2
-				? 45
-				: 55 + (hits.length - 3) * 5;
-	const density =
-		text.length > 0 ? hits.length / Math.max(1, text.length / 60) : 0;
-	const bonus = Math.min(10, Math.round(density * 10));
-	return Math.min(50, base + bonus);
-}
-
-/**
- * Whether a reply is worth sending to a model.
- *
- * Two ways in: local evidence, or enough text that style is judgeable. Short
- * replies with nothing flagged are exactly the cases a model would abstain on,
- * so asking about them spends money to learn nothing.
+ * Length is the only question asked here, on purpose. The tells are evidence
+ * that travels *with* the request, never a key to the door: gating on them meant
+ * a short machine-written reply that happens to use none of the seven patterns
+ * was never shown to the model — which is precisely the case the model exists
+ * for. The bar is low because a batched request costs the same either way.
  */
 export function worthAsking(
 	text: string,
 	weightedLength: number,
-	minWeighted = 60,
+	minWeighted = 8,
 ): boolean {
-	if (scanAiTells(text).length > 0) return true;
+	if (!text.trim()) return false;
 	return weightedLength >= minWeighted;
 }

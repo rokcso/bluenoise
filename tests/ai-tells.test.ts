@@ -9,12 +9,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import {
-	localAiScore,
-	scanAiTells,
-	tellLabel,
-	worthAsking,
-} from "@/src/domain/ai-tells";
+import { scanAiTells, tellLabel, worthAsking } from "@/src/domain/ai-tells";
 
 describe("ai tells", () => {
 	it("finds the contrast frame", () => {
@@ -86,31 +81,21 @@ describe("ai tells", () => {
 		];
 		for (const text of human) {
 			expect(scanAiTells(text), text).toEqual([]);
-			expect(localAiScore(text), text).toBe(0);
 		}
 	});
 
-	it("scores a single tell below every threshold, so evidence never hides anything", () => {
-		// One suspicious phrase appears in plenty of human writing. The local
-		// score exists to sort and label, never to filter.
-		expect(localAiScore("问题的关键不是效率，而是信任。")).toBeLessThan(55);
-		expect(localAiScore("说白了这就是个包装过度的工具")).toBeLessThan(55);
+	it("lets a short reply reach the model even when no tell fired", () => {
+		// The case the model exists for: machine-shaped, short, and invisible to the
+		// lexical patterns. Gating on tells used to drop exactly these.
+		const short = "说得很有道理，收藏了";
+		expect(scanAiTells(short)).toEqual([]);
+		expect(worthAsking(short, 20, 8)).toBe(true);
 	});
 
-	it("scores a pile of tells higher, still under the loosest threshold", () => {
-		const text =
-			"说白了，这不是工具，而是信仰。会查文档，查日志，查指标。这方案挺唬人的，最后沦为笑柄，还被要求对结果进行负责。";
-		expect(localAiScore(text)).toBeGreaterThan(45);
-		expect(localAiScore(text)).toBeLessThanOrEqual(60);
-	});
-
-	it("asks a model only about replies that carry something to judge", () => {
-		// Short and clean: a model would abstain, so the request would be wasted.
-		expect(worthAsking("确实", 4)).toBe(false);
-		// Long enough that style is judgeable.
-		expect(worthAsking("一段没有任何特征的普通文字".repeat(4), 60)).toBe(true);
-		// Short but locally suspicious: worth asking.
-		expect(worthAsking("不是效率而是信任", 16)).toBe(true);
+	it("still drops replies with nothing to judge", () => {
+		expect(worthAsking("确实", 4, 8)).toBe(false);
+		expect(worthAsking("哈哈", 4, 8)).toBe(false);
+		expect(worthAsking("   ", 0, 8)).toBe(false);
 	});
 
 	it("gives every tell a prompt label", () => {

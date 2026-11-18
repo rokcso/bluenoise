@@ -96,8 +96,12 @@ export function createAiSource(options: AiSourceOptions): AiSource {
 
 		if (!cfg.hasModel) {
 			// Local-only mode: label what the lexical tells found, hide nothing.
-			for (const item of batch)
-				options.markLabel(item.article, localOnly(item.text));
+			// No tells means no evidence, and a label with no evidence would be a
+			// claim about the text that nothing in this browser supports.
+			for (const item of batch) {
+				const local = localOnly(item.text);
+				if (local.tells.length) options.markLabel(item.article, local);
+			}
 			return;
 		}
 

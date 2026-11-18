@@ -54,10 +54,12 @@ export const AI_THRESHOLDS: Record<AiSensitivity, number> = {
 /**
  * Below this weighted length nothing is sent to a model.
  *
- * "好的" and "确实" carry no style to judge, so paying to ask about them buys a
- * coin flip. Weighted, because X counts a CJK character as two.
+ * Deliberately low: "确实" and "哈哈" carry no style to judge, but a nine-character
+ * machine-written reply does, and gating on the local tells instead meant those
+ * never reached the model at all. Weighted, because X counts a CJK character as
+ * two, so 8 is about four Chinese characters.
  */
-export const AI_MIN_SIGNAL_WEIGHTED = 30;
+export const AI_MIN_SIGNAL_WEIGHTED = 8;
 
 /** One reply on its way to the model. No handle: the author is not the question. */
 export interface AiCandidate {
