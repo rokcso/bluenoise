@@ -126,6 +126,45 @@ describe("worker detection", () => {
 		expect(second.verdicts.r1?.score).toBe(88);
 	});
 
+	it("keeps the verdicts of a batch that finished while another was in flight", async () => {
+		// The write used a snapshot read before a round trip that can take a minute,
+		// so the later write erased the earlier batch — those replies were then paid
+		// for again on the next visit.
+		const { deps, storage, fetchMock } = setup();
+		const first = judgeBatch(
+			{
+				type: "BLUENOISE_AI_JUDGE",
+				parent: "",
+				items: [{ id: "a", text: "第一批需要判断的回复内容" }],
+			},
+			deps,
+		);
+		const second = judgeBatch(
+			{
+				type: "BLUENOISE_AI_JUDGE",
+				parent: "",
+				items: [{ id: "b", text: "第二批需要判断的回复内容" }],
+			},
+			deps,
+		);
+		await Promise.all([first, second]);
+
+		const cache = storage.state[AI_CACHE_KEY] as Record<string, unknown>;
+		expect(Object.keys(cache)).toHaveLength(2);
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+
+		// Both must now be served from cache.
+		await judgeBatch(
+			{
+				type: "BLUENOISE_AI_JUDGE",
+				parent: "",
+				items: [{ id: "c", text: "第一批需要判断的回复内容" }],
+			},
+			deps,
+		);
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+	});
+
 	it("never sends anything without a key", async () => {
 		const { deps, fetchMock } = setup({ seed: { [AI_SECRETS_KEY]: {} } });
 		const result = await judgeBatch(request(), deps);

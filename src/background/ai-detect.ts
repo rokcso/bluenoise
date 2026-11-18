@@ -70,6 +70,31 @@ export interface DetectorVerdicts {
 	error?: string;
 }
 
+/**
+ * Serializes cache writes.
+ *
+ * Merging into a fresh read narrows the lost-update window to microseconds, but
+ * two batches can still both read before either writes. Chaining the
+ * read-modify-write makes the merge exclusive, which is the only way "two tabs
+ * open" stops meaning "pay twice".
+ */
+let cacheWriteChain: Promise<void> = Promise.resolve();
+
+function mergeIntoCache(deps: DetectorDeps, fresh: AiCacheMap): Promise<void> {
+	const run = async () => {
+		const latest = parseAiCacheMap(
+			(await deps.storage.get(AI_CACHE_KEY))[AI_CACHE_KEY],
+			deps.now(),
+		);
+		await deps.storage.set({
+			[AI_CACHE_KEY]: parseAiCacheMap({ ...latest, ...fresh }, deps.now()),
+		});
+	};
+	// `run` on both paths: a failed write must not wedge every later one.
+	cacheWriteChain = cacheWriteChain.then(run, run);
+	return cacheWriteChain;
+}
+
 /** Read the key once per batch rather than per reply. */
 async function readSecret(storage: DetectorDeps["storage"]): Promise<string> {
 	const stored = await storage.get(AI_SECRETS_KEY);
@@ -219,19 +244,22 @@ export async function judgeBatch(
 	);
 	if (!parsed) return { verdicts, cached: false, error: "unparsable" };
 
-	const nextCache: AiCacheMap = { ...cachedMap };
+	const fresh: AiCacheMap = {};
 	for (const [id, verdict] of Object.entries(parsed)) {
 		verdicts[id] = verdict;
 		const item = pending.find((candidate) => candidate.id === id);
 		if (!item || verdict.score === null) continue;
-		nextCache[aiCacheKey(sendable(item.text), settings.aiModel)] = {
+		fresh[aiCacheKey(sendable(item.text), settings.aiModel)] = {
 			score: verdict.score,
 			at: deps.now(),
 		};
 	}
-	await deps.storage.set({
-		[AI_CACHE_KEY]: parseAiCacheMap(nextCache, deps.now()),
-	});
+
+	// Merge into the cache as it is *now*, not as it was before a round trip that
+	// can take a minute: two batches can overlap (two X tabs, or one tab plus a
+	// connection test), and writing back a stale snapshot erased whichever batch
+	// finished first — those replies were then paid for again on the next visit.
+	await mergeIntoCache(deps, fresh);
 
 	return { verdicts, cached: false };
 }

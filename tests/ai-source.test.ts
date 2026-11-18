@@ -27,6 +27,8 @@ function harness(
 		enabled?: boolean;
 		/** A verdict per reply, a bare score, or "fail" for a request that never lands. */
 		reply?: { score: number | null } | "fail";
+		/** The post under discussion, as the page would report it. */
+		parent?: string;
 	} = {},
 ): Harness {
 	const filters: Harness["filters"] = [];
@@ -52,6 +54,7 @@ function harness(
 			message: unknown,
 		) => Promise<AiJudgeResponse | null>,
 		log: () => {},
+		readParent: () => options.parent ?? "",
 		applyFilter: (a, score) => filters.push({ article: a, score }),
 		weightedLength: (text) => text.length,
 	});
@@ -59,6 +62,19 @@ function harness(
 }
 
 describe("ai source", () => {
+	it("sends the post under discussion as context", async () => {
+		// The setting promised this and the field was hardcoded empty, so opting in
+		// changed nothing.
+		const h = harness({ parent: "被回复的原帖内容" });
+		h.source.consider(article(), "不是效率而是信任，这个说法值得展开讲讲");
+		await h.source.flush();
+
+		const call = h.send.mock.calls.at(0) as [unknown] | undefined;
+		expect((call?.[0] as { parent: string } | undefined)?.parent).toBe(
+			"被回复的原帖内容",
+		);
+	});
+
 	it("does nothing at all while the feature is off", async () => {
 		const h = harness({ enabled: false });
 		h.source.consider(article(), "不是效率而是信任的一段回复");

@@ -393,6 +393,11 @@ const aiSource = createAiSource({
 	send: (message) => sendToBackgroundAsync<AiJudgeResponse>(message),
 	log: (event, details, level) =>
 		debugLog(event, details, level as DebugLogLevel | undefined),
+	readParent: () => {
+		if (!isStatusPage()) return "";
+		const first = document.querySelector(ARTICLE_SEL);
+		return first ? readTextContent(first.querySelector(TWEET_TEXT_SEL)) : "";
+	},
 	applyFilter: (article, score) => {
 		// An ordinary filter hit: the row is dimmed, collapsed or hidden by the same
 		// setting that governs every other match, so nothing new appears on the page.

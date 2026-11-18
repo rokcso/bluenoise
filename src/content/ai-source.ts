@@ -30,6 +30,8 @@ export interface AiSourceOptions {
 	isActive(): boolean;
 	send(message: unknown): Promise<AiJudgeResponse | null>;
 	log(event: string, details: Record<string, unknown>, level?: string): void;
+	/** The post under discussion, when the page has one. */
+	readParent?(): string;
 	/** Apply a verdict that cleared the threshold as an ordinary filter hit. */
 	applyFilter(article: Element, score: number): void;
 	/** Weighted length, matching how X counts a character. */
@@ -120,7 +122,9 @@ export function createAiSource(options: AiSourceOptions): AiSource {
 
 			const response = await options.send({
 				type: "BLUENOISE_AI_JUDGE",
-				parent: "",
+				// The post a reply answers is context the setting promises to send;
+				// it was hardcoded empty, so the switch did nothing.
+				parent: options.readParent?.() ?? "",
 				items,
 			});
 			if (!response?.verdicts || response.ok === false) {
