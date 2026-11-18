@@ -33,7 +33,7 @@ import { isTellId, type TellHit, tellLabel } from "@/src/domain/ai-tells";
  * It is part of every cache key, so an old verdict can never be reused under a
  * question that is no longer being asked.
  */
-export const AI_RUBRIC_VERSION = 1;
+export const AI_RUBRIC_VERSION = 2;
 
 /** Only http(s) endpoints, and plain http only for a model on this machine. */
 export function isUsableEndpoint(endpoint: string): boolean {
@@ -70,19 +70,44 @@ export function chatCompletionsUrl(endpoint: string): string {
 	return `${trimmed}/chat/completions`;
 }
 
+/**
+ * What "AI flavour" actually is, stated as structure rather than as vocabulary.
+ *
+ * The first version of this list was a phrase inventory — "不是…而是", "说白了",
+ * "拍桌子" — and real machine-written replies outgrew it quickly: the same moves
+ * reappear in new wording every few weeks. The durable thing is the shape:
+ *
+ *  - a reversal frame that knocks down a strawman to look insightful;
+ *  - abstract nouns used as mechanisms ("平衡立刻变拉扯");
+ *  - a closing maxim that turns the paragraph into advice;
+ *  - and, underneath all three, no specific information anywhere.
+ *
+ * The last point is what a reader can actually check, so it drives the decision:
+ * look for what the reply taught you — a time, a number, a name, something that
+ * happened — before scoring the rhetoric.
+ */
 const RUBRIC = [
-	"Judge whether each reply reads as machine-written Chinese, not whether you agree with it.",
-	"Weigh these tells. None is proof on its own; they matter in combination, and plenty of human writing uses one of them.",
-	"- Padding: motion that carries no information — the same fact restated with more drama, or a conclusion announced instead of reached.",
-	'- Contrast frames: "不是…而是", "并非…而是", "反直觉的是", "并不意味着", "不再取决于…而是取决于".',
-	"- Triads: three short parallel clauses sharing an opening word, often right after a contrast.",
-	'- Glib closers: a short appraisal bolted onto the end to sound clever, typically "这…挺…".',
-	'- Inflated action: "拍桌子", "掀桌子", "扒底裤", "敲黑板", "拿命死磕", "彻底反转", "替全人类".',
-	'- Strained metaphor: "沦为…", "被困在…", "熔铸成…", scattered to make a point land harder.',
-	'- Translationese: phrasing that follows an English sentence shape, e.g. "还在被要求签".',
-	'- Stock framing: "说白了", "说真的", "换个角度", "某种程度上".',
-	"Topic, opinion, punctuation, emoji, typos, slang and brevity are never evidence on their own. A person can write about AI in plain language; a machine can write about anything.",
-	"Texts that are too short or too ordinary to judge must be abstained on, not scored in the middle.",
+	'"AI 味" is not a fixed set of phrases, it is a way of writing: rhetorical structure and abstract concepts arranged to look insightful, while carrying no information the reader can use. Judge the writing, never the opinion, topic or whether the claim is true.',
+	"Read the reply and ask first: what specific thing did I learn from it? A time, a number, a place, a name, something that happened to someone. Hold the answer — it decides the score more than any single phrase.",
+	"These structures are what produce the impression of insight. None is proof alone; two of them together, with nothing specific in the reply, is a high score.",
+	'1. Reversal frame. Set a strawman up, knock it down with a deeper-sounding claim, both halves neatly matched: "这哪是没流量，分明是…", "难怪你敢这么说，底气其实是…", "不是效率问题，而是…". People use these too, but a person usually lands on a specific thing; machine writing stops at the conclusion.',
+	'2. Closing maxim. The last clause generalises the whole reply into a quotable rule or piece of advice: "所以工具别只省时，得省心", "说到底，选择比努力重要". This is the strongest single signal in Chinese social writing — a person rarely ends every observation with an aphorism.',
+	'3. Abstract nouns as mechanisms. Concrete things are replaced by concepts, then the concepts are wired into cause and effect: "这前提一断，平衡立刻变拉扯", "把不确定性转译成可调度的资源". Every word is familiar, yet nothing in it points at a situation.',
+	"4. No specifics anywhere. No time, place, number, name or checkable event; no first-hand experience; every sentence is about how things are in general.",
+	'5. Intensity out of proportion to content. "绝了", "太真实了", "这脑洞" raise the register, and what follows adds no information — only a reaction, or a stock closing aside ("还愣着干嘛").',
+	"6. Machine-even rhythm. Short parallel clauses, a dash that pushes forward, a colon then an explanation; the paragraph has a template shape.",
+	"7. Generalised advice. Not about the thing being discussed, but a methodology extrapolated from it.",
+	"Reversal frames, dashes and abstract nouns are also how thoughtful people write. What separates them is that the person can name the case: a date, an amount, an argument they had. Weigh the reply as a whole, not the presence of a pattern.",
+	"Never count as evidence: colloquial speech, dialect, slang, profanity, typos, internet memes, emoji, short sentences, strong emotion, a blunt or wrong opinion. A real person can be crude, brief and completely specific.",
+	"Calibration. A reply that taught you something specific scores low even if it is beautifully written. A reply that sounds profound and taught you nothing scores 70-85. Unmistakable template padding with no specifics at all scores 85-100. If the reply is too short or too contentless to tell, abstain — do not score it in the middle.",
+	"These read as machine-written:",
+	'- "这哪是运气差，分明是精准踩中了平台的分发规则。" — reversal + abstract mechanism, no specifics → 90',
+	'- "难怪你敢公开说，底气其实是工具替你分担了主业——前提一断，平衡立刻变拉扯。所以别只省时间。" — dash-driven pseudo-cause, abstraction, closing maxim → 88',
+	'- "这心态绝了，换我早就跟着走了，还犹豫什么" — intensity, no information, stock aside → 72',
+	"These read as written by a person:",
+	'- "昨天试了三次都不行，最后发现是没开二步验证" — specific process and outcome → 10',
+	'- "哈哈哈这也太好笑了" — emotion with no rhetorical structure → 20',
+	'- "这个方案我保留意见，先看数据" — short, opinionated, no maxim → 25',
 ].join("\n");
 
 export function buildSystemPrompt(): string {

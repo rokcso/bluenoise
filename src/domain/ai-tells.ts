@@ -28,7 +28,8 @@ export type TellId =
 	| "inflatedAction"
 	| "oddMetaphor"
 	| "translationese"
-	| "stockOpening";
+	| "stockOpening"
+	| "closingMaxim";
 
 /** Longest excerpt kept per hit; enough to recognise, short enough to send. */
 const EXCERPT_LIMIT = 24;
@@ -44,7 +45,12 @@ const PATTERNS: TellPattern[] = [
 	{
 		id: "contrast",
 		label: 'contrast frame ("不是…而是", "而非", "并不意味着")',
-		test: /不是[^，。；？！]{1,24}[，,]?\s*而是|而并非|并非[^，。]{1,20}而是|不是[^，。]{1,20}，?是[^，。]{1,20}|并不意味着|不再取决于|反直觉(?:的)?是|恰恰是|反而是/,
+		// The reversal family: knock down a strawman, then state a deeper-sounding
+		// claim. "不是…而是" was the only member the first version knew. "哪是…分明是"
+		// joins it because it is just as specific; looser cousins like "难怪…其实"
+		// are left to the prompt, where the model can weigh them instead of a regex
+		// firing on every everyday sentence that happens to contain both words.
+		test: /不是[^，。；？！]{1,24}[，,]?\s*而是|而并非|并非[^，。]{1,20}而是|不是[^，。]{1,20}，?是[^，。]{1,20}|并不意味着|不再取决于|反直觉(?:的)?是|恰恰是|反而是|这?哪[是里][^，。；？！]{1,24}[，,]\s*(?:分明|其实|简直)/,
 	},
 	{
 		id: "closingRemark",
@@ -69,6 +75,14 @@ const PATTERNS: TellPattern[] = [
 		id: "translationese",
 		label: 'translationese ("还在被要求签", "对…进行", "作为一个…的")',
 		test: /还在被[^，。]{1,10}|被[^，。]{1,12}所[^，。]{1,12}|对[^，。]{1,12}进行(?:了)?[^，。]{1,12}|作为一个[^，。]{1,18}的|的存在的?[，。]/,
+	},
+	{
+		id: "closingMaxim",
+		label:
+			'closing maxim (a rule or piece of advice in the last clause: "所以别只省时间", "说到底…")',
+		// Needs a sentence boundary before it and a prescriptive marker inside, so
+		// an ordinary mid-sentence "所以" does not count.
+		test: /[。！？；][^。！？]{0,10}所以[^。！？]{0,24}(?:别只|不能只|不仅要|得|才是|比[^。！？]{1,8}重要)|说到底[，,][^。！？]{2,30}$/,
 	},
 	{
 		id: "stockOpening",

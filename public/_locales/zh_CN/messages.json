@@ -863,5 +863,8 @@
 	},
 	"ai_test_no_permission": {
 		"message": "浏览器还没授权访问这个接口。点一次「测试」并在弹窗里允许即可。"
+	},
+	"ai_tell_closingMaxim": {
+		"message": "收尾金句"
 	}
 }

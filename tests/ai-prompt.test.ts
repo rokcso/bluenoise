@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import { AI_THRESHOLDS } from "@/src/contracts/ai";
 import { aiCacheKey, aiFingerprint } from "@/src/domain/ai-cache";
 import {
+	AI_RUBRIC_VERSION,
 	buildJudgeRequest,
 	buildSystemPrompt,
 	buildUserPrompt,
@@ -95,6 +96,45 @@ describe("prompt", () => {
 
 	it("makes abstention a legal answer", () => {
 		expect(buildSystemPrompt()).toContain("abstain");
+	});
+
+	it("judges structure, not a fixed phrase list", () => {
+		// The list this replaces named seven phrases; machine-written Chinese moved
+		// past them within weeks. The prompt has to describe the shape.
+		const system = buildSystemPrompt();
+		for (const structure of [
+			"Reversal frame",
+			"Closing maxim",
+			"Abstract nouns as mechanisms",
+			"No specifics anywhere",
+		]) {
+			expect(system, structure).toContain(structure);
+		}
+	});
+
+	it("asks what the reader learned before it scores the rhetoric", () => {
+		expect(buildSystemPrompt()).toContain(
+			"what specific thing did I learn from it",
+		);
+	});
+
+	it("does not count ordinary human writing as evidence", () => {
+		const system = buildSystemPrompt();
+		for (const notEvidence of [
+			"colloquial",
+			"typos",
+			"emoji",
+			"short sentences",
+		])
+			expect(system, notEvidence).toContain(notEvidence);
+	});
+
+	it("carries worked examples of both answers", () => {
+		// Few-shot examples are what anchor the bands; without them the model
+		// drifts back to scoring everything in the middle.
+		const system = buildSystemPrompt();
+		expect(system).toContain("These read as machine-written:");
+		expect(system).toContain("These read as written by a person:");
 	});
 
 	it("sends the parent post and the local tells as data", () => {
@@ -258,5 +298,17 @@ describe("cache keys", () => {
 
 	it("normalizes the model name it keys on", () => {
 		expect(aiCacheKey("文本", " GPT-4o ")).toBe(aiCacheKey("文本", "gpt-4o"));
+	});
+});
+
+describe("rubric version", () => {
+	it("is part of the cache key, so a new question never reuses an old answer", () => {
+		// Bumping the rubric is what retires verdicts produced under the previous
+		// prompt; without it a rewritten rubric would keep serving old judgements.
+		expect(aiCacheKey("同一段文字", "m")).toContain(`v${AI_RUBRIC_VERSION}`);
+	});
+
+	it("was bumped when the rubric was rewritten away from a phrase list", () => {
+		expect(AI_RUBRIC_VERSION).toBeGreaterThanOrEqual(2);
 	});
 });

@@ -98,6 +98,50 @@ describe("ai tells", () => {
 		expect(worthAsking("   ", 0, 8)).toBe(false);
 	});
 
+	it("finds the reversal family, not just 不是…而是", () => {
+		// The same rhetorical move in newer clothes: the pattern list this replaces
+		// only knew one of these, and machine writing moves on every few weeks.
+		expect(
+			scanAiTells("这哪是没流量，分明是精准拿捏平台流量密码的高认知自救。").map(
+				(hit) => hit.id,
+			),
+		).toContain("contrast");
+		// "难怪…其实" is the same move with looser surface form: left to the prompt,
+		// because a regex for it fires on everyday sentences too.
+		expect(
+			scanAiTells("难怪你敢公开说，底气其实是工具替你分担了主业。").map(
+				(hit) => hit.id,
+			),
+		).not.toContain("contrast");
+	});
+
+	it("finds the closing maxim, the strongest single signal", () => {
+		expect(
+			scanAiTells("前提一断，平衡立刻变拉扯。所以工具别只省时，得省心。").map(
+				(hit) => hit.id,
+			),
+		).toContain("closingMaxim");
+	});
+
+	it("does not call an ordinary 所以 a maxim", () => {
+		// "所以我就回去了" is an everyday conjunction, not advice.
+		expect(
+			scanAiTells("我没带伞，所以我先回去了").map((hit) => hit.id),
+		).not.toContain("closingMaxim");
+	});
+
+	it("keeps the three shapes from the review out of the human corpus", () => {
+		// These are the replies a reader reported as machine-written; the lexical
+		// layer should at least have something to hand the model.
+		const machine = [
+			"这哪是没流量，分明是精准拿捏平台流量密码的高认知自救。",
+			"难怪你说互存，底气其实是AI替你分担了主业——这前提一断，平衡立刻变拉扯。所以工具别只省时，得省心。",
+		];
+		for (const text of machine) {
+			expect(scanAiTells(text).length, text).toBeGreaterThan(0);
+		}
+	});
+
 	it("gives every tell a prompt label", () => {
 		for (const id of [
 			"contrast",

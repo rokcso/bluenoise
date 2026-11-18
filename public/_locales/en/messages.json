@@ -863,5 +863,8 @@
 	},
 	"ai_test_no_permission": {
 		"message": "The browser has not granted access to this endpoint yet. Click Test and accept the prompt."
+	},
+	"ai_tell_closingMaxim": {
+		"message": "closing maxim"
 	}
 }
