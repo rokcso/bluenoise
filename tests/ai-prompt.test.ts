@@ -98,43 +98,42 @@ describe("prompt", () => {
 		expect(buildSystemPrompt()).toContain("abstain");
 	});
 
-	it("judges structure, not a fixed phrase list", () => {
-		// The list this replaces named seven phrases; machine-written Chinese moved
-		// past them within weeks. The prompt has to describe the shape.
+	it("states the phenomenon instead of handing over a checklist", () => {
+		// Two previous versions were lists — words, then seven structures — and both
+		// made the model look inside the list rather than at the reply.
 		const system = buildSystemPrompt();
-		for (const structure of [
-			"Reversal frame",
-			"Closing maxim",
-			"Abstract nouns as mechanisms",
-			"No specifics anywhere",
-		]) {
-			expect(system, structure).toContain(structure);
-		}
+		expect(system).toContain("not a set of phrases");
+		expect(system).toContain("Work from that question, not from a checklist");
 	});
 
-	it("asks what the reader learned before it scores the rhetoric", () => {
-		expect(buildSystemPrompt()).toContain(
-			"what specific thing did I learn from it",
-		);
+	it("gives the one question a reader can verify for themselves", () => {
+		expect(buildSystemPrompt()).toContain("what did you actually learn");
 	});
 
-	it("does not count ordinary human writing as evidence", () => {
+	it("says what must not count as evidence", () => {
 		const system = buildSystemPrompt();
-		for (const notEvidence of [
-			"colloquial",
-			"typos",
-			"emoji",
-			"short sentences",
-		])
+		for (const notEvidence of ["slang", "typos", "emoji", "Being wrong"])
 			expect(system, notEvidence).toContain(notEvidence);
 	});
 
-	it("carries worked examples of both answers", () => {
-		// Few-shot examples are what anchor the bands; without them the model
-		// drifts back to scoring everything in the middle.
+	it("keeps the examples as illustrations, not templates", () => {
 		const system = buildSystemPrompt();
-		expect(system).toContain("These read as machine-written:");
-		expect(system).toContain("These read as written by a person:");
+		expect(system).toContain("not a template to match");
+		// Scores baked into the examples would pin the taxonomy down by example.
+		expect(system).not.toMatch(/→ *\d\d/);
+	});
+
+	it("presents the local signals as hints, not as the definition", () => {
+		expect(buildSystemPrompt()).toContain("hints from a pattern matcher");
+	});
+
+	it("asks for the score once, in one voice", () => {
+		// The scale used to live both in the rubric and in the wrapper, so the model
+		// was told the bands twice with slightly different wording.
+		const system = buildSystemPrompt();
+		const bands = system.match(/0-20:/g) ?? [];
+		expect(bands).toHaveLength(1);
+		expect(system.match(/abstain/g)?.length ?? 0).toBeLessThanOrEqual(2);
 	});
 
 	it("sends the parent post and the local tells as data", () => {
@@ -150,6 +149,8 @@ describe("prompt", () => {
 		expect(body.parent_post).toBe("被回复的原帖");
 		expect(body.replies[0].id).toBe("r1");
 		expect(body.replies[0].local_signals.length).toBeGreaterThan(0);
+		// Terse "id: excerpt" — a verbose label reads like a definition to match.
+		expect(body.replies[0].local_signals[0]).toMatch(/^contrast: /);
 	});
 
 	it("omits the parent when the page has none", () => {

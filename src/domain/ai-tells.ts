@@ -147,6 +147,17 @@ export function scanAiTells(text: string): TellHit[] {
 	return hits;
 }
 
+/**
+ * The short form sent to the model: an id and the text that matched.
+ *
+ * Deliberately terse. The verbose label ("contrast frame (\"不是…而是\"…)") reads
+ * like a definition the model is asked to match; `id: excerpt` reads like what it
+ * is — something a scanner noticed, for the model to agree with or ignore.
+ */
+export function tellHint(id: TellId, excerpt: string): string {
+	return `${id}: “${excerpt}”`;
+}
+
 /** Prompt-facing label for a tell id. */
 export function tellLabel(id: TellId): string {
 	if (id === "triad")
