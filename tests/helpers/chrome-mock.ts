@@ -25,6 +25,12 @@ export interface ChromeMockOptions {
 	uiLanguage?: string;
 	/** Result of chrome.permissions.request. */
 	grantOrigin?: boolean;
+	/**
+	 * Canned replies per message `type`, so a test can exercise a handler's real
+	 * answers instead of the default `{ ok: true }` that fits nothing in
+	 * particular.
+	 */
+	messageReplies?: Record<string, unknown>;
 }
 
 export interface ChromeMock {
@@ -140,7 +146,11 @@ export function installChromeMock(options: ChromeMockOptions = {}): ChromeMock {
 			id: "bluenoise-test",
 			sendMessage: (message: unknown) => {
 				messages.push(message);
-				return Promise.resolve<MessageResponse>({ ok: true });
+				const type = (message as { type?: string } | null)?.type;
+				const canned = type ? options.messageReplies?.[type] : undefined;
+				return Promise.resolve<MessageResponse>(
+					canned === undefined ? { ok: true } : (canned as MessageResponse),
+				);
 			},
 			getManifest: () => ({ version: "0.0.0-test" }),
 			getURL: (path: string) => `chrome-extension://bluenoise-test/${path}`,

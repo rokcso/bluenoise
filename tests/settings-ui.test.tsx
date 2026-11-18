@@ -369,3 +369,54 @@ describe("ai flavour detection", () => {
 		expect(DEFAULTS.aiSendParent).toBe(true);
 	});
 });
+
+describe("ai connection check", () => {
+	beforeEach(() => {
+		document.body.innerHTML = "";
+	});
+
+	it("stays disabled until there is something to test", async () => {
+		installChromeMock({ sync: { [SETTINGS_KEY]: DEFAULTS } });
+		render(<SettingsApp activeSection="filtering" />);
+
+		// Open the configuration panel via the configure button.
+		fireEvent.click(
+			await screen.findByRole("button", { name: copy("ai_model_configure") }),
+		);
+
+		const test = (await screen.findByRole("button", {
+			name: copy("ai_test_button"),
+		})) as HTMLButtonElement;
+		expect(test.disabled).toBe(true);
+		expect(await screen.findByText(copy("ai_not_ready"))).toBeTruthy();
+	});
+
+	it("reports a readable reason when the endpoint answers with prose", async () => {
+		installChromeMock({
+			sync: {
+				[SETTINGS_KEY]: {
+					...DEFAULTS,
+					aiEndpoint: "https://api.example.com/v1",
+					aiModel: "gpt-4o-mini",
+				},
+			},
+			local: { "ai-detect-secrets": { apiKey: "sk-test" } },
+			messageReplies: {
+				BLUENOISE_AI_TEST: { ok: false, error: "unparsable" },
+			},
+		});
+		render(<SettingsApp activeSection="filtering" />);
+
+		fireEvent.click(
+			await screen.findByRole("button", { name: copy("ai_model_configure") }),
+		);
+		const test = (await screen.findByRole("button", {
+			name: copy("ai_test_button"),
+		})) as HTMLButtonElement;
+		await waitFor(() => expect(test.disabled).toBe(false));
+
+		fireEvent.click(test);
+
+		expect(await screen.findByText(copy("ai_test_unparsable"))).toBeTruthy();
+	});
+});

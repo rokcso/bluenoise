@@ -827,5 +827,38 @@
 	},
 	"ai_not_ready_hint": {
 		"message": "Set an endpoint, a model and a key to get judged scores. Until then the note only reports writing patterns found on this device."
+	},
+	"ai_test_action": {
+		"message": "Check the connection"
+	},
+	"ai_test_hint": {
+		"message": "Sends one short sentence, so a wrong key or model name shows up now instead of never."
+	},
+	"ai_test_button": {
+		"message": "Test"
+	},
+	"ai_test_testing": {
+		"message": "Checking…"
+	},
+	"ai_test_ok": {
+		"message": "Connected · $1 ms · the model answered $2"
+	},
+	"ai_test_not_configured": {
+		"message": "Fill in the endpoint, the model and a key first."
+	},
+	"ai_test_auth": {
+		"message": "The endpoint rejected the key. Check it, and that this key may use this model."
+	},
+	"ai_test_rate": {
+		"message": "The endpoint is rate-limiting. Wait a moment and try again."
+	},
+	"ai_test_network": {
+		"message": "Could not reach the endpoint. Check the URL and your connection."
+	},
+	"ai_test_unparsable": {
+		"message": "It answered, but not in the shape this needs. Check that the model name is a chat model."
+	},
+	"ai_test_http": {
+		"message": "The endpoint returned HTTP $1."
 	}
 }

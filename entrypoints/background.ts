@@ -1,5 +1,8 @@
 import { setLanguage, t } from "@/lib/i18n";
-import { createAiJudgeHandler } from "@/src/background/ai-detect";
+import {
+	createAiJudgeHandler,
+	testConnection,
+} from "@/src/background/ai-detect";
 import { clearLegacyAiStorage } from "@/src/background/legacy-storage";
 import type { AiJudgeRequest } from "@/src/contracts/ai";
 import {
@@ -253,7 +256,7 @@ export default defineBackground(() => {
 	 * the page world, and because the host permission belongs to this origin — the
 	 * content script asks for a verdict, it cannot reach the endpoint itself.
 	 */
-	const judgeWithAi = createAiJudgeHandler({
+	const aiDeps = {
 		settings: async () => {
 			const { settings } = await readState();
 			return {
@@ -263,12 +266,13 @@ export default defineBackground(() => {
 			};
 		},
 		now: () => Date.now(),
-		fetch: (url, init) => fetch(url, init),
+		fetch: (url: string, init: RequestInit) => fetch(url, init),
 		storage: {
-			get: (keys) => chrome.storage.local.get(keys),
-			set: (items) => chrome.storage.local.set(items),
+			get: (keys: string | string[]) => chrome.storage.local.get(keys),
+			set: (items: Record<string, unknown>) => chrome.storage.local.set(items),
 		},
-	});
+	};
+	const judgeWithAi = createAiJudgeHandler(aiDeps);
 
 	// Badge count.
 	chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -300,6 +304,9 @@ export default defineBackground(() => {
 			// Opening the popup retries a failed first-install download without
 			// replacing a successfully stored snapshot.
 			void syncMissingSubscriptions();
+		} else if (message?.type === "BLUENOISE_AI_TEST") {
+			void testConnection(aiDeps).then(sendResponse);
+			return true;
 		} else if (message?.type === "BLUENOISE_AI_JUDGE") {
 			void judgeWithAi(message as AiJudgeRequest).then(sendResponse);
 			return true;

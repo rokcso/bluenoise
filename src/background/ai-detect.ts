@@ -15,17 +15,15 @@ import {
 	AI_CACHE_KEY,
 	AI_CACHE_TTL_MS,
 	AI_MAX_BATCH,
-	AI_QUOTA_KEY,
 	AI_SECRETS_KEY,
-	AI_SESSION_MAX_REQUESTS,
 	AI_TEXT_LIMIT,
 	AI_TIMEOUT_MS,
 	type AiCacheMap,
 	type AiJudgeRequest,
 	type AiJudgeResponse,
+	type AiTestResult,
 	type AiVerdict,
 	parseAiCacheMap,
-	parseAiQuota,
 	parseAiSecrets,
 } from "@/src/contracts/ai";
 import { aiCacheKey } from "@/src/domain/ai-cache";
@@ -63,17 +61,6 @@ export interface DetectorVerdicts {
 async function readSecret(storage: DetectorDeps["storage"]): Promise<string> {
 	const stored = await storage.get(AI_SECRETS_KEY);
 	return parseAiSecrets(stored[AI_SECRETS_KEY]).apiKey;
-}
-
-async function spendQuota(
-	storage: DetectorDeps["storage"],
-): Promise<{ allowed: boolean; used: number }> {
-	const stored = await storage.get(AI_QUOTA_KEY);
-	const { count } = parseAiQuota(stored[AI_QUOTA_KEY]);
-	if (count >= AI_SESSION_MAX_REQUESTS) return { allowed: false, used: count };
-	const next = count + 1;
-	await storage.set({ [AI_QUOTA_KEY]: { count: next } });
-	return { allowed: true, used: next };
 }
 
 /** Local evidence for one reply, computed before the request is built. */
@@ -119,14 +106,6 @@ export async function judgeBatch(
 	const apiKey = await readSecret(deps.storage);
 	if (!apiKey || !settings.aiEndpoint || !settings.aiModel)
 		return { verdicts, cached: false, error: "not-configured" };
-
-	const quota = await spendQuota(deps.storage);
-	if (!quota.allowed)
-		return {
-			verdicts,
-			cached: false,
-			error: `quota-${AI_SESSION_MAX_REQUESTS}`,
-		};
 
 	const probe = buildJudgeRequest({
 		endpoint: settings.aiEndpoint,
@@ -194,6 +173,59 @@ export async function judgeBatch(
 	});
 
 	return { verdicts, cached: false };
+}
+
+/**
+ * The one sentence the connectivity check sends.
+ *
+ * It is ordinary Chinese, not a canned trick question: the point is to find out
+ * whether this endpoint, this model name and this key produce a parseable answer,
+ * and a real sentence is the cheapest way to learn that.
+ */
+const PROBE_TEXT = "这个方案值得再看一遍，细节上还有几处可以推敲。";
+
+/**
+ * Check that the configured endpoint answers.
+ *
+ * Nothing is cached and no verdict is returned: this is a health check, and a
+ * cached answer would be able to report "connected" for an endpoint that has
+ * since started refusing the key.
+ */
+export async function testConnection(
+	deps: DetectorDeps,
+): Promise<AiTestResult> {
+	const settings = await deps.settings();
+	const apiKey = await readSecret(deps.storage);
+	if (!apiKey || !settings.aiEndpoint || !settings.aiModel)
+		return { ok: false, error: "not-configured" };
+
+	const probe = buildJudgeRequest({
+		endpoint: settings.aiEndpoint,
+		model: settings.aiModel,
+		apiKey,
+		parent: "",
+		items: [{ id: "probe", text: PROBE_TEXT, tells: tellsFor(PROBE_TEXT) }],
+	});
+
+	const startedAt = deps.now();
+	const controller = new AbortController();
+	const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
+	try {
+		const response = await deps.fetch(probe.url, {
+			...probe.init,
+			signal: controller.signal,
+		});
+		const latencyMs = deps.now() - startedAt;
+		if (!response.ok)
+			return { ok: false, latencyMs, error: `http-${response.status}` };
+		const parsed = parseJudgeResponse(await response.json(), ["probe"]);
+		if (!parsed?.probe) return { ok: false, latencyMs, error: "unparsable" };
+		return { ok: true, latencyMs, score: parsed.probe.score };
+	} catch {
+		return { ok: false, error: "network" };
+	} finally {
+		clearTimeout(timer);
+	}
 }
 
 /** Message handler the background entry point registers. */

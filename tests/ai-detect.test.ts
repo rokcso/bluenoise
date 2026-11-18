@@ -8,13 +8,12 @@
  */
 
 import { describe, expect, it, vi } from "vitest";
-import { type DetectorSettings, judgeBatch } from "@/src/background/ai-detect";
 import {
-	AI_CACHE_KEY,
-	AI_QUOTA_KEY,
-	AI_SECRETS_KEY,
-	AI_SESSION_MAX_REQUESTS,
-} from "@/src/contracts/ai";
+	type DetectorSettings,
+	judgeBatch,
+	testConnection,
+} from "@/src/background/ai-detect";
+import { AI_CACHE_KEY, AI_SECRETS_KEY } from "@/src/contracts/ai";
 import { aiCacheKey } from "@/src/domain/ai-cache";
 
 const NOW = Date.UTC(2026, 0, 15, 6, 0, 0);
@@ -56,26 +55,32 @@ function setup(
 		[AI_SECRETS_KEY]: { apiKey: "sk-test" },
 		...(options.seed ?? {}),
 	});
-	const fetchMock = vi.fn(
-		options.response ??
-			(() =>
-				Promise.resolve(
-					new Response(
-						JSON.stringify({
-							choices: [
-								{
-									message: {
-										content: JSON.stringify({
-											verdicts: [{ id: "r1", score: 88, tells: ["contrast"] }],
-										}),
-									},
-								},
-							],
-						}),
-						{ status: 200 },
-					),
-				)),
-	);
+	/**
+	 * Answer whatever ids were asked about, the way a model echoes them back.
+	 * A fixed id here would make every request look unparsable.
+	 */
+	const answerAll = (_url: string, init: RequestInit) => {
+		const body = JSON.parse(String(init.body)) as {
+			messages: { role: string; content: string }[];
+		};
+		const asked = JSON.parse(body.messages[1]?.content ?? "{}") as {
+			replies?: { id: string }[];
+		};
+		const verdicts = (asked.replies ?? []).map((reply) => ({
+			id: reply.id,
+			score: 88,
+			tells: ["contrast"],
+		}));
+		return Promise.resolve(
+			new Response(
+				JSON.stringify({
+					choices: [{ message: { content: JSON.stringify({ verdicts }) } }],
+				}),
+				{ status: 200 },
+			),
+		);
+	};
+	const fetchMock = vi.fn(options.response ?? answerAll);
 	return {
 		storage,
 		fetchMock,
@@ -124,16 +129,6 @@ describe("worker detection", () => {
 		expect(fetchMock).not.toHaveBeenCalled();
 		expect(result.error).toBe("not-configured");
 		expect(result.verdicts).toEqual({});
-	});
-
-	it("stops at the session quota instead of spending without end", async () => {
-		const { deps, fetchMock } = setup({
-			seed: { [AI_QUOTA_KEY]: { count: AI_SESSION_MAX_REQUESTS } },
-		});
-		const result = await judgeBatch(request(), deps);
-
-		expect(fetchMock).not.toHaveBeenCalled();
-		expect(result.error).toBe(`quota-${AI_SESSION_MAX_REQUESTS}`);
 	});
 
 	it("reports an auth failure so the user can fix the key", async () => {
@@ -222,5 +217,61 @@ describe("worker detection", () => {
 		expect(JSON.stringify(storage.state[AI_CACHE_KEY])).not.toContain(
 			"sk-test",
 		);
+	});
+});
+
+describe("connection check", () => {
+	it("reports the round trip and the score the model gave", async () => {
+		const { deps } = setup();
+		const result = await testConnection(deps);
+
+		expect(result.ok).toBe(true);
+		expect(result.score).toBe(88);
+		expect(typeof result.latencyMs).toBe("number");
+	});
+
+	it("says so when nothing is configured", async () => {
+		const { deps, fetchMock } = setup({ seed: { [AI_SECRETS_KEY]: {} } });
+		const result = await testConnection(deps);
+
+		expect(result).toEqual({ ok: false, error: "not-configured" });
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	it("names an auth failure so the user knows what to fix", async () => {
+		const { deps } = setup({
+			response: () => Promise.resolve(new Response("nope", { status: 401 })),
+		});
+		expect((await testConnection(deps)).error).toBe("http-401");
+	});
+
+	it("reports a dead endpoint", async () => {
+		const { deps } = setup({
+			response: () => Promise.reject(new Error("ENOTFOUND")),
+		});
+		expect((await testConnection(deps)).error).toBe("network");
+	});
+
+	it("calls out an endpoint that answers with prose", async () => {
+		const { deps } = setup({
+			response: () =>
+				Promise.resolve(
+					new Response(
+						JSON.stringify({
+							choices: [{ message: { content: "Sure! Looks good." } }],
+						}),
+						{ status: 200 },
+					),
+				),
+		});
+		expect((await testConnection(deps)).error).toBe("unparsable");
+	});
+
+	it("never writes a cached verdict for the probe", async () => {
+		// A health check must not be able to report "connected" later from cache,
+		// after the endpoint has started refusing the key.
+		const { deps, storage } = setup();
+		await testConnection(deps);
+		expect(storage.state[AI_CACHE_KEY]).toBeUndefined();
 	});
 });

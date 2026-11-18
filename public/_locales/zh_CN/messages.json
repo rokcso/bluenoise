@@ -827,5 +827,38 @@
 	},
 	"ai_not_ready_hint": {
 		"message": "填好接口、模型和 Key 才会有打分判定；在此之前标注只反映本机找到的写作特征。"
+	},
+	"ai_test_action": {
+		"message": "检查连通性"
+	},
+	"ai_test_hint": {
+		"message": "发一句短文本过去，配置有问题现在就知道，而不是永远不知道。"
+	},
+	"ai_test_button": {
+		"message": "测试"
+	},
+	"ai_test_testing": {
+		"message": "正在检查…"
+	},
+	"ai_test_ok": {
+		"message": "连接正常 · $1 毫秒 · 模型返回 $2 分"
+	},
+	"ai_test_not_configured": {
+		"message": "先把接口地址、模型名和 Key 填好。"
+	},
+	"ai_test_auth": {
+		"message": "接口拒绝了这次 Key。检查 Key 是否正确、是否有权使用这个模型。"
+	},
+	"ai_test_rate": {
+		"message": "接口正在限流，稍等一会儿再试。"
+	},
+	"ai_test_network": {
+		"message": "连不上接口。检查地址和网络。"
+	},
+	"ai_test_unparsable": {
+		"message": "接口有回应，但格式不对。确认填的是对话模型的名字。"
+	},
+	"ai_test_http": {
+		"message": "接口返回 HTTP $1。"
 	}
 }

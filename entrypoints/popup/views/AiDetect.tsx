@@ -16,6 +16,7 @@ import { t } from "@/lib/i18n";
 import {
 	AI_SECRETS_KEY,
 	type AiSecrets,
+	type AiTestResult,
 	parseAiSecrets,
 } from "@/src/contracts/ai";
 import { isUsableEndpoint } from "@/src/domain/ai-prompt";
@@ -56,6 +57,11 @@ export function AiDetectSettings({ config, update }: AiSettingsProps) {
 	const [dialogOpen, setDialogOpen] = useState(false);
 	const [apiKey, setApiKey] = useState("");
 	const [saved, setSaved] = useState(false);
+	const [test, setTest] = useState<
+		| { state: "idle" }
+		| { state: "testing" }
+		| { state: "done"; result: AiTestResult }
+	>({ state: "idle" });
 
 	useEffect(() => {
 		void chrome.storage.local.get(AI_SECRETS_KEY).then((stored) => {
@@ -64,6 +70,39 @@ export function AiDetectSettings({ config, update }: AiSettingsProps) {
 	}, []);
 
 	const ready = aiReady(config.aiEndpoint, config.aiModel, apiKey);
+
+	async function runTest() {
+		setTest({ state: "testing" });
+		try {
+			const result = (await chrome.runtime.sendMessage({
+				type: "BLUENOISE_AI_TEST",
+			})) as AiTestResult | undefined;
+			setTest({
+				state: "done",
+				result: result ?? { ok: false, error: "network" },
+			});
+		} catch {
+			setTest({ state: "done", result: { ok: false, error: "network" } });
+		}
+	}
+
+	/** One line the user can act on, instead of an HTTP code. */
+	function testText(result: AiTestResult): string {
+		if (result.ok)
+			return t(
+				"ai_test_ok",
+				String(result.latencyMs ?? 0),
+				String(result.score ?? "—"),
+			);
+		const error = result.error ?? "network";
+		if (error === "not-configured") return t("ai_test_not_configured");
+		if (error === "network") return t("ai_test_network");
+		if (error === "unparsable") return t("ai_test_unparsable");
+		if (error.startsWith("http-401") || error.startsWith("http-403"))
+			return t("ai_test_auth");
+		if (error.startsWith("http-429")) return t("ai_test_rate");
+		return t("ai_test_http", error.replace("http-", ""));
+	}
 
 	async function saveKey(next: string) {
 		setApiKey(next);
@@ -208,6 +247,27 @@ export function AiDetectSettings({ config, update }: AiSettingsProps) {
 							hint={t("ai_send_parent_hint")}
 							checked={config.aiSendParent}
 							onChange={(v: boolean) => update({ aiSendParent: v })}
+						/>
+						<SettingsDivider />
+						<SettingsRow
+							label={t("ai_test_action")}
+							description={
+								test.state === "done"
+									? testText(test.result)
+									: test.state === "testing"
+										? t("ai_test_testing")
+										: t("ai_test_hint")
+							}
+							control={
+								<button
+									type="button"
+									disabled={!ready || test.state === "testing"}
+									onClick={() => void runTest()}
+									className="cursor-pointer rounded-full border border-x-border px-3 py-1.5 text-xs text-x-fg transition-colors hover:bg-x-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-x-accent/40 disabled:cursor-not-allowed disabled:opacity-50"
+								>
+									{t("ai_test_button")}
+								</button>
+							}
 						/>
 						{!ready && (
 							<>

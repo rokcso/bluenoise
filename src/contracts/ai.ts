@@ -16,8 +16,6 @@
 export const AI_SECRETS_KEY = "ai-detect-secrets";
 /** Verdicts, keyed by text fingerprint + model + rubric version. */
 export const AI_CACHE_KEY = "ai-detect-cache";
-/** Requests spent this session, so a forgotten switch cannot run up a bill. */
-export const AI_QUOTA_KEY = "ai-detect-quota";
 
 /** Verdicts older than this are re-asked rather than trusted forever. */
 export const AI_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -30,8 +28,6 @@ export const AI_MAX_BATCH = 20;
 export const AI_TEXT_LIMIT = 400;
 /** Budget for the post under discussion, the context a single reply lacks. */
 export const AI_PARENT_LIMIT = 800;
-/** Requests allowed per browser session before the guard stops spending. */
-export const AI_SESSION_MAX_REQUESTS = 50;
 /** A request that takes longer than this is abandoned, not retried blindly. */
 export const AI_TIMEOUT_MS = 15_000;
 
@@ -91,6 +87,23 @@ export interface AiJudgeResponse {
 	error?: string;
 }
 
+/**
+ * What a connectivity check found.
+ *
+ * This exists because the alternative is a switch whose state the user cannot
+ * verify: without it, a wrong key and a working detector look identical until a
+ * reply happens to be judged.
+ */
+export interface AiTestResult {
+	ok: boolean;
+	/** Round trip in ms, when a response arrived at all. */
+	latencyMs?: number;
+	/** The score the model gave the probe, when the answer parsed. */
+	score?: number | null;
+	/** Machine-readable failure: not-configured, network, http-401, unparsable. */
+	error?: string;
+}
+
 /** The stored key. One endpoint, so one credential. */
 export interface AiSecrets {
 	apiKey: string;
@@ -105,21 +118,10 @@ export interface AiCacheEntry {
 
 export type AiCacheMap = Record<string, AiCacheEntry>;
 
-/** Requests spent in this browser session. */
-export interface AiQuota {
-	count: number;
-}
-
 export function parseAiSecrets(value: unknown): AiSecrets {
 	const stored = value as Partial<AiSecrets> | undefined;
 	const apiKey = typeof stored?.apiKey === "string" ? stored.apiKey.trim() : "";
 	return { apiKey };
-}
-
-export function parseAiQuota(value: unknown): AiQuota {
-	const stored = value as Partial<AiQuota> | undefined;
-	const count = typeof stored?.count === "number" ? stored.count : 0;
-	return { count: Number.isFinite(count) && count > 0 ? count : 0 };
 }
 
 export function isAiCacheEntry(value: unknown): value is AiCacheEntry {
