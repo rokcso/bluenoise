@@ -119,6 +119,8 @@ export default defineBackground(() => {
 		void clearLegacyAiStorage({
 			local: chrome.storage.local,
 			sync: chrome.storage.sync,
+		}).catch((error) => {
+			console.debug("[BlueNoise] Legacy storage sweep failed:", error);
 		});
 		chrome.alarms.create("keyword-sync", {
 			delayInMinutes: 1,
@@ -252,6 +254,23 @@ export default defineBackground(() => {
 	});
 
 	/**
+	 * Answer a message handler without leaving a rejection loose.
+	 *
+	 * `sendResponse` throws when the port has already closed — the tab navigated,
+	 * or the content script was torn down mid-request. That rejection would be
+	 * unhandled inside the worker, and an unhandled rejection in a service worker
+	 * is not a log line: Chrome may terminate it and re-fetch the script.
+	 */
+	function replyLater(
+		work: Promise<unknown>,
+		sendResponse: (response?: unknown) => void,
+	): void {
+		work.then(sendResponse).catch((error) => {
+			console.debug("[BlueNoise] Message handler failed:", error);
+		});
+	}
+
+	/**
 	 * AI-flavour detection. The request is made here because the key never enters
 	 * the page world, and because the host permission belongs to this origin — the
 	 * content script asks for a verdict, it cannot reach the endpoint itself.
@@ -309,10 +328,10 @@ export default defineBackground(() => {
 			// replacing a successfully stored snapshot.
 			void syncMissingSubscriptions();
 		} else if (message?.type === "BLUENOISE_AI_TEST") {
-			void testConnection(aiDeps).then(sendResponse);
+			replyLater(testConnection(aiDeps), sendResponse);
 			return true;
 		} else if (message?.type === "BLUENOISE_AI_JUDGE") {
-			void judgeWithAi(message as AiJudgeRequest).then(sendResponse);
+			replyLater(judgeWithAi(message as AiJudgeRequest), sendResponse);
 			return true;
 		} else if (message?.type === "BLUENOISE_SYNC_ACCOUNT_LIST") {
 			const sourceId =

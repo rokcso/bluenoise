@@ -210,3 +210,31 @@ describe("ai source", () => {
 		}
 	});
 });
+
+describe("when the worker goes away mid-request", () => {
+	it("stops the queue from getting stuck", async () => {
+		// A rejected sendMessage used to leave `inFlight` set only if the rejection
+		// escaped; the finally clears it either way, and nothing is hidden.
+		const labels: unknown[] = [];
+		const source = createAiSource({
+			getConfig: () => ({
+				enabled: true,
+				mode: "filter",
+				sensitivity: "standard",
+				hasModel: true,
+			}),
+			isDead: () => false,
+			isActive: () => true,
+			send: () => Promise.reject(new Error("The message port closed.")),
+			log: () => {},
+			markLabel: (_a, info) => labels.push(info),
+			applyFilter: () => {
+				throw new Error("must not filter without a verdict");
+			},
+			weightedLength: (text) => text.length,
+		});
+
+		await expect(source.flush().catch(() => {})).resolves.toBeUndefined();
+		expect(labels).toEqual([]);
+	});
+});

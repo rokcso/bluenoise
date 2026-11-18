@@ -31,6 +31,8 @@ export interface ChromeMockOptions {
 	 * particular.
 	 */
 	messageReplies?: Record<string, unknown>;
+	/** Make every sendMessage reject, as if the worker or port went away. */
+	failMessages?: boolean;
 }
 
 export interface ChromeMock {
@@ -147,6 +149,8 @@ export function installChromeMock(options: ChromeMockOptions = {}): ChromeMock {
 			id: "bluenoise-test",
 			sendMessage: (message: unknown) => {
 				messages.push(message);
+				if (options.failMessages)
+					return Promise.reject(new Error("The message port closed."));
 				const type = (message as { type?: string } | null)?.type;
 				const canned = type ? options.messageReplies?.[type] : undefined;
 				return Promise.resolve<MessageResponse>(
