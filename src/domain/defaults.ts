@@ -12,6 +12,15 @@ function clampDimOpacity(value: unknown): number {
 	return Math.min(MAX_DIM_OPACITY, Math.max(MIN_DIM_OPACITY, numeric));
 }
 
+const MAIN_COLUMN_WIDTHS = new Set(["default", "wide", "xwide"] as const);
+
+function normalizeColumnWidth(value: unknown): AppConfig["mainColumnWidth"] {
+	return typeof value === "string" &&
+		MAIN_COLUMN_WIDTHS.has(value as AppConfig["mainColumnWidth"])
+		? (value as AppConfig["mainColumnWidth"])
+		: "default";
+}
+
 export const DEFAULTS: AppConfig = {
 	theme: "auto",
 	language: "auto",
@@ -24,6 +33,14 @@ export const DEFAULTS: AppConfig = {
 	showBadgeCount: true,
 	showActualReplyCount: false,
 	collapseSidebar: false,
+	hideRightSidebar: false,
+	mainColumnWidth: "default",
+	hideNavExtras: false,
+	hideForYouTab: false,
+	hideTopicTabs: false,
+	hidePostMetrics: false,
+	hideRelevantPeople: false,
+	hidePostGrokButton: false,
 	hidePremiumPromo: false,
 	hidePremiumFeaturePrompt: false,
 	hideFooter: false,
@@ -83,6 +100,7 @@ export function loadConfig(partial: unknown): AppConfig {
 		...DEFAULTS,
 		...stored,
 		dimOpacity: clampDimOpacity(stored.dimOpacity),
+		mainColumnWidth: normalizeColumnWidth(stored.mainColumnWidth),
 		keywordSourceEnabled: {
 			...DEFAULTS.keywordSourceEnabled,
 			...stored.keywordSourceEnabled,

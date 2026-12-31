@@ -910,12 +910,13 @@ function injectMenuItems(menu: HTMLElement): void {
 		oldItem.remove();
 	}
 	const template = menu.querySelector<HTMLElement>(
-		`:scope > [role="menuitem"]:not(.${MENU_ITEM_CLASS})`,
+		`[role="menuitem"]:not(.${MENU_ITEM_CLASS})`,
 	);
+	const listContainer = template?.parentElement ?? menu;
 	// Append after X's native items; never add data-testid (see sanitizeRevealClone).
 	const whitelist = buildMenuAction(article, "whitelist", template);
 	const blacklist = buildMenuAction(article, "blacklist", template);
-	menu.append(whitelist, blacklist);
+	listContainer.append(whitelist, blacklist);
 	hideTweetMenuToken();
 }
 

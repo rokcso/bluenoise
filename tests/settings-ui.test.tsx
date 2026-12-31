@@ -253,6 +253,46 @@ describe("reorganized settings pages", () => {
 			]),
 		);
 	});
+
+	it("enables page cleanup when selecting a wide reading column or hiding the right sidebar", async () => {
+		const chrome = installChromeMock({
+			sync: {
+				[SETTINGS_KEY]: { ...DEFAULTS, pageCleanupEnabled: false },
+			},
+		});
+		render(<SettingsApp activeSection="page-cleanup" />);
+
+		const wideButton = await screen.findByRole("button", {
+			name: copy("column_width_wide"),
+		});
+		fireEvent.click(wideButton);
+
+		await waitFor(() =>
+			expect(
+				chrome.writes.sync.flatMap((write) => Object.entries(write)),
+			).toContainEqual([
+				SETTINGS_KEY,
+				expect.objectContaining({
+					pageCleanupEnabled: true,
+					mainColumnWidth: "wide",
+				}),
+			]),
+		);
+
+		const hideRightSwitch = screen.getByRole("switch", {
+			name: copy("hide_right_sidebar"),
+		});
+		fireEvent.click(hideRightSwitch);
+
+		await waitFor(() =>
+			expect(
+				chrome.writes.sync.flatMap((write) => Object.entries(write)),
+			).toContainEqual([
+				SETTINGS_KEY,
+				expect.objectContaining({ hideRightSidebar: true }),
+			]),
+		);
+	});
 });
 
 describe("every setting explains itself", () => {

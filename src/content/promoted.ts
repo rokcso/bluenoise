@@ -1,3 +1,4 @@
+import { hasFiberPromotion } from "@/src/content/fiber";
 import {
 	CARD_SEL,
 	CELL_SEL,
@@ -5,8 +6,10 @@ import {
 	PLACEMENT_SEL,
 } from "@/src/content/selectors";
 
-/** X wraps promoted articles in placementTracking; media can contain it too. */
+/** X marks promoted articles via Relay fiber `promotion` props (or legacy placementTracking wrappers). */
 export function isPromotedPost(article: Element): boolean {
+	if (hasFiberPromotion(article)) return true;
+
 	const cell = article.closest(CELL_SEL);
 	if (!cell) return false;
 
@@ -26,5 +29,16 @@ export function isMediaAd(article: Element): boolean {
 
 /** A promoted post whose payload is a link card. */
 export function isCardAd(article: Element): boolean {
-	return isPromotedPost(article) && Boolean(article.querySelector(CARD_SEL));
+	if (!isPromotedPost(article)) return false;
+	for (const card of article.querySelectorAll(CARD_SEL)) {
+		const href = card.getAttribute("href");
+		if (!href) return true;
+		try {
+			const host = new URL(href).hostname;
+			if (host !== "x.com" && host !== "twitter.com") return true;
+		} catch {
+			return true;
+		}
+	}
+	return false;
 }

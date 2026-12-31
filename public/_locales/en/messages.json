@@ -576,6 +576,63 @@
 	"collapse_sidebar_hint": {
 		"message": "Icon-only navigation everywhere, including pages where X hides its collapse button."
 	},
+	"hide_right_sidebar": {
+		"message": "Hide right sidebar"
+	},
+	"hide_right_sidebar_hint": {
+		"message": "Removes the entire right sidebar and centers the main timeline."
+	},
+	"main_column_width": {
+		"message": "Timeline reading width"
+	},
+	"main_column_width_hint": {
+		"message": "Widens the main column for easier reading of long posts and screenshots."
+	},
+	"column_width_default": {
+		"message": "Standard"
+	},
+	"column_width_wide": {
+		"message": "Wide"
+	},
+	"column_width_xwide": {
+		"message": "Extra wide"
+	},
+	"hide_nav_extras": {
+		"message": "Slim left navigation"
+	},
+	"hide_nav_extras_hint": {
+		"message": "Hides Grok, Money, Calls, Creator Studio, Articles, and History from the left rail."
+	},
+	"hide_for_you_tab": {
+		"message": "Hide “For You” tab"
+	},
+	"hide_for_you_tab_hint": {
+		"message": "Removes the algorithmic “For You” tab from the home header."
+	},
+	"hide_topic_tabs": {
+		"message": "Hide extra topic tabs"
+	},
+	"hide_topic_tabs_hint": {
+		"message": "Removes extra interest channel tabs and the “+” timeline button."
+	},
+	"hide_post_metrics": {
+		"message": "Hide engagement counts"
+	},
+	"hide_post_metrics_hint": {
+		"message": "Hides reply, repost, and like numbers while keeping buttons clickable."
+	},
+	"hide_relevant_people": {
+		"message": "No “Relevant people”"
+	},
+	"hide_relevant_people_hint": {
+		"message": "Removes the “Relevant people” card from the sidebar on post pages."
+	},
+	"hide_post_grok_button": {
+		"message": "No in-post Grok button"
+	},
+	"hide_post_grok_button_hint": {
+		"message": "Removes the Grok “explain this post” icon from individual posts."
+	},
 	"reveal_on_hover": {
 		"message": "Peek around the cursor"
 	},

@@ -34,4 +34,28 @@ describe("configuration defaults", () => {
 			DEFAULT_DIM_OPACITY,
 		);
 	});
+
+	it("normalizes mainColumnWidth and defaults new makeover options off", () => {
+		const defaults = loadConfig(undefined);
+		expect(defaults.mainColumnWidth).toBe("default");
+		expect(defaults.hideRightSidebar).toBe(false);
+		expect(defaults.hideNavExtras).toBe(false);
+		expect(defaults.hideForYouTab).toBe(false);
+		expect(defaults.hideTopicTabs).toBe(false);
+		expect(defaults.hidePostMetrics).toBe(false);
+		expect(defaults.hideRelevantPeople).toBe(false);
+		expect(defaults.hidePostGrokButton).toBe(false);
+
+		expect(loadConfig({ mainColumnWidth: "wide" }).mainColumnWidth).toBe(
+			"wide",
+		);
+		expect(loadConfig({ mainColumnWidth: "xwide" }).mainColumnWidth).toBe(
+			"xwide",
+		);
+		expect(
+			loadConfig({
+				mainColumnWidth: "invalid" as unknown as "default",
+			}).mainColumnWidth,
+		).toBe("default");
+	});
 });
