@@ -87,25 +87,69 @@ function findUserNode(
 	return null;
 }
 
+function decodeRelayUserId(value: unknown): string | undefined {
+	if (typeof value !== "string") return undefined;
+	try {
+		const decoded = atob(value);
+		const match = decoded.match(/^User:(\d+)$/);
+		return match?.[1];
+	} catch {
+		return undefined;
+	}
+}
+
+function getFiberRoot(el: Element): unknown {
+	const fiberKey = Object.keys(el).find((k) => k.startsWith(FIBER_KEY_PREFIX));
+	if (!fiberKey) return undefined;
+	return (el as unknown as Record<string, unknown>)[fiberKey];
+}
+
+/**
+ * Read a Relay `props.user` object attached directly to the author header's
+ * React fiber on X's redesigned web app (`{ rest_id, __id: "VXNlcjo..." }`).
+ */
+function readRelayUserId(
+	props: unknown,
+	expectedHandle: string | undefined,
+): string | undefined {
+	if (!props || typeof props !== "object") return undefined;
+	const user = (props as Record<string, unknown>).user;
+	if (!user || typeof user !== "object" || isDomNode(user)) return undefined;
+	const rec = user as Record<string, unknown>;
+	const screenName = normalizeScreenName(
+		rec.screen_name ??
+			(rec.legacy as Record<string, unknown> | undefined)?.screen_name,
+	);
+	if (expectedHandle && screenName && screenName !== expectedHandle) {
+		return undefined;
+	}
+	const relayId = decodeRelayUserId(rec.__id);
+	if (relayId) return relayId;
+	if (rec.__typename === "User" || "__fragments" in rec) {
+		return numericId(rec.rest_id);
+	}
+	return undefined;
+}
+
 /**
  * Extract the numeric user id for the account whose tweet lives at `el`.
- * `expectedHandle` (optional) disambiguates which User node to pick.
+ * Passing the author header node lets X's Relay build resolve in a single hop;
+ * falling back to the article covers older GraphQL trees.
  */
 export function readFiberUserId(
 	el: Element,
 	expectedHandle?: string,
 ): string | undefined {
 	try {
-		const fiberKey = Object.keys(el).find((k) =>
-			k.startsWith(FIBER_KEY_PREFIX),
-		);
-		if (!fiberKey) return undefined;
 		const want = normalizeScreenName(expectedHandle);
 		// biome-ignore lint/suspicious/noExplicitAny: React internals are untyped
-		let node: any = (el as unknown as Record<string, unknown>)[fiberKey];
+		let node: any = getFiberRoot(el);
+		if (!node) return undefined;
 		const seen = new Set<object>();
 		const budget = { n: FIBER_WALK_BUDGET };
 		for (let i = 0; node && i < FIBER_MAX_ANCESTORS; i++) {
+			const relayId = readRelayUserId(node.memoizedProps, want);
+			if (relayId) return relayId;
 			for (const bag of [node.memoizedProps, node.memoizedState]) {
 				const user = findUserNode(bag, seen, 0, budget, want);
 				if (user) {
@@ -120,4 +164,40 @@ export function readFiberUserId(
 		/* X internals changed → graceful empty */
 	}
 	return undefined;
+}
+
+/** Read the tweet's numeric id from X's Relay fiber props (`tweet.permalink.restId`). */
+export function readFiberTweetId(article: Element): string | null {
+	try {
+		// biome-ignore lint/suspicious/noExplicitAny: React internals are untyped
+		let node: any = getFiberRoot(article);
+		for (let i = 0; node && i < 12; i++) {
+			const tweet = node.memoizedProps?.tweet;
+			const id =
+				numericId(tweet?.permalink?.restId) ??
+				numericId(tweet?.rest_id) ??
+				numericId(tweet?.restId);
+			if (id) return id;
+			node = node.return;
+		}
+	} catch {
+		/* graceful fallback */
+	}
+	return null;
+}
+
+/** True when X's Relay fiber attaches a promotion payload to this article. */
+export function hasFiberPromotion(article: Element): boolean {
+	try {
+		// biome-ignore lint/suspicious/noExplicitAny: React internals are untyped
+		let node: any = getFiberRoot(article);
+		for (let i = 0; node && i < 12; i++) {
+			const promotion = node.memoizedProps?.promotion;
+			if (promotion && typeof promotion === "object") return true;
+			node = node.return;
+		}
+	} catch {
+		/* graceful fallback */
+	}
+	return false;
 }

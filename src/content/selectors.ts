@@ -11,39 +11,44 @@
  * decisions. Those live in `evaluation.ts` / `marking.ts`.
  */
 
-import { readFiberUserId } from "@/src/content/fiber";
+import { readFiberTweetId, readFiberUserId } from "@/src/content/fiber";
 import type { AccountIdentity } from "@/src/domain/account-list";
 
 /* ---------- X's DOM contract ---------- */
 
 /** A tweet in a timeline or in a conversation. */
-export const ARTICLE_SEL =
-	'article[data-testid="tweet"], article[role="article"]';
-/** X's virtualized row wrapper. Filtering marks the row, not the article. */
-export const CELL_SEL = 'div[data-testid="cellInnerDiv"]';
+export const ARTICLE_SEL = "article";
+/** X's virtualized row wrapper. */
+export const CELL_SEL =
+	'li[data-index], div[data-index], div[data-testid="cellInnerDiv"]';
 /** The body text node of a tweet. */
 export const TWEET_TEXT_SEL =
-	'[data-testid="tweetText"], [data-testid="postText"]';
+	'[id$="-text"], [data-testid="tweetText"], [data-testid="postText"]';
 /** The author block (display name + @handle). */
 export const USER_NAME_SEL =
-	'[data-testid="User-Name"], [data-testid="userName"]';
-/** Wrapper X puts around a promoted post inside a cell. */
+	'[id$="-author"], [data-testid="User-Name"], [data-testid="userName"]';
+/** Wrapper X puts around a promoted post inside a legacy cell. */
 export const PLACEMENT_SEL = '[data-testid="placementTracking"]';
+/** Attachments region on X's redesigned post layout. */
+export const ATTACHMENTS_SEL = '[id$="-attachments"]';
 /** Media containers, used to classify media-only ads. */
 export const MEDIA_SEL =
-	'[data-testid="videoPlayer"], [data-testid="tweetPhoto"]';
+	'[id$="-attachments"] img, [id$="-attachments"] video, [data-testid="videoPlayer"], [data-testid="tweetPhoto"]';
 /** Link-card container, used to classify card ads. */
-export const CARD_SEL = '[data-testid="card.wrapper"]';
+export const CARD_SEL =
+	'[id$="-attachments"] a[href^="http"], [data-testid="card.wrapper"]';
 /** Official link X attaches to accounts it labels (parody / fan / automated). */
 export const AUTHENTICITY_LINK_SEL =
 	'a[href="https://help.x.com/rules-and-policies/authenticity"]';
-/** Any link pointing at a status; the one wrapping <time> is the tweet's own. */
+/** Any link pointing at a status; the timestamp link is the tweet's own. */
 export const STATUS_LINK_SEL = 'a[href*="/status/"]';
 /** X's dropdown portal and the ⋯ button that opens it. */
-export const MENU_SEL = '[data-testid="Dropdown"]';
-export const MENU_OPENER_SEL = '[data-testid="caret"][aria-haspopup="menu"]';
+export const MENU_SEL =
+	'[role="menu"][data-slot="xds-menu-content"], [data-testid="Dropdown"]';
+export const MENU_OPENER_SEL =
+	'button[data-slot="xds-menu-trigger"][aria-haspopup="menu"]:has(use[href="#icon-more-dots-hor"]), [data-testid="caret"][aria-haspopup="menu"]';
 /** The conversation column; used to notice reply-list updates. */
-export const REGION_SEL = 'section[role="region"]';
+export const REGION_SEL = 'main, [role="main"], section[role="region"]';
 
 /**
  * Every node whose appearance can change an article's preset classification
@@ -52,6 +57,7 @@ export const REGION_SEL = 'section[role="region"]';
  */
 export const PRESET_MARKER_SEL = [
 	PLACEMENT_SEL,
+	ATTACHMENTS_SEL,
 	MEDIA_SEL,
 	CARD_SEL,
 	AUTHENTICITY_LINK_SEL,
@@ -122,17 +128,49 @@ export function readAuthorName(article: Element): string {
 	return readTextContent(article.querySelector(USER_NAME_SEL));
 }
 
-/** The cell row X renders around an article, or the article itself. */
+/**
+ * The row X renders around an article, or the article's own post wrapper.
+ *
+ * On status pages X's virtualizer groups a reply and its author follow-up into
+ * a single `li[data-index]`. Marking that shared `<li>` would hide unrelated
+ * sibling replies, so fall back to the per-post `[data-href]` container or the
+ * article itself when a cell holds more than one post.
+ */
 export function rowOf(article: Element): Element {
-	return article.closest(CELL_SEL) ?? article;
+	const cell = article.closest(CELL_SEL);
+	if (cell && cell.querySelectorAll(ARTICLE_SEL).length <= 1) return cell;
+	const postFrame = article.closest("[data-href]");
+	if (postFrame && (!cell || cell.contains(postFrame))) return postFrame;
+	return article;
 }
 
 /** Numeric id of the tweet rendered by `article`, read from its own permalink. */
 export function tweetIdOf(article: Element): string | null {
+	const timeLink = article.querySelector<HTMLAnchorElement>(
+		'a[id$="-time"][href*="/status/"]',
+	);
+	const timeId = timeLink?.getAttribute("href")?.match(/\/status\/(\d+)/)?.[1];
+	if (timeId) return timeId;
+
 	for (const link of article.querySelectorAll<HTMLAnchorElement>(
 		STATUS_LINK_SEL,
 	)) {
 		if (!link.querySelector("time")) continue;
+		const id = link.getAttribute("href")?.match(/\/status\/(\d+)/)?.[1];
+		if (id) return id;
+	}
+
+	const fiberId = readFiberTweetId(article);
+	if (fiberId) return fiberId;
+
+	const frameHref = article.closest("[data-href]")?.getAttribute("data-href");
+	const frameId = frameHref?.match(/\/status\/(\d+)/)?.[1];
+	if (frameId) return frameId;
+
+	for (const link of article.querySelectorAll<HTMLAnchorElement>(
+		STATUS_LINK_SEL,
+	)) {
+		if (link.closest('[data-slot="embedded-tweet-frame"]')) continue;
 		const id = link.getAttribute("href")?.match(/\/status\/(\d+)/)?.[1];
 		if (id) return id;
 	}
@@ -229,8 +267,12 @@ export function readAuthorIdentity(
 		}
 	}
 	// The fiber walk is budgeted but not free — skip it for keyword-only setups,
-	// where the cheap DOM reads below are enough.
-	const fiberId = needId ? readFiberUserId(article, handle) : undefined;
+	// where the cheap DOM reads below are enough. Check the author block first
+	// because X's Relay build attaches `props.user` directly above it.
+	const fiberId = needId
+		? ((name ? readFiberUserId(name, handle) : undefined) ??
+			readFiberUserId(article, handle))
+		: undefined;
 	const attrId =
 		article.getAttribute("data-user-id") ??
 		name?.getAttribute("data-user-id") ??

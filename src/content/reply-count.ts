@@ -91,7 +91,9 @@ export function createReplyCountController(
 	}
 
 	function record(mainTweet: Element): number | null {
-		const conversation = mainTweet.closest('section[role="region"]');
+		const conversation = mainTweet.closest(
+			'main, [role="main"], section[role="region"]',
+		);
 		const rootId = tweetIdOf(mainTweet);
 		if (!conversation || !rootId) return null;
 		const ledger = ledgerFor(rootId);
@@ -128,15 +130,25 @@ export function createReplyCountController(
 		return [...ledger.values()].filter(Boolean).length;
 	}
 
+	function findReplyCountText(button: HTMLButtonElement): HTMLElement | null {
+		const legacy = button.querySelector<HTMLElement>(
+			'[data-testid="app-text-transition-container"]',
+		)?.firstElementChild;
+		if (legacy instanceof HTMLElement) return legacy;
+		for (const el of button.querySelectorAll<HTMLElement>("span")) {
+			if (el.children.length > 0) continue;
+			const value = el.textContent?.trim() ?? "";
+			if (/^\d[\d,.\sKkMmWw万亿]*$/.test(value)) return el;
+		}
+		return null;
+	}
+
 	function render(article: Element, count: number): void {
 		const button = article.querySelector<HTMLButtonElement>(
-			'button[data-testid="reply"]',
+			'button:has(use[href="#icon-reply"]), button[data-testid="reply"]',
 		);
-		const container = button?.querySelector<HTMLElement>(
-			'[data-testid="app-text-transition-container"]',
-		);
-		const text = container?.firstElementChild;
-		if (!button || !(text instanceof HTMLElement)) return;
+		const text = button ? findReplyCountText(button) : null;
+		if (!button || !text) return;
 		const formatted = count.toLocaleString();
 		let state = [...displayed].find((item) => item.button === button);
 		if (!state) {

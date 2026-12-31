@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { readFiberUserId } from "@/src/content/fiber";
+import {
+	hasFiberPromotion,
+	readFiberTweetId,
+	readFiberUserId,
+} from "@/src/content/fiber";
 
 function withFiber(value: unknown, fiberValue: unknown): Element {
 	(value as Record<string, unknown>).__reactFiber$test = fiberValue;
@@ -82,5 +86,46 @@ describe("readFiberUserId", () => {
 		b.description = "";
 		const el = withFiber({}, { memoizedProps: { x: a }, memoizedState: null });
 		expect(readFiberUserId(el, "cyclic")).toBe("7");
+	});
+
+	it("reads X's redesigned Relay props.user with base64 __id and rest_id", () => {
+		const el = withFiber(
+			{},
+			{
+				memoizedProps: {
+					user: {
+						rest_id: "972354769",
+						__id: "VXNlcjo5NzIzNTQ3Njk=",
+						__fragments: {},
+					},
+				},
+				memoizedState: null,
+			},
+		);
+		expect(readFiberUserId(el, "some_handle")).toBe("972354769");
+	});
+});
+
+describe("readFiberTweetId and hasFiberPromotion", () => {
+	it("extracts tweet restId from Relay permalink props", () => {
+		const el = withFiber(
+			{},
+			{
+				memoizedProps: {
+					tweet: { permalink: { restId: "2138526068520972511" } },
+				},
+			},
+		);
+		expect(readFiberTweetId(el)).toBe("2138526068520972511");
+	});
+
+	it("detects Relay promotion props on promoted articles", () => {
+		const promo = withFiber(
+			{},
+			{ memoizedProps: { promotion: { impressionId: "imp-1" } } },
+		);
+		const normal = withFiber({}, { memoizedProps: { promotion: null } });
+		expect(hasFiberPromotion(promo)).toBe(true);
+		expect(hasFiberPromotion(normal)).toBe(false);
 	});
 });
