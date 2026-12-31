@@ -24,6 +24,22 @@ export interface AppConfig {
 	showActualReplyCount: boolean;
 	/** Always show X's left navigation sidebar in its compact icon-only layout. */
 	collapseSidebar: boolean;
+	/** Hide the entire right sidebar column and center the main timeline. */
+	hideRightSidebar: boolean;
+	/** Override X's main timeline column width (`--x-main-column-width`). */
+	mainColumnWidth: "default" | "wide" | "xwide";
+	/** Hide non-core left navigation entries (Grok, Money, Calls, Studio, Articles, History, Premium). */
+	hideNavExtras: boolean;
+	/** Hide the "For You" tab in the home timeline header. */
+	hideForYouTab: boolean;
+	/** Hide extra topic tabs and the tab-manager "+" button in the home header. */
+	hideTopicTabs: boolean;
+	/** Hide reply/repost/like/bookmark counts on posts while keeping buttons clickable. */
+	hidePostMetrics: boolean;
+	/** Hide the "Relevant people" sidebar card on post detail pages. */
+	hideRelevantPeople: boolean;
+	/** Hide the Grok "explain this post" button inside individual posts. */
+	hidePostGrokButton: boolean;
 	/** Hide X's in-timeline "Subscribe to Premium" upsell ad card. */
 	hidePremiumPromo: boolean;
 	/** Hide X's in-timeline prompt advertising unlocked Premium features. */

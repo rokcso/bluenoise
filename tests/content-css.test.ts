@@ -7,17 +7,97 @@ const css = readFileSync(
 );
 
 describe("collapsed navigation sidebar styles", () => {
-	it("hide only navigation labels, not nested unread badges", () => {
+	it("drives X's native sidebar expansion CSS variables instead of mutating classes", () => {
 		expect(css).toContain(
-			`nav[role="navigation"]
-	> :is(a, button)
-	> div
-	> div[dir]`,
+			"[data-bluenoise-collapse-sidebar] [data-app-frame-nav] > div",
+		);
+		expect(css).toContain("--x-sidebar-open: 0 !important;");
+		expect(css).toContain("--x-sidebar-expanded: 0 !important;");
+	});
+});
+
+describe("layout width and right-sidebar cleanup", () => {
+	it("overrides X's native --x-main-column-width token for wide layouts", () => {
+		expect(css).toContain(
+			'[data-bluenoise-column-width="wide"] [data-app-frame]',
+		);
+		expect(css).toContain("--x-main-column-width: 720px !important;");
+		expect(css).toContain(
+			'[data-bluenoise-column-width="xwide"] [data-app-frame]',
+		);
+		expect(css).toContain("--x-main-column-width: 820px !important;");
+	});
+
+	it("scopes right-sidebar hiding to auxiliary sidebar panes", () => {
+		expect(css).toContain("[data-bluenoise-hide-right-sidebar]");
+		expect(css).toContain('[data-testid="SearchBox_Search_Input"]');
+		expect(css).toContain("[data-who-to-follow]");
+		expect(css).toContain('nav a[href$="/tos"]');
+	});
+});
+
+describe("redesigned X distraction rules", () => {
+	it("targets Grok and Chat launchers in the floating xds-dock", () => {
+		expect(css).toContain(
+			'[data-slot="xds-dock-window"]:has([data-icon="icon-logo-grok"])',
+		);
+		expect(css).toContain(
+			'[data-slot="xds-dock-window"]:has([data-icon="icon-chat"])',
+		);
+	});
+
+	it("hides in-post Grok explain buttons without hiding sibling Bookmark/Share wrappers", () => {
+		expect(css).toMatch(
+			/\[data-bluenoise-hide-post-grok\]\s+article\s+button:has\(\[data-icon="icon-logo-grok"\]\)/,
 		);
 		expect(css).not.toContain(
-			`:is(nav[role="navigation"], [data-testid="SideNav_AccountSwitcher_Button"])
-	[dir]`,
+			'div:has(> button > span > svg[data-icon="icon-logo-grok"])',
 		);
+	});
+
+	it("never nests :has() inside :has() (invalid in CSS Selectors Level 4)", () => {
+		// Find every `:has(` and verify no nested `:has(` appears before its matching `)`.
+		for (
+			let i = css.indexOf(":has(");
+			i !== -1;
+			i = css.indexOf(":has(", i + 5)
+		) {
+			let depth = 0;
+			let body = "";
+			for (let j = i + 4; j < css.length; j++) {
+				const ch = css[j];
+				if (ch === "(") depth++;
+				else if (ch === ")") depth--;
+				body += ch;
+				if (depth === 0) break;
+			}
+			expect(body.slice(1, -1)).not.toContain(":has(");
+		}
+	});
+
+	it("hides non-core left navigation entries without touching Home or Notifications", () => {
+		expect(css).toContain("[data-bluenoise-hide-nav-extras]");
+		expect(css).toContain('[href="/i/grok"]');
+		expect(css).toContain('[href="/i/money"]');
+		expect(css).toContain('[href="/i/calls"]');
+		expect(css).toContain('[href="/compose/articles"]');
+	});
+
+	it("supports hiding the For You tab and extra topic tabs", () => {
+		expect(css).toContain(
+			'[data-bluenoise-hide-for-you-tab]\n\t[data-page-header]\n\t[role="tab"][data-pinned-timeline="for-you"]',
+		);
+		expect(css).toContain(
+			'[data-bluenoise-hide-topic-tabs]\n\t[data-page-header]\n\t[role="tab"]:not([data-pinned-timeline])',
+		);
+	});
+
+	it("hides sidebar sports score cards and Premium prompts", () => {
+		expect(css).toContain("[data-bluenoise-hide-sports]");
+		expect(css).toContain('div:has(> [data-testid$="_scores_sidebar"])');
+		expect(css).toContain("[data-bluenoise-hide-premium-feature-prompt]");
+		expect(css).toContain('a[href^="/i/premium"]');
+		expect(css).not.toContain("你已解锁");
 	});
 });
 
@@ -42,14 +122,10 @@ describe("dim mode", () => {
 	});
 
 	it("keeps the reveal veil above the tweet's z-indexed content", () => {
-		// Without this the opacity:1 reveal drops the content's stacking context
-		// and X's z-indexed descendants paint over the veil.
 		expect(css).toContain("isolation: isolate");
 	});
 
 	it("keeps the reveal veil as dim as the resting content", () => {
-		// The veil alpha must mirror the configured opacity, otherwise hovering
-		// always looks like 15% regardless of the dimOpacity setting.
 		expect(css).toContain("calc(1 - var(--bluenoise-opacity))");
 	});
 });
@@ -78,41 +154,5 @@ describe("collapsed filtering styles", () => {
 		expect(css).toContain("@keyframes bluenoise-collapse-enter");
 		expect(css).toContain("prefers-reduced-motion: reduce");
 		expect(css).toContain("animation: none");
-	});
-});
-
-describe("sidebar sports score cleanup", () => {
-	it("hides the score card wrapper, not just the sticky header", () => {
-		expect(css).toContain("[data-bluenoise-hide-sports]");
-		expect(css).toContain('div:has(> [data-testid$="_scores_sidebar"])');
-		expect(css).not.toContain('[data-testid="nfl_scores_sidebar"]');
-	});
-});
-
-describe("Premium feature prompt styles", () => {
-	it("hide the entire timeline cell using stable prompt markers", () => {
-		expect(css).toContain("[data-bluenoise-hide-premium-feature-prompt]");
-		expect(css).toContain('[data-testid="inlinePrompt"] a[href^="/i/premium"]');
-		expect(css).not.toContain("你已解锁");
-	});
-});
-
-describe("sidebar loading state cleanup", () => {
-	it("hides the trends loader before trend rows are rendered", () => {
-		expect(css).toContain('[data-testid="sidebarColumn"]');
-		expect(css).toContain(
-			'div[aria-label]:has([role="search"])\n\t> div:has(> div > div > [role="progressbar"])',
-		);
-		expect(css).not.toContain(
-			'div[aria-label]:has([role="search"]):has([role="progressbar"])',
-		);
-	});
-
-	it("hides the follow-suggestions loader and its module wrapper", () => {
-		expect(css).toContain(
-			'div[aria-label]:has([role="search"])\n\t+ div:has(> div > div > [role="progressbar"])',
-		);
-		expect(css).not.toContain('[aria-label*="推荐关注"]');
-		expect(css).not.toContain('[aria-label*="Who to follow" i]');
 	});
 });

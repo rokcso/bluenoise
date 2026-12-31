@@ -152,118 +152,6 @@
 	}
 }
 
-[data-bluenoise-custom-hidden] {
-	/* biome-ignore lint/complexity/noImportantStyles: content scripts must override the host page's CSS */
-	display: none !important;
-}
-
-[data-bluenoise-hide-notification-badges]
-	[data-testid="AppTabBar_Home_Link"]
-	svg
-	+ div[aria-label],
-[data-bluenoise-hide-notification-badges]
-	[data-testid="AppTabBar_Notifications_Link"]
-	svg
-	+ div[aria-label] {
-	/* biome-ignore lint/complexity/noImportantStyles: content scripts must override the host page's CSS */
-	display: none !important;
-}
-
-/* Keep the CSS fallback aligned with the current-trends region structure. */
-[data-bluenoise-hide-trends]
-section[role="region"]:has(> h1[role="heading"]):has([data-testid="trend"]) {
-	/* biome-ignore lint/complexity/noImportantStyles: content scripts must override the host page's CSS */
-	display: none !important;
-}
-
-/* Hide X's site footer. The footer is a <nav role="navigation"> whose
- * aria-label is localized (页脚 / Footer / …), unlike the Premium brand name,
- * so instead of the label we key on the always-present Terms-of-Service link
- * (href$="/tos") to identify it in any language. Hide the nav and its padded
- * wrapper (via :has) so no blank box is left behind. */
-[data-bluenoise-hide-footer] nav[role="navigation"]:has(a[href$="/tos"]),
-[data-bluenoise-hide-footer]
-	div:has(> nav[role="navigation"]:has(a[href$="/tos"])) {
-	/* biome-ignore lint/complexity/noImportantStyles: content scripts must override the host page's CSS */
-	display: none !important;
-}
-
-/* Hide X's "Who to follow" recommendations panel. The label is localized,
- * while the panel's role and its stable UserCell test IDs are not. Match the
- * complementary aside and hide its padded wrapper as well. */
-[data-bluenoise-hide-follow]
-aside[role="complementary"]:has(> div > h2[role="heading"]):has(
-	> ul[role="list"] > li[data-testid="UserCell"]
-),
-[data-bluenoise-hide-follow]
-	div:has(
-		> div
-			> aside[role="complementary"]:has(
-				> ul[role="list"] > li[data-testid="UserCell"]
-			)
-	) {
-	/* biome-ignore lint/complexity/noImportantStyles: content scripts must override the host page's CSS */
-	display: none !important;
-}
-
-/* X renders recommendation spinners before their stable trend/UserCell
- * markers. Hide the loading modules too so cleanup does not flash on reload. */
-[data-bluenoise-hide-trends]
-	[data-testid="sidebarColumn"]
-	div[aria-label]:has([role="search"])
-	> div:has(> div > div > [role="progressbar"]),
-[data-bluenoise-hide-follow]
-	[data-testid="sidebarColumn"]
-	div[aria-label]:has([role="search"])
-	+ div:has(> div > div > [role="progressbar"]) {
-	/* biome-ignore lint/complexity/noImportantStyles: content scripts must override the host page's CSS */
-	display: none !important;
-}
-
-/* Hide X's current-trends panel. The region heading is localized, so use the
- * stable data-testid="trend" marker on its descendants and the accessible
- * "What's happening" section structure. The direct child section is selected
- * via :has so the surrounding padded wrapper disappears too. */
-[data-bluenoise-hide-trends]
-section[aria-labelledby]:has([data-testid="trend"]),
-[data-bluenoise-hide-trends]
-	div:has(> section[aria-labelledby]:has([data-testid="trend"])) {
-	/* biome-ignore lint/complexity/noImportantStyles: content scripts must override the host page's CSS */
-	display: none !important;
-}
-
-/* Hide X's sports score cards (e.g. NFL) in the sidebar. The stable test id
- * sits on the module's sticky header while the game rows are a sibling, so
- * hide the card wrapper selected via :has as well. The `_scores_sidebar`
- * suffix covers other leagues X may add. */
-[data-bluenoise-hide-sports] div:has(> [data-testid$="_scores_sidebar"]) {
-	/* biome-ignore lint/complexity/noImportantStyles: content scripts must override the host page's CSS */
-	display: none !important;
-}
-
-/* Hide X's "Subscribe to Premium" upsell card. The card is a localized
- * <aside role="complementary"> whose aria-label keeps the "Premium" brand name
- * in every language, so that stays stable while the generated r-/css- classes
- * are re-randomized on each session. Hide the aside and its padded wrapper
- * (selected via :has) so the card leaves no blank box behind. */
-[data-bluenoise-hide-premium]
-aside[role="complementary"][aria-label*="Premium"],
-[data-bluenoise-hide-premium]
-	div:has(> aside[role="complementary"][aria-label*="Premium"]) {
-	/* biome-ignore lint/complexity/noImportantStyles: content scripts must override the host page's CSS */
-	display: none !important;
-}
-
-/* Hide the timeline prompt describing unlocked Premium features. Match X's
- * stable prompt and destination markers instead of localized copy or classes. */
-[data-bluenoise-hide-premium-feature-prompt]
-[data-testid="cellInnerDiv"]:has(
-	[data-testid="inlinePrompt"] a[href^="/i/premium"]
-) {
-	/* biome-ignore lint/complexity/noImportantStyles: content scripts must override the host page's CSS */
-	display: none !important;
-}
-
 /* Keep the source DOM intact: an overlay covers everything except the cursor hole. */
 [data-bluenoise-mode="dim"]
 	.bluenoise-filtered.bluenoise-revealing
@@ -296,18 +184,232 @@ aside[role="complementary"][aria-label*="Premium"],
 	}
 }
 
-[data-bluenoise-hide-grok] [data-testid="GrokDrawer"] {
+/* ==================== Page Makeover (X redesigned web app) ==================== */
+
+[data-bluenoise-custom-hidden] {
 	/* biome-ignore lint/complexity/noImportantStyles: content scripts must override the host page's CSS */
 	display: none !important;
 }
 
-[data-bluenoise-hide-message] [data-testid="chat-drawer-root"] {
-	/* biome-ignore lint/complexity/noImportantStyles: content scripts must override the host page's CSS */
+/* Compact left sidebar: drive X's own CSS custom properties instead of mutating
+ * classes or cloning icons, so compose button & account switcher collapse natively. */
+[data-bluenoise-collapse-sidebar] [data-app-frame-nav] > div {
+	/* biome-ignore lint/complexity/noImportantStyles: override X's inline utility custom property */
+	--x-sidebar-open: 0 !important;
+	/* biome-ignore lint/complexity/noImportantStyles: override X's computed expanded factor */
+	--x-sidebar-expanded: 0 !important;
+}
+
+/* Custom main timeline reading width via X's own layout token. */
+[data-bluenoise-column-width="wide"] [data-app-frame] {
+	/* biome-ignore lint/complexity/noImportantStyles: override X's column width token */
+	--x-main-column-width: 720px !important;
+}
+
+[data-bluenoise-column-width="xwide"] [data-app-frame] {
+	/* biome-ignore lint/complexity/noImportantStyles: override X's column width token */
+	--x-main-column-width: 820px !important;
+}
+
+/* Hide the right sidebar column and center the main timeline. Scoped to layouts
+ * carrying the auxiliary sidebar (search / follow / footer) so split-pane app
+ * views like Messages or Settings keep their second pane. Never nest `:has()`. */
+[data-bluenoise-hide-right-sidebar]
+	[data-app-frame]
+	> div:has(> [data-app-frame-nav]):has(
+		[data-testid="SearchBox_Search_Input"],
+		[data-who-to-follow],
+		nav a[href$="/tos"]
+	) {
+	/* biome-ignore lint/complexity/noImportantStyles: collapse 2-column desktop track to centered single column */
+	grid-template-columns: auto minmax(0, var(--x-main-column-width)) !important;
+}
+
+[data-bluenoise-hide-right-sidebar]
+	[data-app-frame]
+	> div:has(> [data-app-frame-nav])
+	> :nth-child(2):has(
+		[data-testid="SearchBox_Search_Input"],
+		[data-who-to-follow],
+		nav a[href$="/tos"]
+	) {
+	/* biome-ignore lint/complexity/noImportantStyles: remove reserved right-sidebar grid track */
+	grid-template-columns: minmax(0, 1fr) !important;
+}
+
+[data-bluenoise-hide-right-sidebar]
+	[data-app-frame]
+	> div:has(> [data-app-frame-nav])
+	> :nth-child(2)
+	> :nth-child(2):has(
+		[data-testid="SearchBox_Search_Input"],
+		[data-who-to-follow],
+		nav a[href$="/tos"]
+	) {
+	/* biome-ignore lint/complexity/noImportantStyles: hide auxiliary right sidebar */
 	display: none !important;
+}
+
+/* Left navigation pruning: hide non-core entries added to X's rail. */
+[data-bluenoise-hide-nav-extras]
+	[data-app-frame-nav]
+	nav
+	a:is(
+		[href="/i/grok"],
+		[href="/i/money"],
+		[href="/i/calls"],
+		[href="/i/history"],
+		[href^="/i/jf/creators"],
+		[href="/compose/articles"],
+		[href^="/i/premium"],
+		[href^="/i/verified-orgs"]
+	),
+[data-bluenoise-hide-nav-extras]
+	[data-app-frame-nav]
+	nav
+	div:has(
+		> a:is(
+				[href="/i/grok"],
+				[href="/i/money"],
+				[href="/i/calls"],
+				[href="/i/history"],
+				[href^="/i/jf/creators"],
+				[href="/compose/articles"],
+				[href^="/i/premium"],
+				[href^="/i/verified-orgs"]
+			)
+	) {
+	/* biome-ignore lint/complexity/noImportantStyles: hide selected rail links cleanly */
+	display: none !important;
+}
+
+/* Unread badges/dots on Home and Notifications rail items. */
+[data-bluenoise-hide-notification-badges]
+	[data-app-frame-nav]
+	a:is([href="/home"], [href="/notifications"])
+	[aria-live],
+[data-bluenoise-hide-notification-badges]
+	[data-app-frame-nav]
+	a:is([href="/home"], [href="/notifications"])
+	span[aria-label]:not(:has(svg)):not([data-label]) {
+	/* biome-ignore lint/complexity/noImportantStyles: hide unread badge overlays */
+	display: none !important;
+}
+
+/* Home timeline header tabs: hide "For You" or extra interest topic tabs. */
+[data-bluenoise-hide-for-you-tab]
+	[data-page-header]
+	[role="tab"][data-pinned-timeline="for-you"] {
+	/* biome-ignore lint/complexity/noImportantStyles: hide algorithmic For You tab */
+	display: none !important;
+}
+
+[data-bluenoise-hide-topic-tabs]
+	[data-page-header]
+	[role="tab"]:not([data-pinned-timeline]),
+[data-bluenoise-hide-topic-tabs]
+	[data-page-header]
+	button:has(use[href="#icon-plus"], [data-icon="icon-plus"]) {
+	/* biome-ignore lint/complexity/noImportantStyles: hide topic tabs and tab manager button */
+	display: none !important;
+}
+
+/* Hide engagement count numbers on posts while keeping action buttons clickable. */
+[data-bluenoise-hide-post-metrics]
+	article
+	[id$="-counts"]
+	button
+	span:not(:has(svg)) {
+	/* biome-ignore lint/complexity/noImportantStyles: suppress post metrics */
+	display: none !important;
+}
+
+/* Right sidebar: "What's happening" trends panel. */
+[data-bluenoise-hide-trends]
+section:has([data-href*="/search?q="][data-href*="vertical=trends"]),
+[data-bluenoise-hide-trends]
+	section:has(a[href="/explore"]):has([data-href*="/search?q="]) {
+	/* biome-ignore lint/complexity/noImportantStyles: hide sidebar trends card */
+	display: none !important;
+}
+
+/* Right sidebar: "Who to follow" panel. */
+[data-bluenoise-hide-follow] section:has([data-who-to-follow]),
+[data-bluenoise-hide-follow]
+	section:has(a[href^="/i/connect_people"]):not(:has(article)) {
+	/* biome-ignore lint/complexity/noImportantStyles: hide sidebar follow card */
+	display: none !important;
+}
+
+/* Right sidebar: site footer (Terms / Privacy / Cookie links). */
+[data-bluenoise-hide-footer] nav:has(a[href$="/tos"]) {
+	/* biome-ignore lint/complexity/noImportantStyles: hide sidebar footer nav */
+	display: none !important;
+}
+
+/* Right sidebar: sports score cards. */
+[data-bluenoise-hide-sports] div:has(> [data-testid$="_scores_sidebar"]),
+[data-bluenoise-hide-sports] section:has([data-testid$="_scores_sidebar"]) {
+	/* biome-ignore lint/complexity/noImportantStyles: hide sidebar sports scores */
+	display: none !important;
+}
+
+/* Premium upsell cards and timeline prompts. */
+[data-bluenoise-hide-premium]
+:is(section, aside):has(a[href^="/i/premium"]):not(:has(article)) {
+	/* biome-ignore lint/complexity/noImportantStyles: hide Premium upsell cards */
+	display: none !important;
+}
+
+[data-bluenoise-hide-premium-feature-prompt]
+	:is(li[data-index], div[data-index], [data-testid="cellInnerDiv"]):has(
+		a[href^="/i/premium"]
+	):not(:has(article)) {
+	/* biome-ignore lint/complexity/noImportantStyles: hide Premium feature prompts */
+	display: none !important;
+}
+
+/* Floating bottom-right dock launchers (Grok and Chat/Messages). */
+[data-bluenoise-hide-grok]
+	[data-slot="xds-dock"]
+	[data-slot="xds-dock-window"]:has([data-icon="icon-logo-grok"]),
+[data-bluenoise-hide-grok] [data-testid="GrokDrawer"] {
+	/* biome-ignore lint/complexity/noImportantStyles: hide floating Grok launcher */
+	display: none !important;
+}
+
+[data-bluenoise-hide-message]
+	[data-slot="xds-dock"]
+	[data-slot="xds-dock-window"]:has([data-icon="icon-chat"]),
+[data-bluenoise-hide-message] [data-testid="chat-drawer-root"] {
+	/* biome-ignore lint/complexity/noImportantStyles: hide floating Chat launcher */
+	display: none !important;
+}
+
+/* In-post Grok "explain this post" button (keeps sibling Bookmark & Share intact). */
+[data-bluenoise-hide-post-grok]
+	article
+	button:has([data-icon="icon-logo-grok"]) {
+	/* biome-ignore lint/complexity/noImportantStyles: hide in-post Grok buttons */
+	display: none !important;
+}
+
+/* Classic Twitter blue bird logo replacement. */
+[data-bluenoise-replaced-logo] {
+	/* biome-ignore lint/complexity/noImportantStyles: hide X's multi-layer logo SVG */
+	display: none !important;
+}
+
+.bluenoise-bird-logo {
+	width: 28px;
+	height: 28px;
+	display: block;
+	flex: none;
 }
 
 /* Injected items inside X's tweet menu. */
 .bluenoise-menu-item {
+	width: 100%;
 	border: 0;
 	background: transparent;
 	color: inherit;
@@ -317,54 +419,25 @@ aside[role="complementary"][aria-label*="Premium"],
 }
 
 .bluenoise-menu-item:not(.bluenoise-native-menu-item) {
-	width: 100%;
 	display: flex;
 	align-items: center;
-	gap: 16px;
-	padding: 12px 16px;
+	gap: 12px;
+	padding: 10px 12px;
 	font: inherit;
 }
 
 .bluenoise-menu-item:not(.bluenoise-native-menu-item) svg {
-	width: 24px;
-	height: 24px;
+	width: 20px;
+	height: 20px;
 	flex: none;
 	fill: currentColor;
 }
 
 .bluenoise-menu-item:is(:hover, :focus-visible) {
-	background: var(--bluenoise-menu-hover, rgba(0, 0, 0, 0.03));
+	background: var(--bluenoise-menu-hover, rgba(0, 0, 0, 0.04));
 }
 
 .bluenoise-native-menu-item {
 	appearance: none;
 	font: inherit;
-}
-
-/* The expanded tree keeps text nodes, so hide them while compact geometry is active. */
-
-.bluenoise-compose-icon {
-	width: 24px;
-	height: 24px;
-	fill: currentColor;
-}
-
-[data-bluenoise-compact-compose] [data-bluenoise-compose-spacer] {
-	display: none;
-}
-
-/* Native compact account menus retain only the avatar container. */
-[data-bluenoise-compact-account] > div:not(:first-child) {
-	/* biome-ignore lint/complexity/noImportantStyles: override X's expanded account details. */
-	display: none !important;
-}
-
-[data-bluenoise-collapse-sidebar]
-	header[role="banner"]:has([data-testid="AppTabBar_Home_Link"])
-	nav[role="navigation"]
-	> :is(a, button)
-	> div
-	> div[dir] {
-	/* biome-ignore lint/complexity/noImportantStyles: X uses inline and generated layout styles for sidebar labels. */
-	display: none !important;
 }

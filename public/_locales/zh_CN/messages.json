@@ -576,6 +576,63 @@
 	"collapse_sidebar_hint": {
 		"message": "始终使用图标版导航，包括 X 没有折叠按钮的页面。"
 	},
+	"hide_right_sidebar": {
+		"message": "隐藏右侧边栏"
+	},
+	"hide_right_sidebar_hint": {
+		"message": "隐藏整个右侧边栏，让主时间线单栏居中阅读。"
+	},
+	"main_column_width": {
+		"message": "主栏阅读宽度"
+	},
+	"main_column_width_hint": {
+		"message": "加宽时间线和帖子详情的阅读区域，更适合看长文和截图。"
+	},
+	"column_width_default": {
+		"message": "标准"
+	},
+	"column_width_wide": {
+		"message": "宽屏"
+	},
+	"column_width_xwide": {
+		"message": "超宽"
+	},
+	"hide_nav_extras": {
+		"message": "精简左侧导航"
+	},
+	"hide_nav_extras_hint": {
+		"message": "隐藏左栏的 Grok、Money、呼叫、创作者工作室、文章和历史入口。"
+	},
+	"hide_for_you_tab": {
+		"message": "不显示「为你推荐」标签"
+	},
+	"hide_for_you_tab_hint": {
+		"message": "去掉首页顶部的算法推荐标签页。"
+	},
+	"hide_topic_tabs": {
+		"message": "不显示频道标签栏"
+	},
+	"hide_topic_tabs_hint": {
+		"message": "去掉首页顶部多余的兴趣频道标签和「+」管理按钮。"
+	},
+	"hide_post_metrics": {
+		"message": "不显示互动数字"
+	},
+	"hide_post_metrics_hint": {
+		"message": "隐藏帖子底部的回复、转帖和点赞数字，保留按钮本身。"
+	},
+	"hide_relevant_people": {
+		"message": "不显示「相关用户」"
+	},
+	"hide_relevant_people_hint": {
+		"message": "去掉帖子详情页右侧栏的相关用户卡片。"
+	},
+	"hide_post_grok_button": {
+		"message": "不显示帖子内 Grok 按钮"
+	},
+	"hide_post_grok_button_hint": {
+		"message": "去掉每条帖子里的「解释这个帖子」Grok 图标。"
+	},
 	"reveal_on_hover": {
 		"message": "悬停时局部看清"
 	},
