@@ -4,6 +4,7 @@ import {
 	createPageMakeoverController,
 	findNewPostsPromptButton,
 	isMobileLiveDockRail,
+	isSplitPaneAppPath,
 	reconcileHiddenElements,
 } from "@/src/content/page-makeover";
 import { defaultConfig } from "@/src/domain/defaults";
@@ -254,5 +255,36 @@ describe("page makeover controller on redesigned X", () => {
 				.getElementById("r2")
 				?.hasAttribute("data-bluenoise-custom-hidden"),
 		).toBe(true);
+	});
+
+	it("mounts the mobile blue bird inside x-button-slot alongside the native logo", () => {
+		document.body.innerHTML = `
+			<a aria-label="X" href="/home">
+				<span class="x-button-slot" id="slot">
+					<svg id="mobile-x-logo" viewBox="0 0 24 24"><path d="M0 0"/></svg>
+				</span>
+			</a>
+		`;
+		const controller = createPageMakeoverController({
+			birdSvg: SAMPLE_BIRD_SVG,
+			isStatusPage: () => false,
+		});
+		controller.apply({
+			...defaultConfig(),
+			pageCleanupEnabled: true,
+			useBlueBird: true,
+		});
+
+		const slot = document.getElementById("slot");
+		expect(slot?.querySelector("svg[data-bluenoise-bird-logo]")).not.toBeNull();
+	});
+
+	it("identifies split-pane app paths where right-sidebar hiding must stand down", () => {
+		expect(isSplitPaneAppPath("/settings")).toBe(true);
+		expect(isSplitPaneAppPath("/settings/account")).toBe(true);
+		expect(isSplitPaneAppPath("/i/chat")).toBe(true);
+		expect(isSplitPaneAppPath("/messages/123")).toBe(true);
+		expect(isSplitPaneAppPath("/home")).toBe(false);
+		expect(isSplitPaneAppPath("/ZacharyZhang/status/123")).toBe(false);
 	});
 });

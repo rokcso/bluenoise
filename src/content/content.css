@@ -212,13 +212,14 @@
 }
 
 /* Hide the right sidebar column and center the main timeline. Scoped to layouts
- * carrying the auxiliary sidebar (search / follow / footer) so split-pane app
- * views like Messages or Settings keep their second pane. Never nest `:has()`. */
+ * carrying the auxiliary sidebar (footer / follow / trends) so split-pane app
+ * views like Settings (which also uses SearchBox_Search_Input) or Messages keep
+ * their second pane intact. Never nest `:has()`. */
 [data-bluenoise-hide-right-sidebar]
 	[data-app-frame]
 	> div:has(> [data-app-frame-nav]):has(
-		[data-testid="SearchBox_Search_Input"],
 		[data-who-to-follow],
+		[data-href*="vertical=trends"],
 		nav a[href$="/tos"]
 	) {
 	/* biome-ignore lint/complexity/noImportantStyles: collapse 2-column desktop track to centered single column */
@@ -229,8 +230,8 @@
 	[data-app-frame]
 	> div:has(> [data-app-frame-nav])
 	> :nth-child(2):has(
-		[data-testid="SearchBox_Search_Input"],
 		[data-who-to-follow],
+		[data-href*="vertical=trends"],
 		nav a[href$="/tos"]
 	) {
 	/* biome-ignore lint/complexity/noImportantStyles: remove reserved right-sidebar grid track */
@@ -242,8 +243,8 @@
 	> div:has(> [data-app-frame-nav])
 	> :nth-child(2)
 	> :nth-child(2):has(
-		[data-testid="SearchBox_Search_Input"],
 		[data-who-to-follow],
+		[data-href*="vertical=trends"],
 		nav a[href$="/tos"]
 	) {
 	/* biome-ignore lint/complexity/noImportantStyles: hide auxiliary right sidebar */
@@ -283,7 +284,16 @@
 	display: none !important;
 }
 
-/* Unread badges/dots on Home and Notifications rail items. */
+/* Mobile bottom bar: hide Grok tab when pruning nav or hiding Grok. */
+[data-bluenoise-hide-nav-extras]
+	[data-bottom-bar]
+	> div:has(> a[href="/i/grok"]),
+[data-bluenoise-hide-grok] [data-bottom-bar] > div:has(> a[href="/i/grok"]) {
+	/* biome-ignore lint/complexity/noImportantStyles: hide mobile bottom bar Grok tab */
+	display: none !important;
+}
+
+/* Unread badges/dots on desktop rail and mobile bottom bar items. */
 [data-bluenoise-hide-notification-badges]
 	[data-app-frame-nav]
 	a:is([href="/home"], [href="/notifications"])
@@ -291,7 +301,12 @@
 [data-bluenoise-hide-notification-badges]
 	[data-app-frame-nav]
 	a:is([href="/home"], [href="/notifications"])
-	span[aria-label]:not(:has(svg)):not([data-label]) {
+	span[aria-label]:not(:has(svg)):not([data-label]),
+[data-bluenoise-hide-notification-badges]
+	[data-bottom-bar]
+	a
+	> span
+	> span:not(:has(svg)) {
 	/* biome-ignore lint/complexity/noImportantStyles: hide unread badge overlays */
 	display: none !important;
 }

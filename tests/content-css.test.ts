@@ -28,11 +28,18 @@ describe("layout width and right-sidebar cleanup", () => {
 		expect(css).toContain("--x-main-column-width: 820px !important;");
 	});
 
-	it("scopes right-sidebar hiding to auxiliary sidebar panes", () => {
+	it("scopes right-sidebar hiding to auxiliary sidebar panes without matching Settings search boxes", () => {
 		expect(css).toContain("[data-bluenoise-hide-right-sidebar]");
-		expect(css).toContain('[data-testid="SearchBox_Search_Input"]');
 		expect(css).toContain("[data-who-to-follow]");
 		expect(css).toContain('nav a[href$="/tos"]');
+		expect(css).not.toContain('[data-testid="SearchBox_Search_Input"]');
+	});
+
+	it("supports hiding the Grok tab and unread dots on X's mobile bottom bar", () => {
+		expect(css).toContain("[data-bottom-bar]");
+		expect(css).toMatch(
+			/\[data-bottom-bar\]\s*>\s*div:has\(>\s*a\[href="\/i\/grok"\]\)/,
+		);
 	});
 });
 

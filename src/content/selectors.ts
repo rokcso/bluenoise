@@ -16,8 +16,9 @@ import type { AccountIdentity } from "@/src/domain/account-list";
 
 /* ---------- X's DOM contract ---------- */
 
-/** A tweet in a timeline or in a conversation. */
-export const ARTICLE_SEL = "article";
+/** A top-level tweet in a timeline or conversation (embedded quote cards omit `role`). */
+export const ARTICLE_SEL =
+	'article[role="none"], article[data-testid="tweet"], article[role="article"]';
 /** X's virtualized row wrapper. */
 export const CELL_SEL =
 	'li[data-index], div[data-index], div[data-testid="cellInnerDiv"]';

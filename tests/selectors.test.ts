@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
 import {
+	ARTICLE_SEL,
 	readAuthorIdentity,
 	readTweetText,
 	rowOf,
@@ -62,5 +63,17 @@ describe("redesigned X DOM selectors", () => {
 		const article = document.querySelector("article");
 		if (!article) throw new Error("missing article");
 		expect(tweetIdOf(article)).toBe("555");
+	});
+
+	it("excludes embedded quoted tweet articles from ARTICLE_SEL", () => {
+		document.body.innerHTML = `
+			<article role="none" id="outer">
+				<div data-slot="embedded-tweet-frame">
+					<article id="quoted">Quoted post</article>
+				</div>
+			</article>
+		`;
+		const matched = [...document.querySelectorAll(ARTICLE_SEL)];
+		expect(matched.map((el) => el.id)).toEqual(["outer"]);
 	});
 });

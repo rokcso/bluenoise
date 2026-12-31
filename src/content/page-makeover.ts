@@ -65,6 +65,18 @@ export function reconcileHiddenElements(
 	return new Set(next);
 }
 
+/** Split-pane app views whose second column is primary UI, not the right sidebar. */
+export function isSplitPaneAppPath(pathname: string): boolean {
+	return (
+		pathname === "/settings" ||
+		pathname.startsWith("/settings/") ||
+		pathname === "/messages" ||
+		pathname.startsWith("/messages/") ||
+		pathname === "/i/chat" ||
+		pathname.startsWith("/i/chat/")
+	);
+}
+
 function findPrimaryColumn(): Element | null {
 	return (
 		document.querySelector("[data-app-frame] main") ??
@@ -282,7 +294,8 @@ export function createPageMakeoverController(options: {
 					nativeSvg.setAttribute(REPLACED_LOGO_MARK, "");
 				}
 				if (!birdSvg) {
-					link.append(createBirdSvg());
+					const host = nativeSvg?.parentElement ?? link;
+					host.append(createBirdSvg());
 				}
 			} else {
 				birdSvg?.remove();
@@ -307,11 +320,15 @@ export function createPageMakeoverController(options: {
 	function apply(config: AppConfig): void {
 		cfg = config;
 		const enabled = config.pageCleanupEnabled;
+		const splitPane = isSplitPaneAppPath(window.location.pathname);
 		setRootAttribute(SIDEBAR_ATTR, enabled && config.collapseSidebar);
-		setRootAttribute(RIGHT_SIDEBAR_ATTR, enabled && config.hideRightSidebar);
+		setRootAttribute(
+			RIGHT_SIDEBAR_ATTR,
+			enabled && config.hideRightSidebar && !splitPane,
+		);
 		setRootAttribute(
 			COLUMN_WIDTH_ATTR,
-			enabled && config.mainColumnWidth !== "default"
+			enabled && config.mainColumnWidth !== "default" && !splitPane
 				? config.mainColumnWidth
 				: null,
 		);
